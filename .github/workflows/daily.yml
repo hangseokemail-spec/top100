@@ -19,8 +19,8 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: data, path: d}
       - uses: actions/setup-python@v5
-        with: {python-version: '3.12', cache: pip}
-      - run: pip install -q yfinance pandas
+        with: {python-version: '3.12', cache: pip, cache-dependency-path: scripts/requirements.txt}
+      - run: pip install -q -r scripts/requirements.txt
       - run: cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK="$RR" python update_daily.py && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py
         env:
           RR: ${{ github.event.inputs.rerank || '0' }}
