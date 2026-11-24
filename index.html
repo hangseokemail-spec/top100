@@ -270,7 +270,6 @@ footer{border-top:1px solid var(--rule);padding:18px 0 40px;color:var(--muted);f
   <span class="crumb" id="crumb"></span>
   <span class="sp"></span>
   <span class="status" id="status"><span class="dot"></span>스냅샷</span>
-  <button class="btn" id="refresh" type="button">시세 갱신</button>
   <button class="btn solid" id="save" type="button">저장(PDF)</button>
   <button class="btn only-m" id="share" type="button">공유</button>
 </div></header>
@@ -400,13 +399,13 @@ function activeCustom() { return Object.values(S.custom).filter(c => daysAgo(c.l
 function findRow(t) { return rowsAll().find(r => r.t === t) || S.custom[t] || (S.uni && uniRow(t)); }
 
 /* ===================== 실시간 시세(목록) ===================== */
-async function refreshQuotes(force) {
-  if (STATIC) { await staticQuotes(force); if (force) toast('장이 열린 동안 20분마다 자동으로 새 시세를 모은다. 가장 최근에 모은 값을 불러왔다.', 5000); render(); return; }
-  if (!S.mcp) { if (force) toast('이 화면에서는 실시간 조회를 쓸 수 없습니다. 저장된 값을 보여 줍니다.'); return; }
+async function refreshQuotes(force, auto) {
+  if (STATIC) { const was = S.quotes && S.quotes.asOf; await staticQuotes(force); if (!auto || (S.quotes && S.quotes.asOf) !== was) liveRepaint(auto); return; }
+  if (!S.mcp) return;
   if (!force && S.quotes && !stale(S.quotes.asOf, 10)) return;
   const rows = rowsAll();
   const syms = rows.map(r => r.sym || gsym(r.t, r.exch));
-  setStatus('busy', '시세 조회 중…'); $('#refresh').disabled = true;
+  setStatus('busy', '시세 조회 중…');
   try {
     await queue(async () => {
       const prev = await dbGet('meta/sheet');
@@ -430,10 +429,29 @@ async function refreshQuotes(force) {
       await dbSet('quotes/latest', S.quotes);
     });
     setStatus('live', `실시간 <b>${kstStamp(S.quotes.asOf)}</b>`);
-  } catch (e) { setStatus('', '저장된 값'); toast(mcpErr(e), 5200); }
-  $('#refresh').disabled = false;
+  } catch (e) { setStatus('', '저장된 값'); if (!auto) toast(mcpErr(e), 5200); }
+  liveRepaint(auto);
+}
+// 새 시세를 화면에 반영한다. 자동 갱신일 때는 읽던 자리를 흔들지 않게 목록은 입력 중이 아닐 때만 다시 그리고, 기업 화면은 가격 칸만 바꾼다.
+function liveRepaint(auto) {
+  if (!auto) { render(); return; }
+  if (S.route && S.route.co) { if ($('#pxbox')) paintHead(S.route.co, S.curD); return; }
+  const a = document.activeElement;
+  if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.closest('#view')) return;
+  if (document.querySelector('#adm[style*="flex"], #sheet[style*="block"]')) return;
   render();
 }
+// 시세는 버튼 없이 자동으로 새로 읽는다. 미국 장 시간(동부 9:20~16:40, 평일)에 화면이 보일 때만,
+// 깃허브 페이지는 5분마다(액션이 10분마다 모은 값), 아티팩트는 10분마다(구글 시트) 읽는다.
+const AUTO_MIN = STATIC ? 5 : 10;
+let autoAt = Date.now();
+function nearMarket() { const e = etParts(); if (e.wd === 'Sat' || e.wd === 'Sun') return false; const t = e.h * 60 + e.m; return t >= 560 && t < 1000; }
+function autoQuotes() {
+  if (document.hidden || !nearMarket() || Date.now() - autoAt < AUTO_MIN * 6e4) return;
+  autoAt = Date.now(); refreshQuotes(true, true).catch(() => {});
+}
+setInterval(autoQuotes, 6e4);
+document.addEventListener('visibilitychange', autoQuotes);
 
 /* ===================== 월간 순위 갱신 ===================== */
 async function loadUni() {
@@ -750,6 +768,7 @@ function switchTab(t, k, D) {
 async function renderCompany(t, tab) {
   const D = await getReport(t);
   if (parseHash().co !== t) return;
+  S.curD = D;
   const r = findRow(t) || (await loadUni(), uniRow(t));
   if (!r && !D) { $('#view').innerHTML = `<div class="wrap panel"><h3>${esc(t)}를 찾지 못했다</h3><p><a href="#top">목록으로 돌아가기</a></p></div>`; return; }
   $('#crumb').textContent = '› ' + (KO[t] || (r && r.n) || t);
@@ -1343,7 +1362,6 @@ async function boot() {
   if (mcp) { await monthlyRerank(); if (S.route.home) refreshQuotes(false); }
   else setStatus('', S.quotes ? `저장된 값 <b>${kstStamp(S.quotes.asOf)}</b>` : '스냅샷');
 }
-$('#refresh').onclick = () => { if (S.route.home) refreshQuotes(true); else { const t = S.route.co; if (S.hist[t]) S.hist[t].fetched = null; renderCompany(t, (document.querySelector('.side .tab[aria-selected=true]') || {dataset:{k:'sum'}}).dataset.k); } };
 $('#save').onclick = () => savePDF(false);
 $('#share').onclick = () => { $('#sheet').style.display = 'block'; };
 $('#shClose').onclick = () => { $('#sheet').style.display = 'none'; };

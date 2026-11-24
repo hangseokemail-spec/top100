@@ -1,7 +1,7 @@
 name: 시세 갱신
 on:
   schedule:
-    - cron: '7,27,47 13-21 * * 1-5'   # 미 동부 장중(UTC 기준), 20분마다(정각 혼잡을 피해 7·27·47분)
+    - cron: '7-59/10 13-21 * * 1-5'   # 미 동부 장중(UTC 기준), 10분마다(정각 혼잡을 피해 7·17·27…분)
   workflow_dispatch: {}
 permissions:
   contents: write
