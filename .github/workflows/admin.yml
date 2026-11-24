@@ -1,0 +1,52 @@
+name: 관리자 명령
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: data
+  cancel-in-progress: false
+jobs:
+  admin:
+    if: startsWith(github.event.issue.title, '[TOP100]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUM: ${{ github.event.issue.number }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - name: 저장소 주인만 처리
+        run: |
+          if [ "$AUTHOR" != "$OWNER" ]; then
+            gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" -b "관리자 명령은 저장소 주인만 쓸 수 있다. 이 이슈는 닫는다."
+            gh issue close "$NUM" -R "$GITHUB_REPOSITORY"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: data, path: d}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -q yfinance pandas
+      - name: 명령 실행
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: cd scripts && DATA_DIR=../d SITE_DIR=.. MSG_FILE=../msg.txt python admin_issue.py
+      - name: 자료 가지에 저장하고 이슈 닫기
+        run: |
+          cd d
+          git config user.name "top100-bot"; git config user.email "top100-bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -q -m "관리자 명령 #$NUM"
+            for i in 1 2 3; do git pull -q --rebase origin data && git push -q origin data && break; sleep 5; done
+          fi
+          cd ..
+          gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" -F msg.txt
+          gh issue close "$NUM" -R "$GITHUB_REPOSITORY"
