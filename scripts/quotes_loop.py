@@ -85,6 +85,9 @@ def sleep_until(t):
 
 def main():
     log('시작', os.environ.get('GITHUB_EVENT_NAME', ''))
+    n = C.now()
+    if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch' and not (n.weekday() < 5 and OPEN <= mins(n) <= CLOSE):
+        log('수동 실행: 장 밖이라 지금 값을 한 번 반영'); fetch_and_push(force=True)
     while True:
         n = C.now(); m = mins(n)
         if n.weekday() < 5 and OPEN <= m <= CLOSE:
