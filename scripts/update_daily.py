@@ -1,8 +1,11 @@
 # 장 마감 뒤 하루 한 번: 일봉(hist/{T}.json), 수익률 기준 가격(bases.json), 한 달에 한 번 시가총액 순위(meta.json)
 import datetime as dt, os
 from common import *
+# 비교용 ETF(1년 상대 성과·업종 비교, 작업 원본 tools/fetch.py의 ETFS와 같게): Finviz 구독 만료(2026-11-26)로 여기서 받는다
+ETFS = ['SPY', 'QQQ', 'SMH', 'XLK', 'XLF', 'XLV', 'XLE', 'XLY', 'XLP', 'XLI', 'XLC', 'XLU', 'XLB', 'XLRE',
+        'EWJ', 'EWT', 'EWG', 'EWU', 'EWC', 'EWY', 'FXI', 'EZU', 'IGV', 'IBB', 'KBE', 'ITA']
 tks = tickers()
-hist = download(tks, period='6y', interval='1d')
+hist = download(list(dict.fromkeys(tks + ETFS)), period='6y', interval='1d')
 bases = rd('bases.json', {}) or {}
 for t, b in hist.items():
     if len(b) < 30: continue
