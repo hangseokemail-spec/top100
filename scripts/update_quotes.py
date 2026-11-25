@@ -1,4 +1,4 @@
-# 장중 20분마다: 지금 가격·전일 대비를 모아 quotes.json에 쓴다(누가 보든 같은 값을 본다)
+# 장중 10분마다(quotes_loop.py가 부름): 지금 가격·전일 대비를 모아 quotes.json에 쓴다(누가 보든 같은 값을 본다)
 import datetime as dt
 from common import *
 n = dt.datetime.now(ET)
@@ -17,5 +17,7 @@ for t, b in bars.items():
     day = b[-1][0]
     stamp = tt if day == n.strftime('%Y-%m-%d') else day + ' 16:00'
     rows[t] = [round(px, 4), round((px / prev - 1) * 100, 3) if prev else None, prev, stamp] + (bases.get(t) or [None] * 7)
+if rows == (q0.get('rows') or {}) and __import__('os').environ.get('FORCE') != '1':
+    print('시세 변화 없음(휴장 등): 쓰지 않음'); raise SystemExit(0)
 wr('quotes.json', {'asOf': now_iso(), 'tt': tt, 'src': 'Yahoo Finance', 'rows': rows})
 print('시세', len(bars), '개')
