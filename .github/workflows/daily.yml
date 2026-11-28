@@ -1,7 +1,8 @@
+# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것
 name: 일봉·순위 갱신
 on:
-  schedule:
-    - cron: '40 21 * * 1-5'        # 장 마감 뒤 하루 한 번
+#  schedule:
+#    - cron: '40 21 * * 1-5'        # 장 마감 뒤 하루 한 번
   workflow_dispatch:
     inputs:
       rerank: {description: '순위 다시 매기기(1)', required: false, default: '0'}
