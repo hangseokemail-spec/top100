@@ -11,6 +11,16 @@ for t, b in hist.items():
     if len(b) < 30: continue
     wr(f'hist/{t}.json', {'bars': b[-800:], 'fetched': now_iso(), 'src': 'Yahoo Finance'})
     bases[t] = bases_of(b)
+# 야후가 비거나 막힌 종목: 전에 받아 둔 일봉 끝에 토스 최근 일봉을 붙인다(2026-11-29 공지 1단계 — 두 번째 원천, 빈칸 보충만)
+miss = [t for t in dict.fromkeys(tks + ETFS) if len(hist.get(t) or []) < 30]
+tb = toss_bars(miss) if miss else {}
+for t, nb in tb.items():
+    old = (rd(f'hist/{t}.json') or {}).get('bars') or []
+    if len(old) < 30: continue
+    b = merge_bars(old, nb)
+    wr(f'hist/{t}.json', {'bars': b[-800:], 'fetched': now_iso(), 'src': 'Yahoo Finance · 최근 일부 토스증권'})
+    bases[t] = bases_of(b)
+if miss: print('야후 빠짐', len(miss), '개 · 토스로 채움', len(tb), '개')
 wr('bases.json', bases)
 print('일봉', len(hist), '개')
 

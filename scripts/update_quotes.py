@@ -8,6 +8,17 @@ if not openish and q0.get('tt', '') >= n.strftime('%Y-%m-%d') + ' 16:00' and __i
     print('장이 닫혀 있고 종가가 이미 반영됨'); raise SystemExit(0)
 tks = tickers()
 bars = download(tks, period='5d', interval='1d')
+# 야후가 비거나 막힌 종목만 토스로(2026-11-29 공지 1단계): 일봉은 us_daily, 장중이면 마지막 값을 us_live로
+miss = [t for t in tks if len(bars.get(t) or []) < 2]
+n_toss = 0
+if miss:
+    tb = toss_bars(miss); lv = toss_live(miss) if openish else {}
+    today = n.strftime('%Y-%m-%d')
+    for t, b in tb.items():
+        if t in lv:
+            b = merge_bars(b, [[today, lv[t], lv[t], lv[t], lv[t], 0]]) if b[-1][0] != today else b[:-1] + [b[-1][:4] + [lv[t]] + b[-1][5:]]
+        if len(b) >= 2: bars[t] = b; n_toss += 1
+    print('야후 빠짐', len(miss), '개 · 토스로 채움', n_toss, '개')
 bases = rd('bases.json', {}) or {}
 rows = dict(q0.get('rows') or {})
 tt = n.strftime('%Y-%m-%d %H:%M')
@@ -19,5 +30,5 @@ for t, b in bars.items():
     rows[t] = [round(px, 4), round((px / prev - 1) * 100, 3) if prev else None, prev, stamp] + (bases.get(t) or [None] * 7)
 if rows == (q0.get('rows') or {}) and __import__('os').environ.get('FORCE') != '1':
     print('시세 변화 없음(휴장 등): 쓰지 않음'); raise SystemExit(0)
-wr('quotes.json', {'asOf': now_iso(), 'tt': tt, 'src': 'Yahoo Finance', 'rows': rows})
+wr('quotes.json', {'asOf': now_iso(), 'tt': tt, 'src': 'Yahoo Finance' + (f' · 일부({n_toss}종목) 토스증권' if n_toss else ''), 'rows': rows})
 print('시세', len(bars), '개')

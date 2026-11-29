@@ -66,3 +66,64 @@ def bases_of(bars):
     ytd = dt.date(last.year - 1, 12, 31)
     return [at(last - dt.timedelta(days=7)), at(last - dt.timedelta(days=30)), at(last - dt.timedelta(days=91)), at(ytd),
             at(last - dt.timedelta(days=365)), at(last - dt.timedelta(days=365 * 3)), at(last - dt.timedelta(days=365 * 5))]
+
+# ── 토스증권 보충(2026-11-29 지휘 본부 공지, 1단계): 야후가 비거나 막힌 종목만 토스 자료로 채운다.
+#    토스·한투는 직접 부르지 않고 허브 core/toss/read.py로만 읽는다(서버 작업은 $RUNNER_HUB/core/toss).
+#    자료가 없거나 어떤 오류가 나도 조용히 원래 야후 결과 그대로 — 발행을 늦추지 않는다.
+def _toss():
+    import sys
+    for p in (os.path.join(os.environ.get('RUNNER_HUB', ''), 'core', 'toss'), os.environ.get('TOSS_READ_DIR', '')):
+        if p and os.path.exists(os.path.join(p, 'read.py')):
+            if p not in sys.path: sys.path.insert(0, p)
+            try:
+                import read
+                return read
+            except Exception:
+                return None
+    return None
+
+def _toss_key(data, t):
+    for k in (t, ysym(t), t.replace('-', '.')):
+        if k in data: return k
+    return None
+
+def toss_bars(tks, max_age_h=20):
+    """{티커: [[날짜,시,고,저,종,거래량], ...] 오래된 순} — 토스 us_daily(최근 며칠치)."""
+    out = {}
+    try:
+        r = _toss()
+        doc = r.load('us_daily', max_age_h=max_age_h) if r else None
+        data = (doc or {}).get('data') or {}
+        for t in tks:
+            k = _toss_key(data, t)
+            if not k: continue
+            bars = []
+            for b in reversed(data[k] or []):
+                try: bars.append([b['d'], round(float(b['o']), 4), round(float(b['h']), 4), round(float(b['l']), 4), round(float(b['c']), 4), int(float(b.get('v') or 0))])
+                except (KeyError, TypeError, ValueError): pass
+            if bars: out[t] = bars
+    except Exception as e:
+        print('토스 보충 건너뜀', e)
+    return out
+
+def toss_live(tks, max_age_h=1):
+    """{티커: 지금 값} — 토스 us_live(1시간 안)."""
+    try:
+        r = _toss()
+        doc = r.load('us_live', max_age_h=max_age_h) if r else None
+        data = ((doc or {}).get('data') or {}).get('prices') or {}
+        out = {}
+        for t in tks:
+            k = _toss_key(data, t)
+            if k:
+                try: out[t] = float(data[k]['p'])
+                except (KeyError, TypeError, ValueError): pass
+        return out
+    except Exception as e:
+        print('토스 장중 보충 건너뜀', e); return {}
+
+def merge_bars(old, new):
+    """날짜 기준으로 합친다(같은 날은 new가 이김)."""
+    m = {b[0]: b for b in (old or [])}
+    for b in new: m[b[0]] = b
+    return [m[k] for k in sorted(m)]
