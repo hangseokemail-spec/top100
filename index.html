@@ -331,6 +331,10 @@ function etParts(d = new Date()) {
 }
 function marketOpen() { const e = etParts(); if (e.wd === 'Sat' || e.wd === 'Sun') return false; const t = e.h * 60 + e.m; return t >= 570 && t < 960; }
 function stale(iso, mins) { if (!iso) return true; const age = (Date.now() - new Date(iso).getTime()) / 6e4; if (marketOpen()) return age > mins; const e = etParts(new Date(iso)), n = etParts(); return e.date !== n.date || (e.h * 60 + e.m < 965 && n.h * 60 + n.m >= 965); }
+// 시세 기준 표기(O-hq-시세판정점검 2026-12-01): 쓴 시각(asOf)이 아니라 가격 날짜(px_date, 미 동부)를 보인다. px_date가 없는 옛 자료·아티팩트는 쓴 시각(한국).
+const qStamp = () => { const q = S.quotes; if (!q) return ''; if (q.px_date) return `${q.px_date.slice(5).replace('-', '/')} ${q.px_final === false ? '장중' : '종가'}(미 동부)`; return kstStamp(q.asOf) + ' (한국)'; };
+// Finviz 날짜: 보고서는 그 보고서의 가격 기준일(meta.price_basis), 목록은 스냅샷 날짜(top100.json snap) — 날짜를 코드에 박지 않는다
+const fvDate = D => { const m = D && D.meta && /^(\d{4})[.-](\d\d)[.-](\d\d)/.exec(D.meta.price_basis || ''); return 'Finviz(' + (m ? `${m[1]}.${m[2]}.${m[3]}` : (S.snapDate || '').replace(/-/g, '.')) + ')'; };
 const kstStamp = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleString('ko-KR', {timeZone:'Asia/Seoul', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}); };
 const gsym = (t, x) => { const tt = t.replace(/-/g, '.'); const e = EXCH[x] ?? ''; return e ? e + ':' + tt : tt; };
 
@@ -563,10 +567,10 @@ function withToday(h, t) {
   const lr = t && liveRow(t);
   if (lr && isNum(lr[0]) && lr[3] && String(lr[3]).slice(0, 10) > last) { b.push([String(lr[3]).slice(0, 10), lr[0], lr[0], lr[0], lr[0], 0, 1]); return b; }
   const sr = t && S.top.find(x => x.t === t);
-  if (sr && isNum(sr.px) && SNAPDATE > last) b.push([SNAPDATE, sr.px, sr.px, sr.px, sr.px, 0, 1]);
+  const sd = S.snapDate || '';   // 스냅샷 가격은 스냅샷 날짜(top100.json snap)의 봉으로 붙인다(예전엔 2026-11-23으로 박혀 11/25 가격이 11/23 봉이 됐다)
+  if (sr && isNum(sr.px) && sd > last) b.push([sd, sr.px, sr.px, sr.px, sr.px, 0, 1]);
   return b;
 }
-const SNAPDATE = '2026-11-23';
 
 /* ===================== 기술 지표 ===================== */
 function sma(a, n) { const o = []; let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; o.push(i >= n - 1 ? s / n : null); } return o; }
@@ -698,7 +702,7 @@ function renderHome() {
       <div class="kpi"><span>오늘 최저</span><b>${esc(worst ? worst.t : '—')}</b><i>${worst ? pctc(val(worst, 'r1d')) : ''}</i></div>
     </div>
     <div class="breadth" aria-hidden="true"><div style="width:${upN}%;background:var(--up)"></div><div style="width:${100 - upN - dnN}%;background:var(--rule2)"></div><div style="width:${dnN}%;background:var(--down)"></div></div>
-    <div class="blabel"><span>상승 ${upN}</span><span>${S.quotes ? '기준 ' + kstStamp(S.quotes.asOf) + ' (한국)' : '스냅샷 ' + esc(S.snap)}</span><span>하락 ${dnN}</span></div></div>
+    <div class="blabel"><span>상승 ${upN}</span><span>${S.quotes ? '기준 ' + qStamp() : '스냅샷 ' + esc(S.snap)}</span><span>하락 ${dnN}</span></div></div>
   </div></section>
   <div class="wrap">
     <div class="ctl">
@@ -714,7 +718,7 @@ function renderHome() {
     ${fs.length > fit || S.expanded ? `<div class="more"><button type="button" id="more">${S.expanded ? '접기' : `나머지 ${fs.length - fit}개 기업 펼치기`}</button></div>` : '<div class="more"></div>'}
     <p class="note jt">수익률·시가총액·P/E는 ${STATIC ? '장중 15분마다 자동으로 모으는 야후 파이낸스 시세(15~30분 지연)' : '구글 파이낸스 실시간 시세(약 15~20분 지연 가능)'}로 다시 계산하고, 매출·이익·성장률 같은 분기 값은 Finviz 스냅샷(${esc(S.snap)})을 씁니다. ADR 시가총액은 본국 전체 발행주식 기준입니다. 순위는 한 달에 한 번 다시 매기고, 관리자가 추가한 기업은 ${STATIC ? '30일 안에 연장하지 않으면' : '30일 동안 열어 보지 않으면'} 목록에서 빠집니다(기록은 데이터베이스에 남습니다). 정보 제공용이며 투자 권유가 아닙니다.</p>
   </div>
-  <footer><div class="wrap">Finviz(2026.11.23) · ${LIVE_SRC} · 정보 제공용이며 투자 의견·목표가가 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`;
+  <footer><div class="wrap">${fvDate()} · ${LIVE_SRC} · 정보 제공용이며 투자 의견·목표가가 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`;
   // 이벤트
   document.querySelectorAll('.chip,#rank th[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; const c = COLS.find(x => x.k === k); if (S.sort.k === k) S.sort.dir *= -1; else S.sort = {k, dir:c.dir}; renderHome(); });
   document.querySelectorAll('#rank tbody tr').forEach(tr => tr.onclick = () => location.hash = 'co-' + tr.dataset.t.toLowerCase());
@@ -782,7 +786,7 @@ async function renderCompany(t, tab) {
     <div class="px" id="pxbox"></div></div></section>${adminBar(t, !!D)}
   <div class="wrap cbody"><nav class="side" aria-label="분석 항목"><div class="sidein" role="tablist">${tabs.map(([k, l]) => `<button class="tab" role="tab" type="button" data-k="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div></nav>
   <section class="panel" id="panel" role="tabpanel"></section></div>
-  <footer><div class="wrap">${D ? 'SEC EDGAR · ' : ''}Finviz(2026.11.23) · ${LIVE_SRC} · 정보 제공용이며 투자 의견·목표가가 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`;
+  <footer><div class="wrap">${D ? 'SEC EDGAR · ' : ''}${fvDate(D)} · ${LIVE_SRC} · 정보 제공용이며 투자 의견·목표가가 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`;
   document.body.setAttribute('style', D ? brandCSS(D.brand) : ''); bindAdmin();
   document.querySelectorAll('.side .tab').forEach(b => b.onclick = () => switchTab(t, b.dataset.k, D));
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
@@ -791,14 +795,14 @@ async function renderCompany(t, tab) {
   setStatus('busy', '시세·일봉 조회 중…');
   const h = await loadHistory(t, D ? D.sym : (r.sym || gsym(t, r.exch)), D ? D.bars : null);
   if (parseHash().co !== t) return;
-  setStatus(h.quote ? 'live' : '', h.quote ? `실시간 <b>${kstStamp(h.fetched)}</b>` : h.err ? '저장된 값' : h.src === 'db' ? `저장된 값 <b>${kstStamp(h.fetched)}</b>` : h.src === 'gh' ? `자동 갱신 <b>${kstStamp((S.quotes && S.quotes.asOf) || h.fetched)}</b>` : '스냅샷');
+  setStatus(h.quote ? 'live' : '', h.quote ? `실시간 <b>${kstStamp(h.fetched)}</b>` : h.err ? '저장된 값' : h.src === 'db' ? `저장된 값 <b>${kstStamp(h.fetched)}</b>` : h.src === 'gh' ? `자동 갱신 <b>${S.quotes ? qStamp() : kstStamp(h.fetched)}</b>` : '스냅샷');
   if (h.err) toast(h.err, 5200);
   paintHead(t, D);
   const cur = document.querySelector('.side .tab[aria-selected=true]'); drawPanel(t, cur ? cur.dataset.k : 'sum', D);
 }
 function paintHead(t, D) {
   const c = liveCtx(t, D);
-  const tt = c.h && c.h.quote && c.h.quote.tt ? `미 동부 ${c.h.quote.tt}` : c.live ? `기준 ${kstStamp(S.quotes && S.quotes.asOf)} (한국)${STATIC ? ', 15~30분 지연' : ''}` : D ? '2026-11-23 종가' : '스냅샷';
+  const tt = c.h && c.h.quote && c.h.quote.tt ? `미 동부 ${c.h.quote.tt}` : c.live ? `기준 ${qStamp()}${STATIC ? ', 15~30분 지연' : ''}` : '스냅샷 ' + esc(S.snap);
   const mc = c.px && (D ? D.fx.shares / 1e6 : c.r.sh) ? c.px * (D ? D.fx.shares / 1e6 : c.r.sh) : c.r.mc;
   $('#pxbox').innerHTML = `<b>${usd(c.px)}</b><span class="chg ${ud(c.chg)}">${pct(c.chg, 2)}</span><small>시가총액 ${mcap(mc)} · ${esc(tt)}</small>`;
 }
@@ -1042,7 +1046,7 @@ comp:{html:(D, c) => { const T = D.comp;
   <h4>숫자로 비교</h4><div id="cbox">${compTable(D, c)}</div>
   <div class="grid2"><div class="fig"><div class="ttl">이익 성장 예상과 주가 수준</div><div class="chart" id="c-sc"></div><p class="note">오른쪽일수록 내년 이익이 빨리 늘 것으로 보고, 아래쪽일수록 그 이익에 비해 주가가 싸다.</p></div>
   <div class="fig"><div class="ttl">최근 1년 주가 흐름 (시작=100)</div><div class="chart" id="c-rel"></div></div></div>${T.text ? `<p>${esc(T.text)}</p>` : ''}
-  ${srcs('Finviz(2026.11.23) · ' + LIVE_SRC)}`; },
+  ${srcs(fvDate(D) + ' · ' + LIVE_SRC)}`; },
   draw:(el, D, c) => { bindComp(el, D, c);
     const pts = (D.peers || []).map(p => peerLive(D, p, c)).filter(p => p.fpe > 0 && p.fpe < 150 && isNum(p.eps_g_ny) && Math.abs(p.eps_g_ny) < 300).map(p => ({n:p.t, x:p.eps_g_ny, y:p.fpe, hl:p.t === D.t}));
     const sc = el.querySelector('#c-sc'); if (pts.length >= 2) scatter(sc, {pts, xfmt:v => Math.round(v) + '%', yfmt:v => Math.round(v) + '배', xl:'내년 주당순이익 성장률 예상', yl:'내년 이익 대비 주가'}); else sc.parentElement.style.display = 'none';
@@ -1061,7 +1065,7 @@ val:{html:(D, c) => { const L = liveVals(D, c), F = D.fx, V = D.val, fin = isFin
   <div class="fig"><div class="chart s" id="c-rd"></div><p class="note">선: 지금 주가가 가정하는 잉여현금흐름 경로(최근 1년 ${bil(F.fcf_ttm)}에서 출발).${V.fwd_fcf ? ' 음영: ' + esc(V.fwd_fcf.label || '회사 전망 기준') + ' 잉여현금흐름 범위.' : ''}</p></div>
   ${V.rdcf_read ? `<p>${esc(V.rdcf_read)}</p>` : ''}${V.rdcf_between ? `<div class="box"><b>행간</b><p style="margin:6px 0 0">${esc(V.rdcf_between)}</p></div>` : ''}`
   : `${V.alt_read ? `<h4>${fin ? '은행·보험사는 어떻게 따져 보나' : '현금흐름으로 따져 보기 어려운 이유'}</h4><p>${esc(V.alt_read)}</p>` : ''}${V.rdcf_read ? `<p>${esc(V.rdcf_read)}</p>` : ''}${V.rdcf_between ? `<div class="box"><b>행간</b><p style="margin:6px 0 0">${esc(V.rdcf_between)}</p></div>` : ''}`}
-  ${srcs('SEC EDGAR · Finviz(2026.11.23) · ' + LIVE_SRC)}`; },
+  ${srcs('SEC EDGAR · ' + fvDate(D) + ' · ' + LIVE_SRC)}`; },
   draw:(el, D, c) => { const L = liveVals(D, c), F = D.fx; const pc = el.querySelector('#c-pe');
     if (pc) { const pb = D.pe_band.concat(L.pe ? [[c.bars.length ? c.bars[c.bars.length - 1][0] : '현재', L.pe]] : []); const mx = Math.max(...pb.map(x => x[1]), F.pe_p90 || 0);
       lineChart(pc, {labels:pb.map(x => x[0]), series:[{name:'P/E', values:pb.map(x => x[1]), color:'var(--s1)'}], ymin:0, ymax:Math.ceil(mx * 1.1 / 10) * 10, yfmt:v => Math.round(v) + '배', xfmt:d => d.slice(2, 7).replace('-', '/'), hlines:F.pe_p90 ? [{y:F.pe_p90, label:'상위10% ' + F.pe_p90 + '배'}, {y:F.pe_med3y, label:'중앙값 ' + F.pe_med3y + '배'}, {y:F.pe_p10, label:'하위10% ' + F.pe_p10 + '배'}] : [], padL:40, padR:110, endLabels:false}); }
@@ -1101,7 +1105,7 @@ tech:{html:(D, c) => { if (c.bars.length < 200) return c.bars.length >= 20 ? `<h
    ${vp ? `<li><b>매물대</b>. 1년 동안 거래가 가장 많이 쌓인 가격대는 ${usd(vp.lo, 0)}~${usd(vp.hi, 0)}다. 지금 주가는 그 ${p > vp.hi ? '위에 있어, 내려올 때 받쳐 주는 가격대가 될 수 있다' : p < vp.lo ? '아래에 있어, 오를 때 본전 매물이 나오기 쉬운 가격대다' : '안에 있다'}.</li>` : ''}
    ${og ? `<li><b>빈 구간</b>. ${esc(mdK(og.d))} 주가가 ${og.up ? '전 거래일 고가' : '전 거래일 저가'}보다 ${og.up ? '높은' : '낮은'} ${usd(og.open)}에서 시작해 ${usd(og.a)}~${usd(og.b)} 사이에 거래가 없는 구간이 남았다. 이런 구간은 나중에 다시 메워지는 경우가 많다.</li>` : ''}</ul></div>
   <div><h4>용어</h4><dl class="kv">${TECH_NOTES.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></div></div>
-  ${srcs(LIVE_SRC + ' · Finviz(2026.11.23)')}`; },
+  ${srcs(LIVE_SRC + ' · ' + fvDate(D))}`; },
   draw:(el, D, c) => { if (c.bars.length < 200) { if (c.bars.length >= 20) { const cl = c.bars.map(x => x[4]); candleChart(el.querySelector('#c-px'), {bars:c.bars, mas:[20, 50].filter(n => c.bars.length > n).map(n => ({name:n + '일', values:sma(cl, n), color:MA_COL[n]})), vol:true}); } return; } const s = techStats(c.bars); const k = c.bars.length - Math.min(252, c.bars.length); const b = c.bars.slice(k);
     const sp = supportMA(c.bars).best; const vp = volProfile(c.bars); const cl = c.bars.map(x => x[4]);
     const drawPx = () => candleChart(el.querySelector('#c-px'), {bars:b, mas:MA_SET.filter(n => S.maSel.has(n)).map(n => ({name:n + '일' + (sp && sp.n === n ? ' 지지선' : ''), values:sma(cl, n).slice(k), color:MA_COL[n], w:sp && sp.n === n ? 2.6 : 1.5})), band:vp, vol:true});
@@ -1210,7 +1214,7 @@ async function buildPDF() {
     const tmp = document.createElement('div'); tmp.innerHTML = tblHTML.replace(/\bp[123]\b/g, '');
     const head = tmp.querySelector('thead').outerHTML; const trs = [...tmp.querySelectorAll('tbody tr')].map(tr => tr.outerHTML);
     const parts = []; for (let i = 0, n = 18; i < trs.length; i += n, n = 22) parts.push(`<table class="pdftbl">${head}<tbody>${trs.slice(i, i + n).join('')}</tbody></table>`);
-    sections.push(mk(`<h1 style="font-size:26px;margin:0 0 4px">미국 초거대 기업 TOP100</h1><p class="note" style="margin:0 0 8px">정렬: ${esc((COLS.find(x => x.k === S.sort.k) || {}).l)} · ${S.quotes ? '실시간 ' + kstStamp(S.quotes.asOf) + ' (한국)' : '스냅샷 ' + esc(S.snap)} · 시가총액은 실시간 주가 × 발행주식수</p>` + parts.join('')));
+    sections.push(mk(`<h1 style="font-size:26px;margin:0 0 4px">미국 초거대 기업 TOP100</h1><p class="note" style="margin:0 0 8px">정렬: ${esc((COLS.find(x => x.k === S.sort.k) || {}).l)} · ${S.quotes ? '기준 ' + qStamp() : '스냅샷 ' + esc(S.snap)} · 시가총액은 실시간 주가 × 발행주식수</p>` + parts.join('')));
   } else if (D) {
     for (const [k, l] of TABS) { const d = mk(`<p class="note" style="margin:0 0 4px">${l}</p>` + PANELS[k].html(D, c)); if (PANELS[k].draw) PANELS[k].draw(d, D, c); sections.push(d); }
   } else { const d = mk(genericHTML(r.co, c)); genericDraw(d, r.co, c); sections.push(d); }
@@ -1256,7 +1260,7 @@ async function savePDF(share) {
 }
 function summaryText() {
   const r = S.route;
-  if (r.home) { const rows = rowsAll().filter(x => x.isTop).slice(0, 10); return `미국 초거대 기업 TOP100 (${S.quotes ? kstStamp(S.quotes.asOf) : S.snap})\n` + rows.map(x => `${x.rank}. ${KO[x.t] || x.n}(${x.t}) ${mcap(val(x, 'mc'))} ${pct(val(x, 'r1d'))}`).join('\n'); }
+  if (r.home) { const rows = rowsAll().filter(x => x.isTop).slice(0, 10); return `미국 초거대 기업 TOP100 (${S.quotes ? qStamp() : S.snap})\n` + rows.map(x => `${x.rank}. ${KO[x.t] || x.n}(${x.t}) ${mcap(val(x, 'mc'))} ${pct(val(x, 'r1d'))}`).join('\n'); }
   const D = S.co[r.co], c = liveCtx(r.co, D);
   if (D) { const L = liveVals(D, c); return `${D.ko}(${r.co}) ${usd(c.px)} ${pct(c.chg, 2)} · 시총 ${mcap(L.mc / 1e6)}\n${D.verdict.title}\n- ${D.points.map(p => p[0]).join('\n- ')}\n후행 P/E ${xn(L.pe)} · 선행 P/E ${L.fpe ? L.fpe[0].toFixed(1) + 'x' : '—'} · 평균 목표가 ${usd(D.fx.tgt_mean)}\n(정보 제공용, 투자 의견 아님)`; }
   return `${KO[r.co] || r.co}(${r.co}) ${usd(c.px)} ${pct(c.chg, 2)}`;
@@ -1265,7 +1269,7 @@ function summaryText() {
 /* ===================== 정적(깃허브 페이지) 자료 ===================== */
 const ghGet = async (f, fresh) => { try { const r = await fetch(GHRAW + f + '?t=' + (fresh ? Date.now() : Math.floor(Date.now() / 3e5)), {cache:'no-store'}); return r.ok ? await r.json() : null; } catch (e) { return null; } };
 async function staticQuotes(force) { const q = await ghGet('quotes.json', force); if (q && q.rows) S.quotes = q;
-  setStatus(S.quotes ? 'live' : '', S.quotes ? `자동 갱신 <b>${kstStamp(S.quotes.asOf)}</b>` : '스냅샷'); }
+  setStatus(S.quotes ? 'live' : '', S.quotes ? `자동 갱신 <b>${qStamp()}</b>` : '스냅샷'); }
 async function loadHistGH(t, baseline) {
   if (S.hist[t] && daysAgo(S.hist[t].at) < 0.004) return S.hist[t];
   const d = await ghGet('hist/' + t + '.json'); let bars = baseline || [];
@@ -1278,7 +1282,7 @@ async function bootStatic() {
   if (meta && meta.top && meta.top.length >= 90) { S.meta = meta; S.rankList = meta.top; }
   if (cs) Object.values(cs).forEach(v => { if (v && v.t) S.custom[v.t] = v; });
   S.adminRec = adm && adm.hash ? adm : null; restoreAdmin();
-  setStatus(S.quotes ? 'live' : '', S.quotes ? `자동 갱신 <b>${kstStamp(S.quotes.asOf)}</b>` : '스냅샷');
+  setStatus(S.quotes ? 'live' : '', S.quotes ? `자동 갱신 <b>${qStamp()}</b>` : '스냅샷');
   render();
 }
 
@@ -1340,7 +1344,7 @@ const adminBar = (t, hasD) => !S.admin ? '' : `<div class="wrap"><div class="adm
 async function boot() {
   const [d, rp] = await Promise.all([fetch('data/top100.json').then(r => r.json()), fetch('data/reports.json', {cache:'no-cache'}).then(r => r.json()).catch(() => ({}))]);
   REPORTS = rp || {};
-  S.top = d.rows; S.snap = '2026-11-23 종가';
+  S.top = d.rows; S.snapDate = String(d.snap || '').slice(0, 10); S.snap = S.snapDate ? S.snapDate + ' 종가' : '스냅샷';
   render();
   if (STATIC) { $('#save').title = 'PDF로 내려받기'; return bootStatic(); }
   const C = window.claude;
@@ -1362,7 +1366,7 @@ async function boot() {
     render();
   }
   if (mcp) { await monthlyRerank(); if (S.route.home) refreshQuotes(false); }
-  else setStatus('', S.quotes ? `저장된 값 <b>${kstStamp(S.quotes.asOf)}</b>` : '스냅샷');
+  else setStatus('', S.quotes ? `저장된 값 <b>${qStamp()}</b>` : '스냅샷');
 }
 $('#save').onclick = () => savePDF(false);
 $('#share').onclick = () => { $('#sheet').style.display = 'block'; };

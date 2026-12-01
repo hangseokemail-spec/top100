@@ -53,6 +53,27 @@ def download(tks, **kw):
                 print('빠짐', t, e)
     return out
 
+# ── 가격 신선도(O-hq-시세판정점검 2026-12-01): 마지막으로 '끝난' 미국 정규장 날짜.
+#    휴장일·반일장은 허브 core/calendar.json(서버는 $RUNNER_HUB, 없으면 quotes_loop.py의 표). 마감 15분 뒤부터 그날을 끝난 장으로 본다.
+#    공동 시세 풀(core/data/prices.py)이 생기면 그쪽 함수로 바꿔 끼운다.
+def us_cal():
+    for p in (os.path.join(os.environ.get('RUNNER_HUB', ''), 'core', 'calendar.json'), os.environ.get('CALENDAR_JSON', '')):
+        try:
+            with open(p) as f: u = json.load(f)['us']
+            return set(u['closed']), set(u.get('half_days') or [])
+        except Exception: pass
+    from quotes_loop import HOLIDAYS, HALF_DAYS
+    return set(HOLIDAYS), set(HALF_DAYS)
+
+def last_session(now=None, margin_min=15):
+    closed, half = us_cal()
+    n = (now or dt.datetime.now(ET)).astimezone(ET); d = n.date()
+    is_day = lambda x: x.weekday() < 5 and x.isoformat() not in closed
+    close = (13 if d.isoformat() in half else 16) * 60
+    if not is_day(d) or n.hour * 60 + n.minute < close + margin_min: d -= dt.timedelta(days=1)
+    while not is_day(d): d -= dt.timedelta(days=1)
+    return d.isoformat()
+
 def bases_of(bars):
     """수익률 기준 가격: 1주·1개월·3개월·연초·1년·3년·5년 전 종가"""
     if not bars: return [None] * 7

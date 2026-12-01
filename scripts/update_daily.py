@@ -6,6 +6,10 @@ ETFS = ['SPY', 'QQQ', 'SMH', 'XLK', 'XLF', 'XLV', 'XLE', 'XLY', 'XLP', 'XLI', 'X
         'EWJ', 'EWT', 'EWG', 'EWU', 'EWC', 'EWY', 'FXI', 'EZU', 'IGV', 'IBB', 'KBE', 'ITA']
 tks = tickers()
 hist = download(list(dict.fromkeys(tks + ETFS)), period='6y', interval='1d')
+# 덜 끝난 봉 버림(O-hq-시세판정점검): 장중·마감 직후에 돌면 야후가 오늘 봉을 주는데, 그것을 '종가'로 hist에 넣지 않는다
+EXP = last_session()
+for _b in hist.values():
+    while _b and _b[-1][0] > EXP: _b.pop()
 bases = rd('bases.json', {}) or {}
 for t, b in hist.items():
     if len(b) < 30: continue
@@ -15,6 +19,7 @@ for t, b in hist.items():
 miss = [t for t in dict.fromkeys(tks + ETFS) if len(hist.get(t) or []) < 30]
 tb = toss_bars(miss) if miss else {}
 for t, nb in tb.items():
+    nb = [x for x in nb if x[0] <= EXP]
     old = (rd(f'hist/{t}.json') or {}).get('bars') or []
     if len(old) < 30: continue
     b = merge_bars(old, nb)
@@ -23,6 +28,14 @@ for t, nb in tb.items():
 if miss: print('야후 빠짐', len(miss), '개 · 토스로 채움', len(tb), '개')
 wr('bases.json', bases)
 print('일봉', len(hist), '개')
+# 가격 날짜 검사: 목록 종목의 마지막 봉이 마지막 미국 거래일(EXP)인가. 일봉이 30개 안 되는 새 상장은 따로(short).
+late, short = [], []
+for t in tks:
+    bb = (rd(f'hist/{t}.json') or {}).get('bars') or []
+    if len(bb) < 30: short.append(t)
+    elif bb[-1][0] != EXP: late.append([t, bb[-1][0]])
+wr('health.json', {'at': now_iso(), 'expected': EXP, 'n': len(tks), 'late': late, 'short': short, 'ok': len(late) == 0})
+print('가격 날짜', EXP, '· 늦은 종목', len(late), late[:10], '· 짧은 일봉', short)
 
 # 월간 순위: 30일이 지났으면 시가총액(지금 가격 × 발행주식수)으로 100위를 다시 매긴다
 meta = rd('meta.json') or {}
