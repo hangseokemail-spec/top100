@@ -34,7 +34,8 @@ for t in tks:
     bb = (rd(f'hist/{t}.json') or {}).get('bars') or []
     if len(bb) < 30: short.append(t)
     elif bb[-1][0] != EXP: late.append([t, bb[-1][0]])
-wr('health.json', {'at': now_iso(), 'expected': EXP, 'n': len(tks), 'late': late, 'short': short, 'ok': len(late) == 0})
+# yahoo_miss: 야후가 비거나 막힌 종목(토스로 채웠어도) — 대체 원천 그림자(alt_shadow.py, O-top100-미국일봉대체)가 읽는다
+wr('health.json', {'at': now_iso(), 'expected': EXP, 'n': len(tks), 'late': late, 'short': short, 'ok': len(late) == 0, 'yahoo_miss': miss})
 print('가격 날짜', EXP, '· 늦은 종목', len(late), late[:10], '· 짧은 일봉', short)
 
 # 월간 순위: 30일이 지났으면 시가총액(지금 가격 × 발행주식수)으로 100위를 다시 매긴다
