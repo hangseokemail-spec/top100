@@ -1,0 +1,277 @@
+"""TOP100 표(data/top100.json)의 실적·추정 칸을 코드로 매일 다시 채운다(서버 작업 top100-fund, 토큰 0).
+
+석스님 2026-12-08 12:57 "수치들은 코드로 알아서 바로바로 바뀌면 좋겠어" — O-top100-자동갱신 1단계 1번.
+예전엔 실적 칸(EPS·성장률·마진·목표가·추천)이 클로드 세션이 14일마다 Finviz를 받을 때만 바뀌었다.
+
+읽는 것(새로 받지 않음 — 이미 서버가 모은 자료만):
+  ① Finviz 스냅샷: 서버 freeze 작업(seoks-ledger tools/finviz_snap.py, 평일 07:20·08:50)이 받는 snap/finviz/screener.csv
+     — 작업 원본 build_data.py와 같은 열 이름으로 읽는다. 열이 없으면 그 칸은 손대지 않고 fund_auto.json `missing`에 적는다.
+     Finviz 키는 읽지도 옮기지도 않는다(결과 파일만).
+  ② 공동 풀(허브 core/data): earnings_cal.json(실적 날짜·EPS 예상·실제) · fh_reco.json(추천 추세) · fh_insider.json(내부자 90일)
+     · core/series/us_short.json(공매도 거래 비중) · ledger series:sec(매출·원가 분기 — 스냅샷이 없을 때 매출·성장률·총마진 보충)
+쓰는 것:
+  data/top100.json 각 줄의 실적 칸 + 새 칸 ins(내부자 90일)·shv(공매도 거래 비중 5일)·recd(추천 1달 변화)·esurp(최근 EPS 놀람)
+  · 맨 위 fund(실적 칸 기준일). 시세 칸(px·mc·수익률·h52)은 top100-px 몫이라 건드리지 않고, pe·fpe는 새 eps·추정으로 다시 나눔.
+  data/fund_auto.json — 칸마다 src·asof, 스냅샷에 없는 칸, 바꾸기 전 값과의 대조(칸별 중앙 오차).
+
+  python refresh_fund.py [--snap 파일] [--dry]     # 기본 스냅샷 경로: $FINVIZ_SNAP → $LEDGER_DIR/snap/finviz/screener.csv
+  python refresh_fund.py --check                  # 스냅샷이 fund보다 새것이면 1(할 일), 아니면 0
+"""
+import csv
+import datetime as dt
+import json
+import os
+import statistics
+import sys
+
+SITE = os.environ.get('SITE_DIR', '..')
+HUB = os.environ.get('RUNNER_HUB', '')
+LEDGER = os.environ.get('LEDGER_DIR', '')
+PATH = os.path.join(SITE, 'data', 'top100.json')
+SIDE = os.path.join(SITE, 'data', 'fund_auto.json')
+KST = dt.timezone(dt.timedelta(hours=9))
+
+# 작업 원본 tools/build_data.py와 같은 열 이름 → 표 칸 (2026-12-08 기준)
+FV = {
+    'sg': 'Sales Year Over Year TTM', 'sq': 'Sales Growth Quarter Over Quarter', 'eg': 'EPS Growth Next Year',
+    'egt': 'EPS Year Over Year TTM', 'eps': 'EPS (ttm)', 'gm': 'Gross Margin', 'om': 'Operating Margin',
+    'nm': 'Profit Margin', 'roe': 'Return on Equity', 'roic': 'Return on Invested Capital', 'beta': 'Beta',
+    'tgt': 'Target Price', 'rec': 'Analyst Recom', 'earn': 'Earnings Date', 'emp': 'Employees', 'sales': 'Sales',
+    'fpe': 'Forward P/E', 'eve': 'EV/EBITDA',
+}
+# 다른 화면(스크리너 내보내기)에서 쓰는 다른 이름
+ALT = {
+    'Sales Year Over Year TTM': ['Sales Y/Y TTM', 'Sales growth Y/Y TTM'], 'Sales Growth Quarter Over Quarter': ['Sales Q/Q', 'Sales growth quarter over quarter'],
+    'EPS Growth Next Year': ['EPS next Y', 'EPS growth next year'], 'EPS Year Over Year TTM': ['EPS Y/Y TTM', 'EPS growth Y/Y TTM'],
+    'EPS (ttm)': ['EPS'], 'Return on Invested Capital': ['ROIC', 'Return on Investment', 'ROI'], 'Return on Equity': ['ROE'],
+    'Target Price': ['Target', 'Price Target'], 'Analyst Recom': ['Recom', 'Recommendation'], 'Earnings Date': ['Earnings'],
+    'Forward P/E': ['Fwd P/E'], 'Gross Margin': ['Gross M'], 'Operating Margin': ['Oper M', 'Oper. Margin'], 'Profit Margin': ['Profit M'],
+}
+TEXT = {'earn'}
+
+
+def num(v):
+    v = (str(v) if v is not None else '').replace('%', '').replace(',', '').strip()
+    if v in ('', '-'):
+        return None
+    try:
+        return round(float(v), 4)
+    except ValueError:
+        return None
+
+
+def r2(x, n=2):
+    return None if x is None else round(x, n)
+
+
+def hub_json(*p):
+    for base in (HUB, os.path.join(SITE, '..', 'hangseokemail-spec.github.io')):
+        f = os.path.join(base, *p) if base else ''
+        if f and os.path.exists(f):
+            try:
+                return json.load(open(f, encoding='utf-8'))
+            except Exception as e:
+                print('읽기 실패', f, e)
+    return None
+
+
+def snap_path(arg):
+    for p in (arg, os.environ.get('FINVIZ_SNAP'), os.path.join(LEDGER, 'snap', 'finviz', 'screener.csv') if LEDGER else None):
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def snap_asof(p):
+    """스냅샷 날짜: 같은 폴더 meta.json의 at/asof → 없으면 파일 시각(KST)."""
+    try:
+        m = json.load(open(os.path.join(os.path.dirname(p), 'meta.json'), encoding='utf-8'))
+        for k in ('asof', 'at', 'date', 'got_at'):
+            if m.get(k):
+                return str(m[k])[:10]
+    except Exception:
+        pass
+    return dt.datetime.fromtimestamp(os.path.getmtime(p), KST).strftime('%Y-%m-%d')
+
+
+def read_snap(p):
+    with open(p, newline='', encoding='utf-8-sig') as f:
+        rd = csv.DictReader(f)
+        cols = rd.fieldnames or []
+        rows = {}
+        for x in rd:
+            t = (x.get('Ticker') or x.get('ticker') or '').strip()
+            if t:
+                rows[t] = x
+    use, missing = {}, []
+    for key, name in FV.items():
+        cand = [name] + ALT.get(name, [])
+        hit = next((c for c in cand if c in cols), None)
+        if hit:
+            use[key] = hit
+        else:
+            missing.append(key)
+    return rows, use, missing
+
+
+def sec_fill(tickers):
+    """series:sec(매출·원가 분기)로 sales(TTM 백만 달러)·sg·sq·gm — 스냅샷이 없을 때만 씀."""
+    if not HUB:
+        return {}
+    sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+    try:
+        import ledger
+    except Exception as e:
+        print('ledger 못 씀:', e)
+        return {}
+    out = {}
+    for t in tickers:
+        try:
+            s = ledger.get_series([f'sec:{t}.revenue', f'sec:{t}.cogs'])
+        except Exception:
+            continue
+        rv = {r['date']: float(r['value']) for r in s.get(f'sec:{t}.revenue', []) if r.get('value') not in (None, '')}
+        cg = {r['date']: float(r['value']) for r in s.get(f'sec:{t}.cogs', []) if r.get('value') not in (None, '')}
+        ds = sorted(rv)
+        if len(ds) < 8:
+            continue
+        last4, prev4 = ds[-4:], ds[-8:-4]
+        ttm, pttm = sum(rv[d] for d in last4), sum(rv[d] for d in prev4)
+        o = {'sales': r2(ttm / 1e6, 1), 'q_end': ds[-1]}
+        if pttm > 0:
+            o['sg'] = r2((ttm / pttm - 1) * 100)
+        yago = ds[-5]
+        if rv.get(yago):
+            o['sq'] = r2((rv[ds[-1]] / rv[yago] - 1) * 100)   # Finviz Q/Q = 같은 분기 전년 대비
+        if all(d in cg for d in last4) and ttm > 0:
+            o['gm'] = r2((ttm - sum(cg[d] for d in last4)) / ttm * 100)
+        out[t] = o
+    return out
+
+
+def earn_fmt(d, hour):
+    y, m, dd = d.split('-')
+    return f'{int(m)}/{int(dd)}/{y} ' + {'bmo': 'BMO', 'amc': 'AMC'}.get(hour or '', '')
+
+
+def main():
+    args = sys.argv[1:]
+    dry, check = '--dry' in args, '--check' in args
+    sp = snap_path(args[args.index('--snap') + 1] if '--snap' in args else None)
+    doc = json.load(open(PATH, encoding='utf-8'))
+    fund = (doc.get('fund') or doc.get('snap') or '')[:10]
+    sa = snap_asof(sp) if sp else None
+    if check:
+        print(f'스냅샷 {sa or "없음"} · fund {fund}')
+        sys.exit(1 if sa and sa > fund else 0)
+    rows = doc['rows']
+    tick = [r['t'] for r in rows]
+    now = dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M+09:00')
+    side = {'at': now, 'by': '서버 top100-fund(refresh_fund.py)', 'snap': sa, 'snap_file': os.path.basename(sp) if sp else None,
+            'missing': [], 'src': {}, 'check': {}, 'pool_asof': {}}
+    old = {r['t']: dict(r) for r in rows}
+    snap, use = {}, {}
+    if sp:
+        snap, use, side['missing'] = read_snap(sp)
+        print(f'Finviz 스냅샷 {sa} · {len(snap)}종목 · 쓰는 칸 {len(use)} · 없는 칸 {side["missing"]}')
+    else:
+        print('Finviz 스냅샷 없음 — 공동 풀 칸만 고침')
+    secf = sec_fill(tick) if not sp else {}
+
+    cal = hub_json('core', 'data', 'earnings_cal.json') or {}
+    reco = hub_json('core', 'data', 'fh_reco.json') or {}
+    ins = hub_json('core', 'data', 'fh_insider.json') or {}
+    shrt = hub_json('core', 'series', 'us_short.json') or {}
+    side['pool_asof'] = {'earnings_cal': cal.get('at'), 'fh_reco': reco.get('at'), 'fh_insider': ins.get('at'), 'us_short': shrt.get('updated')}
+    ci = {c: i for i, c in enumerate(cal.get('cols') or [])}
+    nxt, last_rep = {}, {}
+    today = dt.datetime.now(KST).date().isoformat()
+    for r in cal.get('rows') or []:
+        t = r[ci['symbol']]
+        if r[ci['date']] >= today and (t not in nxt or r[ci['date']] < nxt[t][0]):
+            nxt[t] = (r[ci['date']], r[ci['hour']])
+        if r[ci['epsActual']] is not None and r[ci['epsEstimate']] not in (None, 0):
+            if t not in last_rep or r[ci['date']] > last_rep[t][0]:
+                last_rep[t] = (r[ci['date']], r[ci['epsActual']], r[ci['epsEstimate']])
+    sdays = sorted((shrt.get('data') or {}).keys())[-5:]
+
+    changed = 0
+    for r in rows:
+        t = r['t']
+        srcs = {}
+        x = snap.get(t) or snap.get(t.replace('-', '.')) or snap.get(t.replace('.', '-'))
+        if x:
+            for key, col in use.items():
+                v = (x.get(col) or '').strip()[:10] if key in TEXT else num(x.get(col))
+                if v in (None, ''):
+                    continue
+                if r.get(key) != v:
+                    changed += 1
+                r[key] = v
+                srcs[key] = 'finviz'
+        elif t in secf:
+            for key in ('sales', 'sg', 'sq', 'gm'):
+                if secf[t].get(key) is not None:
+                    r[key] = secf[t][key]
+                    srcs[key] = 'sec:' + secf[t]['q_end']
+        # 다음 실적일: 풀 달력이 2주 안이면 그것(스냅샷보다 새 정보)
+        if t in nxt:
+            r['earn'] = earn_fmt(*nxt[t])
+            srcs['earn'] = 'earnings_cal'
+        if t in last_rep:
+            d, a, e = last_rep[t]
+            r['esurp'] = {'d': d, 'a': a, 'e': e, 'pct': r2((a / e - 1) * 100 if e else None, 1)}
+            srcs['esurp'] = 'earnings_cal'
+        rc = (reco.get('data') or {}).get(t)
+        if rc:
+            def score(z):   # 1 = 적극 매수 … 5 = 적극 매도(Finviz 추천과 같은 방향)
+                n = sum(z[1:6])
+                return (z[1] * 1 + z[2] * 2 + z[3] * 3 + z[4] * 4 + z[5] * 5) / n if n else None
+            s0, s1 = score(rc[0]), score(rc[1]) if len(rc) > 1 else None
+            r['recd'] = {'p': rc[0][0], 'v': r2(s0), 'd': r2(s0 - s1) if s0 is not None and s1 is not None else None,
+                         'buy': rc[0][1] + rc[0][2], 'hold': rc[0][3], 'sell': rc[0][4] + rc[0][5]}
+            srcs['recd'] = 'fh_reco'
+            if 'rec' not in srcs and s0 is not None:
+                r['rec'] = r2(s0)
+                srcs['rec'] = 'fh_reco'
+        iv = (ins.get('data') or {}).get(t)
+        if iv:
+            r['ins'] = {'buy_usd': iv.get('buy_usd'), 'sell_usd': iv.get('sell_usd'), 'buy_n': iv.get('buy_n'), 'sell_n': iv.get('sell_n'),
+                        'from': ins.get('from'), 'to': ins.get('to')}
+            srcs['ins'] = 'fh_insider'
+        sv = [shrt['data'][d]['top'].get(t) for d in sdays if t in (shrt['data'][d].get('top') or {})]
+        sv = [v for v in sv if v is not None]
+        if sv:
+            r['shv'] = {'v': r2(sum(sv) / len(sv), 1), 'mkt': r2(sum(shrt['data'][d]['mkt'] for d in sdays) / len(sdays), 1), 'to': sdays[-1]}
+            srcs['shv'] = 'us_short'
+        # 가격으로 나누는 칸은 새 실적 값으로 다시
+        px = r.get('px')
+        if px and srcs.get('eps') and r.get('eps') and r['eps'] > 0:
+            r['pe'] = r2(px / r['eps'])
+        if srcs.get('fpe') is None and px and old[t].get('fpe') and old[t].get('px'):
+            pass   # 시세 비율 옮기기는 top100-px 몫
+        side['src'][t] = srcs
+
+    # 대조: 바꾸기 전 값(마지막 Finviz 판 + 시세 보정) vs 새 값 — 칸별 중앙 절대 오차
+    for key in list(FV) + ['pe']:
+        if key in TEXT:
+            continue
+        d = [abs(r[key] - old[r['t']][key]) for r in rows
+             if isinstance(r.get(key), (int, float)) and isinstance(old[r['t']].get(key), (int, float)) and side['src'][r['t']].get(key)]
+        if d:
+            side['check'][key] = {'n': len(d), 'median_abs': r2(statistics.median(d), 4), 'max_abs': r2(max(d), 4)}
+    if sp:
+        doc['fund'] = sa
+    side['fund'] = doc.get('fund')
+    side['changed_cells'] = changed
+    print(f'바뀐 칸 {changed} · 대조 {json.dumps(side["check"], ensure_ascii=False)[:600]}')
+    if dry:
+        print('--dry: 쓰지 않음')
+        return
+    json.dump(doc, open(PATH, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(side, open(SIDE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('씀', PATH, SIDE)
+
+
+if __name__ == '__main__':
+    main()

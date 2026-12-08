@@ -265,7 +265,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 40px;color:var(--muted);f
 .abtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--rule2);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:14px}.abtn.solid{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:60}.modal .in{background:var(--bg);color:var(--ink);max-width:440px;width:calc(100% - 32px);padding:20px 22px;border-radius:8px}.modal input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;border:1px solid var(--rule2);border-radius:6px;background:var(--bg);color:var(--ink)}
 .pdfroot .machips,.pdfroot .adminbar{display:none}
-</style>
+.rdbox{margin-top:6px}.rdbox .rdl{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;text-decoration:none;font-size:13px;padding:4px 10px;border:1px solid var(--line,#d8dde3);border-radius:999px}.rdbox .rdl b.up{color:var(--up,#c42f2e)}.rdbox .rdl b.down{color:var(--down,#1f62b6)}</style>
 </head>
 <body class="b-home">
 <header class="bar"><div class="wrap">
@@ -310,6 +310,19 @@ const S = { top:[], snap:'', quotes:null, custom:{}, uni:null, meta:null, rankLi
 
 /* ===================== 유틸 ===================== */
 const $ = s => document.querySelector(s);
+/* 실적 레이더 잇기 — 2026-12-08 석스님 "실적 레이더의 어닝콜과 연동되면 좋겠는데" · 서버 top100-radar-link가 레이더 공개판에서 data/radar_link.json을 만듦(어닝콜은 레이더가 한 번만 읽음) */
+let RADAR = null;
+async function radarBox(t) {
+  if (RADAR === null) { try { const r = await fetch('data/radar_link.json', {cache:'no-cache'}); RADAR = r.ok ? await r.json() : {}; } catch (e) { RADAR = {}; } }
+  const box = document.getElementById('rdbox'); if (!box || box.dataset.t !== t) return;
+  const c = RADAR && RADAR.companies && RADAR.companies[t];
+  if (!c) { box.innerHTML = ''; return; }
+  const v = c.verdict || {}, n = c.num || {}, g = c.guide || {};
+  const tag = {good:'up', bad:'down'}[v.tag] || 'flat';
+  const bits = [isNum(n.rev_yoy) ? `매출 ${pct(n.rev_yoy, 0)}` : '', isNum(n.op_margin) ? `영업이익률 ${n.op_margin.toFixed(1)}%` : '',
+    (g['올림'] || g['내림']) ? `전망 올림 ${g['올림'] || 0}·내림 ${g['내림'] || 0}` : '', c.changed_n ? `달라진 말 ${c.changed_n}개` : ''].filter(Boolean);
+  box.innerHTML = `<a class="rdl" href="${esc(c.link)}" title="실적 레이더에서 어닝콜 풀이 보기"><b class="${tag}">실적 레이더 · ${esc(v.label || '')}</b> <span class="note">${esc(c.period || '')}${bits.length ? ' · ' + esc(bits.join(' · ')) : ''} ›</span></a>`;
+}
 /* 석스 브리프에 나온 이 기업 기록(누적) — 2026-12-08 석스님 "일간지 정보는 휘발되니까 각 기업에 누적해서 기억" · 서버 top100-senti-log가 data/senti/<티커>.json에 쌓음(조사 없음) */
 async function briefLog(t) {
   const el = document.getElementById('brieflog'); if (!el || el.dataset.t !== t) return;
@@ -796,7 +809,7 @@ async function renderCompany(t, tab) {
   const tabs = D ? TABS : [['sum', '기본 정보']];
   if (!tabs.find(x => x[0] === tab)) tab = 'sum';
   $('#view').innerHTML = `<section class="chead"><div class="wrap">
-    <div><div class="tk">${esc(t)} · ${esc(D ? D.exch : (r.exch ? EXCH[r.exch] : ''))} · ${esc(D ? (SEC[D.sec] || D.sec) : (SEC[r.sec] || r.sec || ''))}</div><h2>${esc(D ? D.ko : (KO[t] || r.n))}</h2><div class="tk">${esc(D ? D.name : r.n)}${D ? ` · 보고서 ${esc(D.meta.written)} · 실적 ${esc(D.meta.fq)} 기준` : ''}</div></div>
+    <div><div class="tk">${esc(t)} · ${esc(D ? D.exch : (r.exch ? EXCH[r.exch] : ''))} · ${esc(D ? (SEC[D.sec] || D.sec) : (SEC[r.sec] || r.sec || ''))}</div><h2>${esc(D ? D.ko : (KO[t] || r.n))}</h2><div class="tk">${esc(D ? D.name : r.n)}${D ? ` · 보고서 ${esc(D.meta.written)} · 실적 ${esc(D.meta.fq)} 기준` : ''}</div><div id="rdbox" class="rdbox" data-t="${esc(t)}"></div></div>
     <div class="px" id="pxbox"></div></div></section>${adminBar(t, !!D)}
   <div class="wrap cbody"><nav class="side" aria-label="분석 항목"><div class="sidein" role="tablist">${tabs.map(([k, l]) => `<button class="tab" role="tab" type="button" data-k="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div></nav>
   <section class="panel" id="panel" role="tabpanel"></section></div>
@@ -804,7 +817,7 @@ async function renderCompany(t, tab) {
   document.body.setAttribute('style', D ? brandCSS(D.brand) : ''); bindAdmin();
   document.querySelectorAll('.side .tab').forEach(b => b.onclick = () => switchTab(t, b.dataset.k, D));
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
-  paintHead(t, D); drawPanel(t, tab, D);
+  paintHead(t, D); drawPanel(t, tab, D); radarBox(t);
   if (D) flagEarnings(t, D);
   setStatus('busy', '시세·일봉 조회 중…');
   const h = await loadHistory(t, D ? D.sym : (r.sym || gsym(t, r.exch)), D ? D.bars : null);

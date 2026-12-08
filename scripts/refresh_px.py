@@ -182,8 +182,9 @@ def main():
     if redo is not None and set(miss) == redo:
         print('다시 봤지만 바뀐 것 없음 — 못 고친 종목', sorted(redo))
         sys.exit(0)
-    out = {'snap': snap_of(sess), 'rows': new, 'fund': doc.get('fund') or doc.get('snap'),
-           'px_by': f'서버 top100-px(공동 시세 풀) {dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}'}
+    out = {k: v for k, v in doc.items() if k not in ('snap', 'rows', 'fund', 'px_by', 'px_miss')}   # 다른 작업이 더한 맨 위 칸은 남김(top100-fund 등)
+    out.update({'snap': snap_of(sess), 'rows': new, 'fund': doc.get('fund') or doc.get('snap'),
+                'px_by': f'서버 top100-px(공동 시세 풀) {dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}'})
     if miss:
         out['px_miss'] = miss
     json.dump(out, open(PATH, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
