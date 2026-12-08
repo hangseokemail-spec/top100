@@ -1,0 +1,19 @@
+{
+ "ok": false,
+ "n": 0,
+ "done": [],
+ "errors": [
+  "ANT: senti-ANT: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"system: text content blocks must contain non-whitespace text\"},\"request_id\":\"req_011ChoizQWxhBCGgYiMXf6L2\"}",
+  "MU: senti-MU: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"system: text content blocks must contain non-whitespace text\"},\"request_id\":\"req_011ChoizRqLSRhEtDzjf6FW4\"}",
+  "NVDA: senti-NVDA: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"system: text content blocks must contain non-whitespace text\"},\"request_id\":\"req_011ChoizT1HFmNkvB9b2bdDT\"}",
+  "ORCL: senti-ORCL: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"system: text content blocks must contain non-whitespace text\"},\"request_id\":\"req_011ChoizUAj9tvoK4ZQrxYS1\"}",
+  "TSLA: senti-TSLA: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"system: text content blocks must contain non-whitespace text\"},\"request_id\":\"req_011ChoizVPedjfwLyaEgsg2a\"}"
+ ],
+ "usd": 0,
+ "model": "claude-sonnet-5-5",
+ "at": "2026-12-08T14:42+09:00",
+ "keys": [
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_API_KEY_B"
+ ]
+}
