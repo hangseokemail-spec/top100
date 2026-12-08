@@ -1,0 +1,70 @@
+{
+ "updated": "2026-12-08T13:50+09:00",
+ "tickers": {
+  "AMD": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "ANT": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "AVGO": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "CRWD": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "DELL": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "GOOGL": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "MSFT": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "MU": {
+   "n": 2,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "NVDA": {
+   "n": 3,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "ORCL": {
+   "n": 3,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "SPCX": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "TSLA": {
+   "n": 2,
+   "last": "2026-12-08",
+   "digest": false
+  },
+  "TSM": {
+   "n": 1,
+   "last": "2026-12-08",
+   "digest": false
+  }
+ }
+}
