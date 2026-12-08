@@ -170,6 +170,7 @@ def sections(ed):
 def run(hub, site, dates):
     N = names(site)
     sd = os.path.join(site, 'data', 'senti'); os.makedirs(sd, exist_ok=True)
+    prev = {os.path.basename(p)[:-5]: (load(p) if isinstance(load(p), dict) else {}).get('updated') for p in glob.glob(os.path.join(sd, '*.json'))}
     changed = set()
     for d in dates:
         ed = load(os.path.join(hub, 'core', 'brief', 'editions', f'{d}.json'))
@@ -185,9 +186,11 @@ def run(hub, site, dates):
                 per_day[t] = per_day.get(t, 0) + 1
                 p = os.path.join(sd, f'{t}.json')
                 doc = load(p) or {'t': t, 'ko': nm['ko'], 'digest': None, 'log': []}
+                before = [{k: v for k, v in x.items() if k != '_run'} for x in doc['log'] if x['date'] == d and x.get('_run') != RUN]
                 doc['log'] = [x for x in doc['log'] if x['date'] != d or x.get('_run') == RUN]   # 그날 판 기록은 이번 판정으로 새로(수정판·규칙 바뀜 반영)
                 e = {'date': d, 'no': no, 'ord': ord_, 'from': lab, 'line': line, 'facts': mine, 'cards': cards[:6], 'link': f'/brief/#{d}', '_run': RUN}
                 doc['log'].append(e)
+                doc.setdefault('_before', {}).setdefault(d, before)
                 doc['log'].sort(key=lambda x: (x['date'], -x.get('ord', 99)), reverse=True)
                 doc['updated'] = dt.datetime.now(KST).isoformat(timespec='minutes')
                 doc['src'] = '석스 브리프(조사 없음 — 브리프 글을 그대로 쌓음, 그 칸의 주인공일 때만)'
@@ -213,12 +216,21 @@ def run(hub, site, dates):
         if t.startswith('_') or t == 'index':
             continue
         doc = load(p) or {}
+        bf = doc.pop('_before', None)
         for x in doc.get('log', []):
             x.pop('_run', None)
+        if bf is not None:
+            same = all(sorted([x for x in doc['log'] if x['date'] == d0], key=lambda z: z.get('ord', 0)) ==
+                       sorted(v, key=lambda z: z.get('ord', 0)) for d0, v in bf.items())
+            if same and prev.get(t) is not None:
+                doc['updated'] = prev[t]
+                changed.discard(t)
         if doc.get('log'):
             json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             idx[t] = {'n': len(doc['log']), 'last': doc['log'][0]['date'], 'digest': bool(doc.get('digest'))}
-    json.dump({'updated': dt.datetime.now(KST).isoformat(timespec='minutes'), 'tickers': idx}, open(os.path.join(sd, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    old_idx = load(os.path.join(sd, 'index.json'), {}) or {}
+    stamp = dt.datetime.now(KST).isoformat(timespec='minutes') if (changed or old_idx.get('tickers') != idx) else old_idx.get('updated')
+    json.dump({'updated': stamp, 'tickers': idx}, open(os.path.join(sd, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(sorted(changed), open(os.path.join(sd, '_changed.json'), 'w'), ensure_ascii=False)
     print(f'시장의 시선 기록: 판 {len(dates)}개 · 바뀐 기업 {len(changed)}곳 {sorted(changed)} · 기록 있는 기업 {len(idx)}곳')
     return changed

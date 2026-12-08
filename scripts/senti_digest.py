@@ -54,6 +54,12 @@ def prompt(doc):
             "다른 기업 이야기는 이 기업과 이어지는 만큼만. 글만 답하라.")
 
 
+def status(**kw):
+    kw['at'] = dt.datetime.now(KST).isoformat(timespec='minutes')
+    kw['keys'] = [n for n in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B') if os.environ.get(n)]   # 이름만(값 없음)
+    json.dump(kw, open(os.path.join(SD, '_digest_status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', default=os.environ.get('RUNNER_HUB', os.path.join(SITE, '..', 'hangseokemail-spec.github.io')))
@@ -61,21 +67,28 @@ def main():
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
     todo = a.only.split(',') if a.only else (load(os.path.join(SD, '_changed.json'), []) or [])
+    if not a.only:   # 기록은 있는데 요약이 아직 없는 기업도(첫 실행·지난번 실패)
+        for t, v in ((load(os.path.join(SD, 'index.json'), {}) or {}).get('tickers') or {}).items():
+            if not v.get('digest') and t not in todo:
+                todo.append(t)
     if not todo:
-        print('요약할 기업 없음'); return 0
+        print('요약할 기업 없음'); status(ok=True, n=0, why='요약할 기업 없음'); return 0
     if a.dry:
         for t in todo:
             doc = load(os.path.join(SD, f'{t}.json'))
             if doc: print(f'--- {t}\n' + prompt(doc)[:600])
         return 0
     if spent_month() >= MONTH_CAP:
-        print(f'이번 달 상한 ${MONTH_CAP} 도달 — 요약 건너뜀(기록은 쌓임)'); return 0
+        print(f'이번 달 상한 ${MONTH_CAP} 도달 — 요약 건너뜀(기록은 쌓임)'); status(ok=False, why='한 달 상한'); return 0
     sys.path.insert(0, os.path.join(a.hub, 'chart', 'tools'))
-    import claude_api as C
+    try:
+        import claude_api as C
+    except Exception as e:
+        status(ok=False, why=f'claude_api 불러오기 실패: {e}'); raise
     roles = load(os.path.join(a.hub, 'core', 'models', 'roles.json'), {}) or {}
     model = ((roles.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-5'
     meter = C.Meter('top100-senti-digest', ','.join(todo))
-    done = []
+    done, errs = [], []
     for t in todo:
         p = os.path.join(SD, f'{t}.json')
         doc = load(p)
@@ -83,8 +96,8 @@ def main():
             continue
         try:
             txt = C.call(meter, f'senti-{t}', model, SYSTEM, [prompt(doc)], max_tokens=700, think_budget=0).strip()
-        except Exception as e:
-            print(f'{t}: 요약 실패 — {e}'); continue
+        except BaseException as e:
+            errs.append(f'{t}: {str(e)[:200]}'); print(f'{t}: 요약 실패 — {e}'); continue
         if not txt or '…' in txt or len(txt) > 600:
             print(f'{t}: 요약 형식 어긋남 — 건너뜀'); continue
         doc['digest'] = {'asof': doc['log'][0]['date'], 'text': txt, 'model': model, 'at': dt.datetime.now(KST).isoformat(timespec='minutes')}
@@ -95,6 +108,7 @@ def main():
             f.write(json.dumps({'at': dt.datetime.now(KST).isoformat(timespec='minutes'), 'app': 'top100', 'job': 'senti-digest', 'model': model,
                                 'n': len(done), 'usd': meter.usd, 'tokens_in': sum(c['in'] for c in meter.calls), 'tokens_out': sum(c['out'] for c in meter.calls)}, ensure_ascii=False) + '\n')
     print(f'요약 {len(done)}곳 {done} · 약 ${meter.usd:.3f}')
+    status(ok=bool(done) or not todo, n=len(done), done=done, errors=errs[:5], usd=meter.usd, model=model)
     return 0
 
 
