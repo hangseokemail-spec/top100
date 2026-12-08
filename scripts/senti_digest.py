@@ -95,7 +95,7 @@ def main():
         if not doc or not doc.get('log'):
             continue
         try:
-            txt = C.call(meter, f'senti-{t}', model, SYSTEM, [prompt(doc)], max_tokens=700, think_budget=0).strip()
+            txt = C.call(meter, f'senti-{t}', model, [SYSTEM], [prompt(doc)], max_tokens=700, think_budget=0).strip()
         except BaseException as e:
             errs.append(f'{t}: {str(e)[:200]}'); print(f'{t}: 요약 실패 — {e}'); continue
         if not txt or '…' in txt or len(txt) > 600:
