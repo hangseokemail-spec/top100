@@ -21,6 +21,7 @@ import os
 import re
 
 KST = dt.timezone(dt.timedelta(hours=9))
+RUN = dt.datetime.now(KST).strftime('%Y%m%d%H%M%S')
 # data/<T>.json 의 ko가 없는 기업 + 브리프에서 흔히 쓰는 다른 이름(12/8 전략실)
 ALIASES = {
     'TD': ['토론토도미니언', 'TD은행'], 'APH': ['암페놀'], 'PEP': ['펩시코', '펩시'], 'KLAC': ['KLA'], 'C': ['씨티그룹', '시티그룹'],
@@ -54,7 +55,9 @@ def names(site):
         al = [a for a in ([ko] if ko else []) + ALIASES.get(t, []) if a and a != 'MS']
         if len(t) >= 3 and t.isalpha():
             al.append(t)
-        out[t] = {'ko': ko or (ALIASES.get(t) or [r.get('n') or t])[0], 'pat': sorted(set(al), key=len, reverse=True)}
+        en = re.sub(r'[^a-z]', '', (r.get('n') or '').split(' ')[0].lower())
+        slug = {t.lower().replace('-', '')} | ({en} if len(en) >= 4 else set())
+        out[t] = {'ko': ko or (ALIASES.get(t) or [r.get('n') or t])[0], 'pat': sorted(set(al), key=len, reverse=True), 'slug': slug}
     return out
 
 
@@ -80,6 +83,58 @@ def hit(text, pats):
     return False
 
 
+def mentions(text, pats):
+    """이름이 나온 자리들(시작 위치). hit()와 같은 경계 규칙."""
+    pos = []
+    for a in pats:
+        if re.fullmatch(r'[A-Za-z&\-]+', a):
+            pos += [m.start() for m in re.finditer(r'(?<![A-Za-z])' + re.escape(a) + r'(?![A-Za-z])', text)]
+            continue
+        for m in re.finditer(re.escape(a), text):
+            pre = text[m.start() - 1] if m.start() else ''
+            nxt = text[m.end()] if m.end() < len(text) else ''
+            if (pre and HANGUL.match(pre)) or (nxt and HANGUL.match(nxt) and nxt not in PARTICLE):
+                continue
+            pos.append(m.start())
+    return sorted(set(pos))
+
+
+def listed_only(text, pos):
+    """모든 언급이 'A·B·C' 같은 나열 속이면 True — 지나가는 언급."""
+    for p in pos:
+        around = text[max(0, p - 2):p] + text[p:p + 12]
+        if '·' not in around and ',' not in around:
+            return False
+    return True
+
+
+# 너무 잡다하지 않게(석스님 12/8 14:06) — 그 칸의 '주인공'일 때만 쌓는다
+MAX_PER_DAY = 3
+
+
+def relevant(sec, nm):
+    """(쌓을지, 그 기업 문장들). sec = (칸 종류, 제목, 사실 문장들, 몸글, 카드)."""
+    kind, head, facts, body, cards = sec
+    pats = nm['pat']
+    if mentions(head, pats):                       # 제목(핫이슈 제목·신호 what·논쟁 질문)에 나옴 → 주인공
+        return True, [f for f in facts if mentions(f, pats)][:3]
+    slugs = {w for c in cards for w in re.split(r'[:\-_]', str(c).lower())}
+    by_card = bool(nm['slug'] & slugs)             # 근거 카드가 이 기업 카드
+    mine = []
+    for f in facts:
+        pos = mentions(f, pats)
+        if not pos:
+            continue
+        lead = pos[0] <= 25                        # 문장 앞쪽에서 주어로 나옴
+        if (lead or len(pos) >= 2 or by_card) and not listed_only(f, pos):
+            mine.append(f)
+    if kind == 'hot':
+        return (bool(mine) and (by_card or len(mine) >= 2 or any(mentions(f, pats) and mentions(f, pats)[0] <= 25 for f in mine))), mine[:3]
+    # 의미·논쟁 몸글·신호 why: 두 번 넘게 나오고 나열이 아닐 때만
+    pos = mentions(body, pats)
+    return (len(pos) >= 2 and not listed_only(body, pos)), mine[:3]
+
+
 def resolve(s, nums):
     if not isinstance(s, str):
         return ''
@@ -87,23 +142,20 @@ def resolve(s, nums):
 
 
 def sections(ed):
-    """(칸 이름, 맞춰 볼 글, 기록할 한 줄, 근거 문장들, 카드) 목록."""
+    """(종류, 제목, 사실 문장들, 몸글, 카드, 칸 이름, 기록할 한 줄) 목록."""
     F, B, nums = ed.get('front') or {}, ed.get('brief') or {}, ed.get('nums') or {}
     R = lambda s: resolve(s, nums)
     out = []
     for h in F.get('hot') or []:
         facts = [R(x) for x in (h.get('fact') or [])]
-        body = ' '.join([R(h.get('title')), *facts, R(h.get('meaning')), R(h.get('wrong_if'))])
-        out.append((f"핫이슈 {h.get('rank')}위 — {R(h.get('title'))}", body, R(h.get('meaning')), facts, h.get('cards') or []))
+        body = ' '.join([*facts, R(h.get('meaning')), R(h.get('wrong_if'))])
+        out.append(('hot', R(h.get('title')), facts, body, h.get('cards') or [], f"핫이슈 {h.get('rank')}위 — {R(h.get('title'))}", R(h.get('meaning'))))
     if F.get('meaning'):
-        out.append(('오늘의 의미', R(F['meaning']), R(F['meaning']), [], []))
+        out.append(('meaning', '', [], R(F['meaning']), [], '오늘의 의미', R(F['meaning'])))
     db = F.get('debate') or {}
     if db.get('q'):
         sides = [f"{s.get('who', '')}: {R(s.get('claim'))}" for s in db.get('sides') or []]
-        out.append((f"오늘의 논쟁 — {R(db['q'])}", ' '.join([R(db['q'])] + sides), R(db['q']), sides, []))
-    for c in F.get('contra') or [] if isinstance(F.get('contra'), list) else []:
-        t = ' '.join(R(v) for v in c.values() if isinstance(v, str)) if isinstance(c, dict) else R(c)
-        out.append(('반대로 보면', t, t, [], []))
+        out.append(('debate', R(db['q']), sides, ' '.join(sides), [], f"오늘의 논쟁 — {R(db['q'])}", R(db['q'])))
     for key, lab in (('signals', '신호'), ('noise', '소음'), ('ifthen', '조건판')):
         for it in B.get(key) or []:
             if isinstance(it, dict):
@@ -111,7 +163,7 @@ def sections(ed):
                 t = ' '.join(R(v) for v in it.values() if isinstance(v, str))
             else:
                 head = t = R(it)
-            out.append((f"{lab} — {head[:60]}", t, t, [], []))
+            out.append(('brief', head, [], t, [], f"{lab} — {head[:60]}", t))
     return out
 
 
@@ -124,22 +176,36 @@ def run(hub, site, dates):
         if not ed or ed.get('rehearsal') or ed.get('sample'):
             continue
         no = ed.get('no')
-        for ord_, (lab, body, line, facts, cards) in enumerate(sections(ed)):
+        per_day = {}
+        for ord_, (kind, head, facts, body, cards, lab, line) in enumerate(sections(ed)):
             for t, nm in N.items():
-                if not hit(body, nm['pat']):
+                ok, mine = relevant((kind, head, facts, body, cards), nm)
+                if not ok or per_day.get(t, 0) >= MAX_PER_DAY:
                     continue
+                per_day[t] = per_day.get(t, 0) + 1
                 p = os.path.join(sd, f'{t}.json')
                 doc = load(p) or {'t': t, 'ko': nm['ko'], 'digest': None, 'log': []}
-                mine = [f for f in facts if hit(f, nm['pat'])][:3]
-                e = {'date': d, 'no': no, 'ord': ord_, 'from': lab, 'line': line, 'facts': mine, 'cards': cards[:6], 'link': f'/brief/#{d}'}
-                old = next((x for x in doc['log'] if x['date'] == d and x['from'] == lab), None)
-                if old == e:
-                    continue
-                doc['log'] = [x for x in doc['log'] if not (x['date'] == d and x['from'] == lab)] + [e]
-                doc['log'].sort(key=lambda x: (x['date'], -x.get('ord', 99)), reverse=True)   # 날짜 최신 순, 같은 날은 판의 앞 칸(핫이슈 1위…)부터
+                doc['log'] = [x for x in doc['log'] if x['date'] != d or x.get('_run') == RUN]   # 그날 판 기록은 이번 판정으로 새로(수정판·규칙 바뀜 반영)
+                e = {'date': d, 'no': no, 'ord': ord_, 'from': lab, 'line': line, 'facts': mine, 'cards': cards[:6], 'link': f'/brief/#{d}', '_run': RUN}
+                doc['log'].append(e)
+                doc['log'].sort(key=lambda x: (x['date'], -x.get('ord', 99)), reverse=True)
                 doc['updated'] = dt.datetime.now(KST).isoformat(timespec='minutes')
-                doc['src'] = '석스 브리프(조사 없음 — 브리프 글을 그대로 쌓음)'
+                doc['src'] = '석스 브리프(조사 없음 — 브리프 글을 그대로 쌓음, 그 칸의 주인공일 때만)'
                 json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                changed.add(t)
+        # 이번 판에서 더는 주인공이 아닌 기업의 그날 옛 기록은 지운다(규칙이 좁아졌을 때)
+        for p in glob.glob(os.path.join(sd, '*.json')):
+            t = os.path.basename(p)[:-5]
+            if t.startswith('_') or t == 'index' or t in per_day:
+                continue
+            doc = load(p) or {}
+            keep = [x for x in doc.get('log', []) if x['date'] != d]
+            if len(keep) != len(doc.get('log', [])):
+                doc['log'] = keep
+                if keep:
+                    json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                else:
+                    os.remove(p)
                 changed.add(t)
     idx = {}
     for p in sorted(glob.glob(os.path.join(sd, '*.json'))):
@@ -147,7 +213,10 @@ def run(hub, site, dates):
         if t.startswith('_') or t == 'index':
             continue
         doc = load(p) or {}
+        for x in doc.get('log', []):
+            x.pop('_run', None)
         if doc.get('log'):
+            json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             idx[t] = {'n': len(doc['log']), 'last': doc['log'][0]['date'], 'digest': bool(doc.get('digest'))}
     json.dump({'updated': dt.datetime.now(KST).isoformat(timespec='minutes'), 'tickers': idx}, open(os.path.join(sd, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(sorted(changed), open(os.path.join(sd, '_changed.json'), 'w'), ensure_ascii=False)
