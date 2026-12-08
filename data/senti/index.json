@@ -1,10 +1,20 @@
 {
- "updated": "2026-12-08T17:15+09:00",
+ "updated": "2026-12-09T08:40+09:00",
  "tickers": {
   "ANT": {
    "n": 1,
    "last": "2026-12-08",
    "digest": true
+  },
+  "BAC": {
+   "n": 1,
+   "last": "2026-12-09",
+   "digest": false
+  },
+  "META": {
+   "n": 1,
+   "last": "2026-12-09",
+   "digest": false
   },
   "MU": {
    "n": 1,
@@ -12,18 +22,23 @@
    "digest": true
   },
   "NVDA": {
-   "n": 1,
-   "last": "2026-12-08",
+   "n": 4,
+   "last": "2026-12-09",
    "digest": true
   },
   "ORCL": {
-   "n": 2,
-   "last": "2026-12-08",
+   "n": 3,
+   "last": "2026-12-09",
    "digest": true
   },
-  "TSLA": {
+  "SPCX": {
    "n": 1,
-   "last": "2026-12-08",
+   "last": "2026-12-09",
+   "digest": false
+  },
+  "TSLA": {
+   "n": 2,
+   "last": "2026-12-09",
    "digest": true
   }
  }
