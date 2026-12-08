@@ -1,0 +1,466 @@
+{
+ "at": "2026-12-09T07:47+09:00",
+ "_설명": "허브 core/tools/fill_gaps.py top100 — 빈 칸을 공동 풀·계산·series:sec·시세 풀로 채운 칸(src·asof)과, 원래 없는 값(na)·원천 없음(blocked)·원인 미확인(open). 값을 지어내지 않음.",
+ "filled": [
+  {
+   "t": "SPCX",
+   "field": "gm",
+   "value": 56.42,
+   "src": "series:sec",
+   "asof": "2026-09-30"
+  },
+  {
+   "t": "SPCX",
+   "field": "sales",
+   "value": 32036.0,
+   "src": "series:sec",
+   "asof": "2026-09-30"
+  }
+ ],
+ "na": [
+  {
+   "t": "AMZN",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "SPCX",
+   "field": "r1y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "SPCX",
+   "field": "r3y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "SPCX",
+   "field": "r5y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "SPCX",
+   "field": "beta",
+   "why": "상장 1년 안 — 베타 계산할 일봉 부족"
+  },
+  {
+   "t": "TSLA",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "BRK-A",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "ANT",
+   "field": "r1m",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "ANT",
+   "field": "r3m",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "ANT",
+   "field": "r1y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "ANT",
+   "field": "r3y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "ANT",
+   "field": "r5y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "ANT",
+   "field": "beta",
+   "why": "상장 1년 안 — 베타 계산할 일봉 부족"
+  },
+  {
+   "t": "SKHY",
+   "field": "r1y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "SKHY",
+   "field": "r3y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "SKHY",
+   "field": "r5y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "SKHY",
+   "field": "beta",
+   "why": "상장 1년 안 — 베타 계산할 일봉 부족"
+  },
+  {
+   "t": "JPM",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "JPM",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "AMD",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "PLTR",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "BAC",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "BAC",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "INTC",
+   "field": "pe",
+   "why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "t": "UNH",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "UNH",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "PANW",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "PM",
+   "field": "roe",
+   "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
+  },
+  {
+   "t": "HSBC",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "HSBC",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "MS",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "MS",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "RY",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "RY",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "WFC",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "WFC",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "NFLX",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "GS",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "GS",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "ANET",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "MUFG",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "MUFG",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "CRWD",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "DELL",
+   "field": "roe",
+   "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
+  },
+  {
+   "t": "GILD",
+   "field": "pe",
+   "why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "t": "GEV",
+   "field": "r3y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "GEV",
+   "field": "r5y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "TD",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "TD",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "MCD",
+   "field": "roe",
+   "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
+  },
+  {
+   "t": "C",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "C",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "ARM",
+   "field": "r5y",
+   "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
+  },
+  {
+   "t": "ARM",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "WELL",
+   "field": "pe",
+   "why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "t": "SHOP",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "SAN",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "SAN",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "SONY",
+   "field": "pe",
+   "why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "t": "ISRG",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "t": "CB",
+   "field": "eve",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  },
+  {
+   "t": "CB",
+   "field": "gm",
+   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
+  }
+ ],
+ "blocked": [
+  {
+   "t": "TSM",
+   "field": "emp",
+   "why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  },
+  {
+   "t": "SPCX",
+   "field": "sg",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "eg",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "egt",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "eps",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "pe",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "fpe",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "ps",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "eve",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "om",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "nm",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "roe",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "roic",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "dy",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "SPCX",
+   "field": "emp",
+   "why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  },
+  {
+   "t": "ANT",
+   "field": "sg",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "eg",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "egt",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "pe",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "fpe",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "eve",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "roe",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "dy",
+   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
+  },
+  {
+   "t": "ANT",
+   "field": "emp",
+   "why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  },
+  {
+   "t": "TD",
+   "field": "emp",
+   "why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  }
+ ],
+ "open": [],
+ "count": {
+  "filled": 2,
+  "na": 62,
+  "blocked": 25,
+  "open": 0
+ }
+}
