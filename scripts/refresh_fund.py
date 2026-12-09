@@ -16,6 +16,11 @@
 
   python refresh_fund.py [--snap 파일] [--dry]     # 기본 스냅샷 경로: $FINVIZ_SNAP → $LEDGER_DIR/snap/finviz/screener.csv
   python refresh_fund.py --check                  # 스냅샷이 fund보다 새것이면 1(할 일), 아니면 0
+  python refresh_fund.py --pool-only              # 스냅샷 없이 공동 풀 칸만(ins·ins30·recd·esurp·shv·earn) — 스냅샷이 최신일 때도 매일
+
+  ins30(2026-12-09 O-top100-내부자매수, 석스님 "매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점"): 허브 core/data/insider_signal.json
+  (Finviz SEC Form 4, 30일)의 매수자 수·매수 금액·집단 매수·경영진 매수(CEO·CFO·사장·회장, 부사장·부회장 제외)·매도 — 화면 '내부자' 칸 맨 위 줄.
+  점수·순위에는 넣지 않는다(I1 시험 뒤).
 """
 import csv
 import datetime as dt
@@ -149,6 +154,20 @@ def sec_fill(tickers):
     return out
 
 
+import re
+EXEC = re.compile(r'\b(CEO|CFO|Chief Executive|Chief Financial|President|Chairman|Chairwoman|Chairperson|Chair)\b', re.I)
+NOT_EXEC = re.compile(r'\b(Vice[- ]President|Vice[- ]Chair\w*|VP|EVP|SVP)\b', re.I)
+
+
+def is_exec(title):
+    """insider_signal 규칙과 같게: CEO·CFO·사장·회장 = 경영진, 부사장·부회장(Vice …, EVP·SVP) 제외."""
+    t = title or ''
+    if not EXEC.search(t):
+        return False
+    rest = NOT_EXEC.sub('', t)   # 'EVP & CFO'처럼 부사장 겸 CFO는 CFO로 본다
+    return bool(EXEC.search(rest))
+
+
 def earn_fmt(d, hour):
     y, m, dd = d.split('-')
     return f'{int(m)}/{int(dd)}/{y} ' + {'bmo': 'BMO', 'amc': 'AMC'}.get(hour or '', '')
@@ -156,8 +175,8 @@ def earn_fmt(d, hour):
 
 def main():
     args = sys.argv[1:]
-    dry, check = '--dry' in args, '--check' in args
-    sp = snap_path(args[args.index('--snap') + 1] if '--snap' in args else None)
+    dry, check, pool_only = '--dry' in args, '--check' in args, '--pool-only' in args
+    sp = None if pool_only else snap_path(args[args.index('--snap') + 1] if '--snap' in args else None)
     doc = json.load(open(PATH, encoding='utf-8'))
     fund = (doc.get('fund') or doc.get('snap') or '')[:10]
     sa = snap_asof(sp) if sp else None
@@ -175,14 +194,15 @@ def main():
         snap, use, side['missing'] = read_snap(sp)
         print(f'Finviz 스냅샷 {sa} · {len(snap)}종목 · 쓰는 칸 {len(use)} · 없는 칸 {side["missing"]}')
     else:
-        print('Finviz 스냅샷 없음 — 공동 풀 칸만 고침')
-    secf = sec_fill(tick) if not sp else {}
+        print('공동 풀 칸만 고침(--pool-only)' if pool_only else 'Finviz 스냅샷 없음 — 공동 풀 칸만 고침')
+    secf = sec_fill(tick) if not sp and not pool_only else {}
 
     cal = hub_json('core', 'data', 'earnings_cal.json') or {}
     reco = hub_json('core', 'data', 'fh_reco.json') or {}
     ins = hub_json('core', 'data', 'fh_insider.json') or {}
+    isig = hub_json('core', 'data', 'insider_signal.json') or {}
     shrt = hub_json('core', 'series', 'us_short.json') or {}
-    side['pool_asof'] = {'earnings_cal': cal.get('at'), 'fh_reco': reco.get('at'), 'fh_insider': ins.get('at'), 'us_short': shrt.get('updated')}
+    side['pool_asof'] = {'earnings_cal': cal.get('at'), 'fh_reco': reco.get('at'), 'fh_insider': ins.get('at'), 'insider_signal': isig.get('at'), 'us_short': shrt.get('updated')}
     ci = {c: i for i, c in enumerate(cal.get('cols') or [])}
     nxt, last_rep = {}, {}
     today = dt.datetime.now(KST).date().isoformat()
@@ -231,7 +251,7 @@ def main():
             r['recd'] = {'p': rc[0][0], 'v': r2(s0), 'd': r2(s0 - s1) if s0 is not None and s1 is not None else None,
                          'buy': rc[0][1] + rc[0][2], 'hold': rc[0][3], 'sell': rc[0][4] + rc[0][5]}
             srcs['recd'] = 'fh_reco'
-            if 'rec' not in srcs and s0 is not None:
+            if 'rec' not in srcs and s0 is not None and not (pool_only and r.get('rec') is not None):   # --pool-only는 Finviz 추천 값을 덮지 않음
                 r['rec'] = r2(s0)
                 srcs['rec'] = 'fh_reco'
         iv = (ins.get('data') or {}).get(t)
@@ -239,6 +259,16 @@ def main():
             r['ins'] = {'buy_usd': iv.get('buy_usd'), 'sell_usd': iv.get('sell_usd'), 'buy_n': iv.get('buy_n'), 'sell_n': iv.get('sell_n'),
                         'from': ins.get('from'), 'to': ins.get('to')}
             srcs['ins'] = 'fh_insider'
+        sg = (isig.get('data') or {}).get(t) if isig else None
+        if sg:
+            buys = [x for x in sg.get('recent') or [] if len(x) > 4 and x[3] == 'B']
+            r['ins30'] = {'buyers': sg.get('buyers'), 'buy_n': sg.get('buy_n'), 'buy_usd': sg.get('buy_usd'),
+                          'sell_n': sg.get('sell_n'), 'sell_usd': sg.get('sell_usd'), 'cluster': bool(sg.get('cluster')),
+                          'exec': any(is_exec(x[2]) for x in buys), 'last': sg.get('last'),
+                          'win': isig.get('window_days') or 30, 'at': isig.get('at')}
+            srcs['ins30'] = 'insider_signal'
+        elif isig.get('data') is not None:
+            r.pop('ins30', None)   # 30일 창에서 빠진 종목은 지난 값을 남기지 않는다
         sv = [shrt['data'][d]['top'].get(t) for d in sdays if t in (shrt['data'][d].get('top') or {})]
         sv = [v for v in sv if v is not None]
         if sv:
@@ -260,7 +290,7 @@ def main():
              if isinstance(r.get(key), (int, float)) and isinstance(old[r['t']].get(key), (int, float)) and side['src'][r['t']].get(key)]
         if d:
             side['check'][key] = {'n': len(d), 'median_abs': r2(statistics.median(d), 4), 'max_abs': r2(max(d), 4)}
-    if sp:
+    if sp and not pool_only:
         doc['fund'] = sa
     side['fund'] = doc.get('fund')
     side['changed_cells'] = changed

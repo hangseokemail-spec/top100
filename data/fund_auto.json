@@ -1,0 +1,526 @@
+{
+ "at": "2026-12-09T12:22+09:00",
+ "by": "서버 top100-fund(refresh_fund.py)",
+ "snap": null,
+ "snap_file": null,
+ "missing": [],
+ "src": {
+  "AAPL": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "NVDA": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MSFT": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "GOOGL": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AMZN": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TSM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SPCX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "META": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TSLA": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AVGO": {
+   "earn": "earnings_cal",
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "LLY": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "BRK-A": {
+   "recd": "fh_reco",
+   "ins": "fh_insider"
+  },
+  "ANT": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "WMT": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SKHY": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "JPM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MU": {
+   "earn": "earnings_cal",
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "V": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AMD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "JNJ": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "XOM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MA": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ASML": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ABBV": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "COST": {
+   "earn": "earnings_cal",
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "KO": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "CVX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "PG": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "PLTR": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "CSCO": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "HD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ORCL": {
+   "earn": "earnings_cal",
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MRK": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "BAC": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "GE": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "INTC": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "UNH": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "PANW": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "PM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "HSBC": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "NVS": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AMAT": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AZN": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MS": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TXN": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SHEL": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "RTX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "LRCX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "RY": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TMO": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "CAT": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AMGN": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "WFC": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "NFLX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "GS": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "LIN": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SAP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ANET": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "ins30": "insider_signal",
+   "shv": "us_short"
+  },
+  "IBM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MUFG": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "BABA": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "CRWD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "ins30": "insider_signal",
+   "shv": "us_short"
+  },
+  "DELL": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "GILD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "AXP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "DIS": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "ins30": "insider_signal",
+   "shv": "us_short"
+  },
+  "GEV": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "MCD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "VZ": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "APH": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "PEP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "KLAC": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "C": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ARM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TTE": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "BLK": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ADI": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "BHP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ABT": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "QCOM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "WELL": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TMUS": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "NEE": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SHOP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "UNP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "DE": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SAN": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SONY": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "SCHW": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "DHR": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "PFE": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "COP": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "TJX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "CRM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "T": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "ISRG": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "BX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
+  "CB": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "ins30": "insider_signal",
+   "shv": "us_short"
+  }
+ },
+ "check": {},
+ "pool_asof": {
+  "earnings_cal": "2026-12-08 18:41 KST",
+  "fh_reco": "2026-12-06 09:42 KST",
+  "fh_insider": "2026-12-06 09:44 KST",
+  "insider_signal": "2026-12-09 11:00 KST",
+  "us_short": "2026-12-09T11:03+09:00"
+ },
+ "fund": "2026-12-07T16:00-05:00",
+ "changed_cells": 0
+}

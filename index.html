@@ -75,6 +75,7 @@ h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.025em;margi
 .sres .t{font-weight:600;min-width:4.5em}.sres .nm{flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border:1px solid var(--rule2);border-radius:3px;color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
 .tag.add{border-color:var(--accent);color:var(--accent)}
+.insb{margin:0 0 4px}.inss{font-size:12.5px;margin:0 0 10px}
 .tblwrap{overflow-x:auto;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-size:12.5px;font-weight:600;color:var(--ink2);text-align:center;padding:9px 8px;border-bottom:1px solid var(--rule2);white-space:nowrap;background:var(--bg);position:sticky;top:0}
@@ -935,6 +936,24 @@ function bindComp(el, D, c) { el.querySelectorAll('#ctbl th[data-ck]').forEach(t
   const box = el.querySelector('#cbox'); box.innerHTML = compTable(D, c); bindComp(el, D, c); }); }
 
 /* ---------- 탭별 내용 ---------- */
+/* 내부자 칸 맨 위 — 매수 중심(2026-12-09 O-top100-내부자매수, 석스님 "매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점")
+   top100.json ins30(허브 insider_signal, 30일 Finviz Form 4) → 없으면 ins(Finnhub 90일 장내 매수·매도). 점수·순위엔 안 씀(I1 시험 뒤). */
+const usdK = v => !isNum(v) || v <= 0 ? '$0' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v);
+function insLine(t) {
+  const r = (S.top || []).find(x => x.t === t); if (!r) return '';
+  const a = r.ins30, b = r.ins;
+  if (!a && !b) return '';
+  let top, sell;
+  if (a) {
+    const tags = (a.cluster ? '<span class="tag add">집단 매수</span>' : '') + (a.exec ? '<span class="tag add">경영진 매수</span>' : '');
+    top = a.buyers > 0 ? `최근 ${a.win || 30}일 내부자 <b>${a.buyers}명이 ${usdK(a.buy_usd)} 매수</b>${tags}` : `최근 ${a.win || 30}일 내부자 매수 없음`;
+    sell = a.sell_n > 0 ? `매도 ${a.sell_n}건 · ${usdK(a.sell_usd)}` : '';
+  } else {
+    top = b.buy_n > 0 ? `최근 90일 내부자 장내 매수 <b>${b.buy_n}건 · ${usdK(b.buy_usd)}</b>` : '최근 90일 내부자 장내 매수 없음';
+    sell = b.sell_n > 0 ? `매도 ${b.sell_n}건 · ${usdK(b.sell_usd)}` : '';
+  }
+  return `<p class="insb">${top}</p>${sell ? `<p class="note inss">${sell} — 세금·계획 매도가 많아 신호가 약함</p>` : ''}`;
+}
 const PANELS = {
 sum:{html:(D, c) => { const L = liveVals(D, c), V = D.verdict, B = D.biz, M = D.mvr, G = D.growth, R = D.results, T = D.senti, K = D.consensus || {}; const e = earnState(D);
   const tech = c.bars.length >= 200 ? techStats(c.bars) : null; const p = c.px; const F = D.fx;
@@ -1109,7 +1128,7 @@ senti:{html:(D) => { const T = D.senti; queueMicrotask(() => briefLog(D.t));
   ${T.tgt_note ? `<p>${esc(T.tgt_note)}</p>` : ''}
   ${toneN(D) ? `<h4>뉴스 논조 (최근 제목 ${toneN(D)}건)</h4>${stackBar(toneParts(D, true), 26)}` : ''}${T.news ? `<p>${esc(T.news)}</p>` : ''}
   <div class="grid2"><div><h4>개인 투자자·SNS</h4><ul class="dash">${(T.retail || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-  <div>${T.politics ? `<h4>정치·규제</h4><p>${esc(T.politics)}</p>` : ''}<h4>내부자·공매도</h4>${T.insider ? `<p>${esc(T.insider)}</p>` : ''}${T.short ? `<p>${esc(T.short)}</p>` : ''}</div></div>
+  <div>${T.politics ? `<h4>정치·규제</h4><p>${esc(T.politics)}</p>` : ''}<h4>내부자·공매도</h4>${insLine(D.t)}${T.insider ? `<p>${esc(T.insider)}</p>` : ''}${T.short ? `<p>${esc(T.short)}</p>` : ''}</div></div>
   ${srcLine(D, /보도|시장/)}`; }},
 
 tech:{html:(D, c) => { if (c.bars.length < 200) return c.bars.length >= 20 ? `<h3>상장 뒤 주가 흐름</h3><p class="lede">상장한 지 ${c.bars.length}거래일이라 200일 평균, 지지선, 1년 매물대는 아직 계산하지 않는다. 지금까지의 캔들과 20·50일 평균만 보여 준다.</p><div class="fig"><div class="ttl">상장 뒤 주가(캔들)와 20·50일 평균</div><div class="chart xl" id="c-px"></div></div>${srcs(LIVE_SRC)}` : '<h3>일봉 데이터를 불러오는 중이다</h3>'; const s = techStats(c.bars); const p = s.last; const gap = s.s50[s.L] - s.s200[s.L];
