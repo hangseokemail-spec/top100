@@ -1,7 +1,14 @@
 {
- "at": "2026-12-09T07:47+09:00",
+ "at": "2026-12-09T09:15+09:00",
  "_설명": "허브 core/tools/fill_gaps.py top100 — 빈 칸을 공동 풀·계산·series:sec·시세 풀로 채운 칸(src·asof)과, 원래 없는 값(na)·원천 없음(blocked)·원인 미확인(open). 값을 지어내지 않음.",
  "filled": [
+  {
+   "t": "SPCX",
+   "field": "ps",
+   "value": 57.28,
+   "src": "calc:mc/sales",
+   "asof": "2026-12-07T16:00-05:00"
+  },
   {
    "t": "SPCX",
    "field": "gm",
@@ -367,11 +374,6 @@
   },
   {
    "t": "SPCX",
-   "field": "ps",
-   "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
-  },
-  {
-   "t": "SPCX",
    "field": "eve",
    "why": "상장 직후 — Finviz 실적·추정 칸 없음, series:sec 분기 부족(공시가 쌓이면 top100-fund가 채움)"
   },
@@ -458,9 +460,9 @@
  ],
  "open": [],
  "count": {
-  "filled": 2,
+  "filled": 3,
   "na": 62,
-  "blocked": 25,
+  "blocked": 24,
   "open": 0
  }
 }
