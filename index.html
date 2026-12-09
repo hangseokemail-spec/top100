@@ -266,7 +266,8 @@ footer{border-top:1px solid var(--rule);padding:18px 0 40px;color:var(--muted);f
 .abtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--rule2);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:14px}.abtn.solid{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:60}.modal .in{background:var(--bg);color:var(--ink);max-width:440px;width:calc(100% - 32px);padding:20px 22px;border-radius:8px}.modal input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;margin:6px 0;border:1px solid var(--rule2);border-radius:6px;background:var(--bg);color:var(--ink)}
 .pdfroot .machips,.pdfroot .adminbar{display:none}
-.rdbox{margin-top:6px}.rdbox .rdl{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;text-decoration:none;font-size:13px;padding:4px 10px;border:1px solid var(--line,#d8dde3);border-radius:999px}.rdbox .rdl b.up{color:var(--up,#c42f2e)}.rdbox .rdl b.down{color:var(--down,#1f62b6)}</style>
+.rdbox{margin-top:6px}.rdbox .rdl{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;text-decoration:none;font-size:13px;padding:4px 10px;border:1px solid var(--line,#d8dde3);border-radius:999px}.rdbox .rdl b.up{color:var(--up,#c42f2e)}.rdbox .rdl b.down{color:var(--down,#1f62b6)}.calpast{margin-top:14px;opacity:.75}.calpast summary{cursor:pointer;font-size:.9em;color:var(--muted)}
+</style>
 </head>
 <body class="b-home">
 <header class="bar"><div class="wrap">
@@ -855,6 +856,34 @@ const money = D => (D.meta && D.meta.money) || '$';
 const unitB = D => (D.meta && D.meta.unit) || 'B';
 const fB = (D, v, d = 1) => !isNum(v) ? '—' : (v < 0 ? '-' : '') + money(D) + Math.abs(v).toFixed(d) + unitB(D);
 const axB = (D, hi) => v => money(D) + (hi < 8 ? v.toFixed(1) : Math.round(v)) + unitB(D);
+// 일정 칸 '늦어도 언제' — scripts/cal_check.py와 같은 규칙(2026-12-10 석스님 "11월 정보 업데이트가 안되었는걸??"). 지난 줄은 맨 위에서 빼고 '지난 일정' 접힘으로
+function calEnd(raw, written) {
+  let s = String(raw || '').replace(/\([^)]*\)/g, '').trim();
+  const wm0 = String(written || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); if (!wm0) return null;
+  const wy = +wm0[1], wmo = +wm0[2];
+  if (s.includes('~')) { const r = s.split('~').pop().trim(); s = (/\d/.test(r) && !/^\d{1,2}월/.test(r)) || r.includes('년') ? r : s.replace(/(\d{1,2})~(\d{1,2})/, '$2'); }
+  const last = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const ymd = (y, m, d) => (m < 1 || m > 12) ? null : `${y}-${String(m).padStart(2, '0')}-${String(Math.min(d, last(y, m))).padStart(2, '0')}`;
+  const guess = m => m < wmo - 3 ? wy + 1 : wy;
+  const P = {'초':10, '상순':10, '중':20, '중순':20, '하순':31, '말':31};
+  let m;
+  if ((m = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/))) return ymd(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/))) return ymd(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})/))) return ymd(guess(+m[1]), +m[1], +m[2]);
+  if ((m = s.match(/^(\d{1,2})월\s*(\d{1,2})일/))) return ymd(guess(+m[1]), +m[1], +m[2]);
+  if ((m = s.match(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(초|상순|중순|하순|중|말)?/)) && (m[1] || s.startsWith(m[0]))) return ymd(m[1] ? +m[1] : guess(+m[2]), +m[2], P[m[3] || ''] || 31);
+  if ((m = s.match(/(\d{4})년\s*(\d)분기/))) return ymd(+m[1], +m[2] * 3, 31);
+  if ((m = s.match(/(\d{4})년\s*상반기/))) return `${m[1]}-06-30`;
+  if ((m = s.match(/^(\d{4})년/))) return `${m[1]}-12-31`;
+  if (s.startsWith('연말')) return `${wy}-12-31`;
+  return null;
+}
+function calSplit(D) {
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), w = (D.meta || {}).written;
+  const up = [], past = [];
+  for (const x of (D.calendar || [])) { const e = calEnd(x[0], w); (e && e < today ? past : up).push(x); }
+  return {up, past};
+}
 function josa(w, a, b) { const s = String(w || '').trim(); const ch = s.slice(-1); const c = ch.charCodeAt(0);
   if (c >= 0xac00 && c <= 0xd7a3) return s + ((c - 0xac00) % 28 ? a : b);
   if (/[0-9]/.test(ch)) return s + ('013678'.includes(ch) ? a : b);
@@ -992,7 +1021,7 @@ sum:{html:(D, c) => { const L = liveVals(D, c), V = D.verdict, B = D.biz, M = D.
       ${peN != null ? `<div class="gauge"><div class="gt"><i style="left:${peN}%"></i></div><div class="gl"><span>3년 하위 10% ${F.pe_p10}배</span><span>상위 10% ${F.pe_p90}배</span></div></div><p class="note jt">${peText(peN)}</p>` : ''}</div>
     <div class="tile">${tileHead('주가 상태', 'tech')}${tech ? `<div class="vrow"><div><span>200일 평균 대비</span><b class="${ud(p / tech.s200[tech.L] - 1)}">${pct((p / tech.s200[tech.L] - 1) * 100, 0)}</b></div><div><span>RSI(과열·침체)</span><b>${tech.r[tech.L].toFixed(0)}</b></div><div><span>52주 고점 대비</span><b class="${ud(p / tech.hi - 1)}">${pct((p / tech.hi - 1) * 100, 0)}</b></div></div>
       <div class="gauge"><div class="gt rng"><i style="left:${Math.max(0, Math.min(100, (p - tech.lo) / (tech.hi - tech.lo) * 100))}%"></i></div><div class="gl"><span>52주 최저 ${usd(tech.lo, 0)}</span><span>최고 ${usd(tech.hi, 0)}</span></div></div><p class="note jt">${p < tech.s200[tech.L] ? '장기 평균선(200일) 아래에 있다.' : '장기 평균선(200일) 위에 있다.'}${sp ? ` 지난 2년 자주 지지받은 선은 ${sp.n}일선(${usd(sp.now, 0)})이다.` : ''}</p>` : c.bars.length >= 20 ? `<p class="note jt">상장 뒤 ${c.bars.length}거래일이라 200일 평균·52주 범위 같은 장기 지표는 아직 없다.</p>` : '<p class="note">일봉을 불러오는 중이다.</p>'}</div>
-    <div class="tile wide">${tileHead('앞으로 볼 일정', 'cal')}<ul class="cal cmini">${(D.calendar || []).slice(0, 5).map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul></div>
+    <div class="tile wide">${tileHead('앞으로 볼 일정', 'cal')}<ul class="cal cmini">${calSplit(D).up.slice(0, 5).map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ul></div>
   </div>`; },
   draw:(el, D, c) => { const b = c.bars.slice(-66); if (b.length) candleChart(el.querySelector('#c-ev'), {bars:b, marks:(D.events || []).map((e, i) => ({d:e[0], label:String(i + 1)})), vol:true});
     beatChart(el.querySelector('#c-beat-m'), {rows:(D.results.beat || []).slice(-4), mini:true, D}); }},
@@ -1159,10 +1188,11 @@ tech:{html:(D, c) => { if (c.bars.length < 200) return c.bars.length >= 20 ? `<h
     el.querySelectorAll('.mac').forEach(btn => btn.onclick = () => { const n = +btn.dataset.ma; if (S.maSel.has(n)) S.maSel.delete(n); else S.maSel.add(n); btn.setAttribute('aria-pressed', S.maSel.has(n)); drawPx(); });
     lineChart(el.querySelector('#c-rsi'), {labels:b.map(x => x[0]), series:[{name:'RSI', values:s.r.slice(k), color:'var(--s1)', w:1.6}], ymin:0, ymax:100, yfmt:v => Math.round(v), xfmt:d => d.slice(2, 7).replace('-', '/'), hlines:[{y:70, label:'과매수 70'}, {y:30, label:'과매도 30'}], padR:100}); }},
 
-cal:{html:(D) => { const cal = D.calendar || []; const nR = cal.filter(x => x[3] === 'risk').length, nG = cal.filter(x => x[3] === 'growth').length;
+cal:{html:(D) => { const {up: cal, past} = calSplit(D); const nR = cal.filter(x => x[3] === 'risk').length, nG = cal.filter(x => x[3] === 'growth').length;
   return `<h3>앞으로 볼 일정</h3><p class="lede">위험을 점검할 일정 ${nR}건, 성장을 확인할 일정 ${nG}건이다.${cal[0] ? ` 가장 가까운 일정은 ${esc(cal[0][0])}의 ${esc(josa(cal[0][1], '이다', '다'))}.` : ''}</p>
   <div class="legend"><span><i style="background:var(--down)"></i>위험 점검</span><span><i style="background:var(--brand)"></i>성장 확인</span><span><i style="background:#8c96a1"></i>참고</span></div>
   <ul class="cal">${cal.map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><div><span>${esc(x[1])}</span>${x[2] ? `<p>${esc(x[2])}</p>` : ''}</div></li>`).join('')}</ul>
+  ${past.length ? `<details class="calpast"><summary>지난 일정 ${past.length}건 — 날짜가 지났다. 결과는 다음 보고서 손질 때 반영한다</summary><ul class="cal">${past.map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><div><span>${esc(x[1])}</span>${x[2] ? `<p>${esc(x[2])}</p>` : ''}</div></li>`).join('')}</ul></details>` : ''}
   ${srcLine(D, /보도|공시/)}`; }},
 
 src:{html:(D) => `<h3>출처와 용어</h3><p class="lede">분기 실적과 서술은 ${esc(D.meta.written)} 작성 기준이다. 주가·시가총액·배수·기술 지표는 화면을 열 때마다 새 시세로 다시 계산한다.</p>
