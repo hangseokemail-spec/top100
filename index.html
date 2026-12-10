@@ -1499,8 +1499,8 @@ let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTime
 boot().catch(e => { $('#view').innerHTML = '<div class="wrap panel"><h3>데이터를 불러오지 못했습니다</h3><p>새로 고침해 주세요.</p></div>'; });
 }
 </script>
-<!-- 본문 문단 짜임: 공용 core/ui/textfit.js (석스 허브 저장소, 지우지 말 것 — 허브 core/WRITING.md 3절) -->
-<script src="/core/ui/textfit.js?v=1" defer></script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=3" defer></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) — 이전(자료실 등 앞 화면)·가판대 -->
 <script src="https://seoks.app/home.js" defer></script>
 </body>
