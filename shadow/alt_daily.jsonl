@@ -8,3 +8,4 @@
 {"at":"2026-12-09T23:10:08Z","expected":"2026-12-09","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":120.21}]}
 {"at":"2026-12-10T02:27:18Z","expected":"2026-12-09","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":120.21,"alpaca":118.47}]}
 {"at":"2026-12-10T23:10:22Z","expected":"2026-12-10","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":115.9787}]}
+{"at":"2026-12-10T23:43:06Z","expected":"2026-12-10","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":115.9787,"alpaca":116.2}]}
