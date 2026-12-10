@@ -1,17 +1,8 @@
 {
  "ok": true,
- "n": 5,
- "done": [
-  "ANT",
-  "CSCO",
-  "DELL",
-  "SPCX",
-  "TSM"
- ],
- "errors": [],
- "usd": 0.0742,
- "model": "claude-sonnet-5-5",
- "at": "2026-12-11T08:35+09:00",
+ "n": 0,
+ "why": "요약할 기업 없음",
+ "at": "2026-12-11T08:36+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"

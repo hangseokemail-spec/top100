@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T08:34+09:00",
+ "updated": "2026-12-11T08:36+09:00",
  "tickers": {
   "ANT": {
    "n": 2,
@@ -19,12 +19,12 @@
   "CSCO": {
    "n": 1,
    "last": "2026-12-11",
-   "digest": false
+   "digest": true
   },
   "DELL": {
    "n": 1,
    "last": "2026-12-11",
-   "digest": false
+   "digest": true
   },
   "INTC": {
    "n": 1,
@@ -59,7 +59,7 @@
   "TSM": {
    "n": 1,
    "last": "2026-12-11",
-   "digest": false
+   "digest": true
   },
   "WFC": {
    "n": 1,
