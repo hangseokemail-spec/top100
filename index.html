@@ -75,6 +75,7 @@ h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.025em;margi
 .sres .t{font-weight:600;min-width:4.5em}.sres .nm{flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border:1px solid var(--rule2);border-radius:3px;color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
 .tag.add{border-color:var(--accent);color:var(--accent)}
+.tag.per i{font-style:normal;opacity:.7;margin-left:2px}
 .insb{margin:0 0 4px}.inss{font-size:12.5px;margin:0 0 10px}
 .tblwrap{overflow-x:auto;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -314,16 +315,25 @@ const S = { top:[], snap:'', quotes:null, custom:{}, uni:null, meta:null, rankLi
 const $ = s => document.querySelector(s);
 /* 실적 레이더 잇기 — 2026-12-08 석스님 "실적 레이더의 어닝콜과 연동되면 좋겠는데" · 서버 top100-radar-link가 레이더 공개판에서 data/radar_link.json을 만듦(어닝콜은 레이더가 한 번만 읽음) */
 let RADAR = null;
+/* 지금 분기 꼬리표 — 석스님 12/10 결정 ①: 허브 core/radar/period/(단일 원천)를 radar_link.py가 data/period.json으로. 목록 티커 옆 `2026 4Q (2026.12.9.)` + 깊이 1차·콜·2차 */
+let PERIOD = null;
+const perDate = d => d ? d.split('-').map((x, i) => i ? String(+x) : x).join('.') + '.' : '';
+const perTag = t => { const p = PERIOD && PERIOD[t]; if (!p || !p.label) return ''; const dep = (p.depth || []).join('·');
+  return `<span class="tag ${REPORTS[t] ? 'add' : ''} per" title="${esc('회계연도 분기 (실적 발표일, 미 동부)' + (dep ? ' · 깊이 ' + dep + ' — 1차 보도자료 · 콜 어닝콜 카드 · 2차 10-Q/10-K 정독' : '') + (REPORTS[t] ? ' · 상세 분석 있음' : ''))}">${esc(p.label)}${p.announced ? ' (' + esc(perDate(p.announced)) + ')' : ''}${dep ? ' <i>' + esc(dep) + '</i>' : ''}</span>`; };
+async function loadPeriod() { if (PERIOD !== null) return; try { const r = await fetch('data/period.json', {cache:'no-cache'}); PERIOD = r.ok ? ((await r.json()).companies || {}) : {}; } catch (e) { PERIOD = {}; } if (S.route && S.route.home) renderHome(); }
 async function radarBox(t) {
   if (RADAR === null) { try { const r = await fetch('data/radar_link.json', {cache:'no-cache'}); RADAR = r.ok ? await r.json() : {}; } catch (e) { RADAR = {}; } }
   const box = document.getElementById('rdbox'); if (!box || box.dataset.t !== t) return;
+  if (PERIOD === null) await loadPeriod();
   const c = RADAR && RADAR.companies && RADAR.companies[t];
-  if (!c) { box.innerHTML = ''; return; }
+  const pp = PERIOD && PERIOD[t];
+  const perLine = pp && pp.label ? `<span class="note">최신 발표 ${perTag(t)}${c && c.fq && pp.fy && c.fq !== 'FY' + pp.fy + 'Q' + pp.fq ? ' · 레이더 어닝콜 카드는 아직 앞 분기' : ''}</span>` : '';
+  if (!c) { box.innerHTML = perLine; return; }
   const v = c.verdict || {}, n = c.num || {}, g = c.guide || {};
   const tag = {good:'up', bad:'down'}[v.tag] || 'flat';
   const bits = [isNum(n.rev_yoy) ? `매출 ${pct(n.rev_yoy, 0)}` : '', isNum(n.op_margin) ? `영업이익률 ${n.op_margin.toFixed(1)}%` : '',
     (g['올림'] || g['내림']) ? `전망 올림 ${g['올림'] || 0}·내림 ${g['내림'] || 0}` : '', c.changed_n ? `달라진 말 ${c.changed_n}개` : ''].filter(Boolean);
-  box.innerHTML = `<a class="rdl" href="${esc(c.link)}" title="실적 레이더에서 어닝콜 풀이 보기"><b class="${tag}">실적 레이더 · ${esc(v.label || '')}</b> <span class="note">${esc(c.period || '')}${bits.length ? ' · ' + esc(bits.join(' · ')) : ''} ›</span></a>`;
+  box.innerHTML = `<a class="rdl" href="${esc(c.link)}" title="실적 레이더에서 어닝콜 풀이 보기"><b class="${tag}">실적 레이더 · ${esc(v.label || '')}</b> <span class="note">${esc(c.period || '')}${bits.length ? ' · ' + esc(bits.join(' · ')) : ''} ›</span></a>${perLine ? '<br>' + perLine : ''}`;
 }
 /* 석스 브리프에 나온 이 기업 기록(누적) — 2026-12-08 석스님 "일간지 정보는 휘발되니까 각 기업에 누적해서 기억" · 서버 top100-senti-log가 data/senti/<티커>.json에 쌓음(조사 없음) */
 async function briefLog(t) {
@@ -705,6 +715,7 @@ function render() {
 
 /* ===================== 표지 ===================== */
 function renderHome() {
+  if (PERIOD === null) loadPeriod();
   const rows = rowsAll();
   const fs = rows.filter(r => S.filt === 'all' ? true : S.filt === 'us' ? r.ctry === 'USA' : S.filt === 'fx' ? r.ctry !== 'USA' : S.filt === 'add' ? r.isCustom : true).filter(r => !S.sec || r.sec === S.sec);
   const col = COLS.find(c => c.k === S.sort.k) || COLS[0];
@@ -720,6 +731,8 @@ function renderHome() {
   const fit = S.expanded ? fs.length : Math.max(8, Math.floor((window.innerHeight - 330) / 49));
   const list = fs.slice(0, fit);
   const maxAbs = Math.max(1, ...fs.map(r => Math.abs(val(r, col.k) || 0)));
+  // 12/10 석스님 결정 ②: # 칸은 그릴 때마다 최신 시총으로 다시 센 순위(고정 r.rank 아님) — 어느 칸으로 정렬해도 그 회사 시총 순위가 행을 따라간다
+  const MCR = {}; tops.slice().sort((a, b) => (val(b, 'mc') ?? -1) - (val(a, 'mc') ?? -1)).forEach((r, i) => { if (isNum(val(r, 'mc'))) MCR[r.t] = i + 1; });
   $('#view').innerHTML = `
   <section class="hero"><div class="wrap">
     <div><h1>미국 초거대 기업 TOP100</h1>
@@ -743,7 +756,7 @@ function renderHome() {
     <div class="tblwrap" style="margin-top:10px"><table id="rank"><thead><tr><th class="l n">#</th><th class="l">기업</th>${shown.map(c => `<th class="n ${c.pr ? 'p' + c.pr : ''} ${c.k === col.k ? 'on' : ''}" data-k="${c.k}" scope="col">${c.l}${c.k === col.k ? (S.sort.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
     <tbody>${list.map(r => {
       const v = val(r, col.k);
-      return `<tr data-t="${esc(r.t)}"><td class="l note">${r.rank ?? '<span class="tag add">추가</span>'}</td><td class="l"><span class="co"><b>${esc(r.t)}${r.ctry && r.ctry !== 'USA' ? `<span class="tag">${String(r.n || '').includes('ADR') ? 'ADR' : esc(CTRY[r.ctry] || r.ctry)}</span>` : ''}${REPORTS[r.t] ? '<span class="tag add">분석</span>' : ''}</b><small>${esc(KO[r.t] || r.n)} · ${esc(SEC[r.sec] || r.sec || '')}</small></span></td>${shown.map(c => { const x = val(r, c.k); const bar = c.k === col.k && c.bar && isNum(x) ? `<span class="mini" style="width:${Math.round(Math.abs(x) / maxAbs * 40)}px;background:var(--${x >= 0 ? 'up' : 'down'})"></span>` : ''; return `<td class="n ${c.pr ? 'p' + c.pr : ''} ${c.k === col.k ? 'on' : ''}">${c.f(x)}${bar}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
+      return `<tr data-t="${esc(r.t)}"><td class="l note">${r.isTop ? (MCR[r.t] ?? r.rank ?? '') : (r.rank ?? '<span class="tag add">추가</span>')}</td><td class="l"><span class="co"><b>${esc(r.t)}${r.ctry && r.ctry !== 'USA' ? `<span class="tag">${String(r.n || '').includes('ADR') ? 'ADR' : esc(CTRY[r.ctry] || r.ctry)}</span>` : ''}${perTag(r.t) || (REPORTS[r.t] ? '<span class="tag add">분석</span>' : '')}</b><small>${esc(KO[r.t] || r.n)} · ${esc(SEC[r.sec] || r.sec || '')}</small></span></td>${shown.map(c => { const x = val(r, c.k); const bar = c.k === col.k && c.bar && isNum(x) ? `<span class="mini" style="width:${Math.round(Math.abs(x) / maxAbs * 40)}px;background:var(--${x >= 0 ? 'up' : 'down'})"></span>` : ''; return `<td class="n ${c.pr ? 'p' + c.pr : ''} ${c.k === col.k ? 'on' : ''}">${c.f(x)}${bar}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
     ${fs.length > fit || S.expanded ? `<div class="more"><button type="button" id="more">${S.expanded ? '접기' : `나머지 ${fs.length - fit}개 기업 펼치기`}</button></div>` : '<div class="more"></div>'}
     <p class="note jt">수익률·시가총액·P/E는 ${STATIC ? '장중 15분마다 자동으로 모으는 야후 파이낸스 시세(15~30분 지연)' : '구글 파이낸스 실시간 시세(약 15~20분 지연 가능)'}로 다시 계산하고, 매출·이익·성장률 같은 분기 값은 Finviz 스냅샷(${esc(S.snap)})을 씁니다. ADR 시가총액은 본국 전체 발행주식 기준입니다. 순위는 한 달에 한 번 다시 매기고, 관리자가 추가한 기업은 ${STATIC ? '30일 안에 연장하지 않으면' : '30일 동안 열어 보지 않으면'} 목록에서 빠집니다(기록은 데이터베이스에 남습니다). 정보 제공용이며 투자 권유가 아닙니다.</p>
   </div>
@@ -763,6 +776,31 @@ function renderHome() {
 
 /* ===================== 기업 화면 ===================== */
 const TABS = [['sum', '대시보드'], ['biz', '기업 이해'], ['grow', '성장 동력'], ['mvr', 'Moat vs Risk'], ['res', '실적·가이던스'], ['mix', '매출 구성'], ['cap', '재무·자본배분'], ['comp', '경쟁사 비교'], ['val', '밸류에이션'], ['senti', '시장의 시선'], ['tech', '주가 흐름'], ['cal', '향후 일정'], ['src', '출처·용어']];
+/* 12/10 석스님 결정 ③ — 공식 자료만 보이기. 되돌리려면 OFFICIAL_ONLY = false 하나만 바꾼다(자료 data/<티커>.json은 그대로).
+   true면 ① 다섯 칸(경쟁사 비교·밸류에이션·시장의 시선·주가 흐름·향후 일정) 탭·대시보드 타일 숨김
+   ② 남은 칸 글에서 시장 예상·주가를 말하는 문장을 금지 낱말(OFF_RE)로 빼고 보여 준다(같은 낱말표: scripts/official_filter.py) */
+const OFFICIAL_ONLY = true;
+const OFF_HIDE = new Set(['comp', 'val', 'senti', 'tech', 'cal']);
+const OFF_RE = /목표가|컨센서스|애널리스트|증권사|월가|시장\s?예상|시장\s?전망치|시장의?\s?기대|예상치|기대치|투자\s?의견|(?<![사주])(?<!한 )주가|시가총액|시총|밸류에이션|P\/E|PER\b|PBR|52주|이동\s?평균|평균선|RSI|과열|매수\s?의견|매도\s?의견|LSEG|FactSet|팩트셋|Visible Alpha/;
+const OFF_SKIP = new Set(['bars', 'fx', 'pe_band', 'quarters', 'annual', 'peers', 'peer_median', 'rel', 'splits', 'tax', 'meta', 'brand', 'rv', 'sources', 'consensus', 'comp', 'val', 'senti', 'tone', 'calendar', 'events']);
+const offSent = str => { if (!OFF_RE.test(str)) return str; return str.split(/(?<=[.!?。])\s+/).filter(x => !OFF_RE.test(x)).join(' '); };
+function offClean(v, top) {
+  if (typeof v === 'string') return offSent(v);
+  if (Array.isArray(v)) { const out = []; for (const x of v) { if (Array.isArray(x) && typeof x[0] === 'string' && OFF_RE.test(x[0])) continue; const y = offClean(x); if (typeof x === 'string' && x && !y) continue; out.push(y); } return out; }
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) { o[k] = top && OFF_SKIP.has(k) ? v[k] : offClean(v[k]);
+    if (/title|headline/.test(k) && typeof v[k] === 'string' && v[k] && !o[k]) o[k] = v[k].split(/,\s*/).filter(x => !OFF_RE.test(x)).join(', '); }   // 제목이 통째로 비면 걸리지 않은 마디만 남김
+    return o; }
+  return v;
+}
+const OFF_CACHE = new WeakMap();
+function officialView(D) {
+  if (!OFFICIAL_ONLY || !D) return D;
+  if (OFF_CACHE.has(D)) return OFF_CACHE.get(D);
+  const C = offClean(D, true);
+  if (C.results) { C.results = Object.assign({}, C.results, {surprise:[], surprise_title:'', surprise_note:'', beat:(C.results.beat || []).map(r => Array.isArray(r) ? [r[0], r[1], null, r[3]] : r)}); }
+  OFF_CACHE.set(D, C); return C;
+}
+const tabsOf = () => OFFICIAL_ONLY ? TABS.filter(x => !OFF_HIDE.has(x[0])) : TABS;
 const repDoc = D => ({rv:D.rv, at:now().toISOString(), json:JSON.stringify(D)});
 const repParse = doc => { try { return doc && doc.json ? JSON.parse(doc.json) : null; } catch (e) { return null; } };
 // 보고서: 데이터베이스에 저장된 판을 먼저 쓰고, 정적 파일이 더 새 판이면 교체해 다시 저장
@@ -801,14 +839,14 @@ function switchTab(t, k, D) {
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
 }
 async function renderCompany(t, tab) {
-  const D = await getReport(t);
+  const D = officialView(await getReport(t));
   if (parseHash().co !== t) return;
   S.curD = D;
   const r = findRow(t) || (await loadUni(), uniRow(t));
   if (!r && !D) { $('#view').innerHTML = `<div class="wrap panel"><h3>${esc(t)}를 찾지 못했다</h3><p><a href="#top">목록으로 돌아가기</a></p></div>`; return; }
   $('#crumb').textContent = '› ' + (KO[t] || (r && r.n) || t);
   if (S.custom[t] && daysAgo(S.custom[t].lastClick) > 0.04) { S.custom[t].lastClick = now().toISOString(); dbSet('custom/' + t, S.custom[t]); }
-  const tabs = D ? TABS : [['sum', '기본 정보']];
+  const tabs = D ? tabsOf() : [['sum', '기본 정보']];
   if (!tabs.find(x => x[0] === tab)) tab = 'sum';
   $('#view').innerHTML = `<section class="chead"><div class="wrap">
     <div><div class="tk">${esc(t)} · ${esc(D ? D.exch : (r.exch ? EXCH[r.exch] : ''))} · ${esc(D ? (SEC[D.sec] || D.sec) : (SEC[r.sec] || r.sec || ''))}</div><h2>${esc(D ? D.ko : (KO[t] || r.n))}</h2><div class="tk">${esc(D ? D.name : r.n)}${D ? ` · 보고서 ${esc(D.meta.written)} · 실적 ${esc(D.meta.fq)} 기준` : ''}</div><div id="rdbox" class="rdbox" data-t="${esc(t)}"></div></div>
@@ -838,7 +876,14 @@ function paintHead(t, D) {
 function drawPanel(t, k, D) {
   const el = $('#panel'); const ctx = liveCtx(t, D);
   if (!D) { el.innerHTML = genericHTML(t, ctx); genericDraw(el, t, ctx); return; }
+  if (OFFICIAL_ONLY && OFF_HIDE.has(k)) k = 'sum';
   const P = PANELS[k] || PANELS.sum; el.innerHTML = P.html(D, ctx); if (P.draw) P.draw(el, D, ctx);
+  if (OFFICIAL_ONLY && k === 'sum') {   // 대시보드에서 숨긴 다섯 칸의 타일·컨센서스·주가 사건 그림·주가 KPI를 뺀다
+    el.querySelectorAll('.tile [data-go]').forEach(b => { if (OFF_HIDE.has(b.dataset.go)) b.closest('.tile').remove(); });
+    el.querySelectorAll('.card h4').forEach(h => { if (/컨센서스/.test(h.textContent)) h.closest('.card').remove(); });
+    const ev = el.querySelector('#c-ev'); if (ev && ev.closest('.fig')) ev.closest('.fig').remove();
+    el.querySelectorAll('.kpi > span').forEach(x => { if (OFF_RE.test(x.textContent) || x.textContent === '주가') x.closest('.kpi').remove(); });
+  }
   el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchTab(t, b.dataset.go, D));
 }
 
@@ -1012,7 +1057,7 @@ sum:{html:(D, c) => { const L = liveVals(D, c), V = D.verdict, B = D.biz, M = D.
     <div class="tile">${tileHead('무엇으로 버나', 'biz')}${pr.length ? `<p class="note">${esc(B.product_basis || '최근 매출')} 중 사업별 비중</p>${stackBar(pr.map((x, i) => [x.name.split('(')[0].trim(), x.share, PCOL[i]]))}` : `<ul class="glist">${(B.products || []).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.share_label)}</span></li>`).join('')}</ul>`}
       ${cu && cu.length ? `<p class="note" style="margin-top:10px">${esc((B.customers.title || '').split('·')[0].trim() || '누가 사나')}</p>${stackBar(cu.map((x, i) => [x[0], x[1], PCOL[i]]))}` : ''}</div>
     <div class="tile">${tileHead('성장 동력', 'grow')}<ul class="glist">${(G.items || []).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.now)}</span></li>`).join('')}</ul></div>
-    <div class="tile">${tileHead('실적 vs 기대', 'res')}<div class="chart s" id="c-beat-m"></div><p class="note jt">${bi.hasG ? '회색은 회사가 미리 낸 전망, ' : ''}색 막대는 실제 매출, 검은 선은 시장 예상이다.${bi.n >= 2 ? ` ${bi.n}분기 연속 ${josa(bi.ref, '을', '를')} 넘었다.` : ''}</p></div>
+    <div class="tile">${tileHead('실적 vs 기대', 'res')}<div class="chart s" id="c-beat-m"></div><p class="note jt">${bi.hasG ? '회색은 회사가 미리 낸 전망, ' : ''}색 막대는 실제 매출${OFFICIAL_ONLY ? '' : ', 검은 선은 시장 예상'}이다.${bi.n >= 2 ? ` ${bi.n}분기 연속 ${josa(bi.ref, '을', '를')} 넘었다.` : ''}</p></div>
     <div class="tile">${tileHead('Moat vs Risk', 'mvr')}<div class="mvrmini"><div><p class="mh m">경쟁력</p><ul>${(M.pairs || []).map(x => `<li>${esc(x.moat)}</li>`).join('')}</ul></div><div><p class="mh r">위험</p><ul>${(M.pairs || []).map(x => `<li>${esc(x.risk)}</li>`).join('')}${(M.extra_risks || []).slice(0, 2).map(x => `<li>${esc(x.name)}</li>`).join('')}</ul></div></div></div>
     <div class="tile">${tileHead('시장의 시선', 'senti')}${rc.n ? `<div class="rate"><span class="down">하향 ${rc.dn}곳</span><span class="up">상향 ${rc.up}곳</span></div><p class="note">최근 등급·목표가 변경 ${rc.n}건</p>` : ''}
       ${isNum(K.tgt_prev) && isNum(F.tgt_mean) ? `<div class="tgt"><span>평균 목표가</span><b>${usd(K.tgt_prev, 0)}</b><i>→</i><b>${usd(F.tgt_mean, 0)}</b></div>` : isNum(F.tgt_mean) ? `<div class="tgt"><span>평균 목표가</span><b>${usd(F.tgt_mean, 0)}</b></div>` : ''}
@@ -1070,7 +1115,7 @@ res:{html:(D) => { const R = D.results; const ms = R.margin || {};
   const qs = D.quarters || []; const qc = QC.filter(([k]) => qs.some(q => isNum(q[k])));
   const smax = Math.max(10, ...(R.surprise || []).map(x => Math.abs(x[1] || 0)));
   return `<h3>${esc(R.headline || '실적과 회사 전망')}</h3><p class="lede">${esc(R.lede)}</p>
-  ${(R.beat || []).length ? `<div class="fig"><div class="ttl">${beatInfo(R.beat).hasG ? '회사 전망 vs 시장 예상 vs 실제 매출' : '시장 예상 vs 실제 매출'}</div><div class="chart t" id="c-beat"></div>${R.beat_note ? `<p class="note">${esc(R.beat_note)}</p>` : ''}</div>` : ''}
+  ${(R.beat || []).length ? `<div class="fig"><div class="ttl">${OFFICIAL_ONLY ? (beatInfo(R.beat).hasG ? '회사 전망 vs 실제 매출' : '실제 매출') : beatInfo(R.beat).hasG ? '회사 전망 vs 시장 예상 vs 실제 매출' : '시장 예상 vs 실제 매출'}</div><div class="chart t" id="c-beat"></div>${R.beat_note ? `<p class="note">${esc(R.beat_note)}</p>` : ''}</div>` : ''}
   <div class="grid2">${(R.surprise || []).length ? `<div><h4>${esc(R.surprise_title || '최근 분기, 시장 예상보다 얼마나 좋았나')}</h4>${R.surprise.map(x => `<div class="sbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.abs(x[1]) / smax * 100}%;${x[1] < 0 ? 'background:var(--down)' : ''}"></div></div><b class="${ud(x[1])}">${pct(x[1], 1)}</b><small>${esc(x[2])}</small></div>`).join('')}${R.surprise_note ? `<p class="note jt">${esc(R.surprise_note)}</p>` : ''}</div>` : ''}
   <div><h4>${esc(ms.title || '이익률 흐름')}</h4><div class="chart s" id="c-mg"></div>${ms.note ? `<p class="note">${esc(ms.note)}</p>` : ''}</div></div>
   <h4>회사가 내놓은 전망(가이던스)</h4>${(R.guide || []).length ? `<div class="guide">${R.guide.map(x => `<div class="gd"><span>${esc(x[0])}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 숫자로 된 전망을 내지 않는다.')}</p>`}
@@ -1248,7 +1293,7 @@ function beatChart(el, o) {
     const tk = ticks(0, Math.max(...vals), mini ? 3 : 5), hi = tk[tk.length - 1]; const yf = axB(D, hi);
     const Y = v => T + (H - T - B) * (1 - v / hi), slot = (W - L - R) / n, bw = slot * .32;
     let g = '';
-    if (!mini) { let x = L; (hasG ? [['회사 전망', '#b6bec7'], ['실제 매출', 'var(--s1)'], ['시장 예상', 'var(--ink)']] : [['실제 매출', 'var(--s1)'], ['시장 예상', 'var(--ink)']]).forEach(([l, c], i, A) => { g += i < A.length - 1 ? `<rect x="${x}" y="8" width="11" height="11" rx="2" fill="${c}"/>` : `<line x1="${x}" x2="${x + 14}" y1="13.5" y2="13.5" stroke="${c}" stroke-width="2.5"/>`; g += txt(x + 18, 17.5, l, 'start', 'var(--ink2)'); x += 24 + l.length * 13; }); }
+    if (!mini) { let x = L; (hasG ? [['회사 전망', '#b6bec7'], ['실제 매출', 'var(--s1)'], ['시장 예상', 'var(--ink)']] : [['실제 매출', 'var(--s1)'], ['시장 예상', 'var(--ink)']]).filter(x => !(OFFICIAL_ONLY && x[0] === '시장 예상')).forEach(([l, c], i, A) => { g += i < A.length - 1 ? `<rect x="${x}" y="8" width="11" height="11" rx="2" fill="${c}"/>` : `<line x1="${x}" x2="${x + 14}" y1="13.5" y2="13.5" stroke="${c}" stroke-width="2.5"/>`; g += txt(x + 18, 17.5, l, 'start', 'var(--ink2)'); x += 24 + l.length * 13; }); }
     tk.forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` + txt(L - 6, Y(v) + 4, yf(v), 'end'));
     rows.forEach((r, i) => { const cx = L + slot * (i + .5); const [lab, gd, cs, ac] = r; const ref = hasG ? gd : cs; const xa = hasG ? cx + 1 : cx - bw / 2;
       g += txt(cx, H - 7, mini ? String(lab).replace('FY', '').replace(' ', '') : lab, 'middle');
@@ -1280,7 +1325,7 @@ async function buildPDF() {
   const r = S.route; const land = !!r.home;
   const root = document.createElement('div'); root.className = 'pdfroot'; root.style.width = (land ? 1123 : 794) + 'px'; document.body.appendChild(root);
   const stamp = new Date().toLocaleString('ko-KR', {timeZone:'Asia/Seoul'});
-  const D = r.home ? null : await getReport(r.co); const c = r.home ? null : liveCtx(r.co, D);
+  const D = r.home ? null : officialView(await getReport(r.co)); const c = r.home ? null : liveCtx(r.co, D);
   const title = r.home ? '미국 초거대 기업 TOP100' : (D ? D.ko + ' (' + r.co + ') 기업 분석' : (KO[r.co] || r.co) + ' (' + r.co + ')');
   const mk = (html, cls = '') => { const d = document.createElement('div'); d.className = 'sec ' + cls; if (D) d.setAttribute('style', brandCSS(D.brand)); d.innerHTML = html; root.appendChild(d); return d; };
   const hdr = mk(`<div class="pg" style="margin:0"><span>${esc(title)}</span><span>${esc(stamp)} · 정보 제공용, 투자 의견 없음</span></div>`);
@@ -1292,7 +1337,7 @@ async function buildPDF() {
     const parts = []; for (let i = 0, n = 18; i < trs.length; i += n, n = 22) parts.push(`<table class="pdftbl">${head}<tbody>${trs.slice(i, i + n).join('')}</tbody></table>`);
     sections.push(mk(`<h1 style="font-size:26px;margin:0 0 4px">미국 초거대 기업 TOP100</h1><p class="note" style="margin:0 0 8px">정렬: ${esc((COLS.find(x => x.k === S.sort.k) || {}).l)} · ${S.quotes ? '기준 ' + qStamp() : '스냅샷 ' + esc(S.snap)} · 시가총액은 실시간 주가 × 발행주식수</p>` + parts.join('')));
   } else if (D) {
-    for (const [k, l] of TABS) { const d = mk(`<p class="note" style="margin:0 0 4px">${l}</p>` + PANELS[k].html(D, c)); if (PANELS[k].draw) PANELS[k].draw(d, D, c); sections.push(d); }
+    for (const [k, l] of tabsOf()) { const d = mk(`<p class="note" style="margin:0 0 4px">${l}</p>` + PANELS[k].html(D, c)); if (PANELS[k].draw) PANELS[k].draw(d, D, c); sections.push(d); }
   } else { const d = mk(genericHTML(r.co, c)); genericDraw(d, r.co, c); sections.push(d); }
   await document.fonts.ready; await new Promise(ok => setTimeout(ok, 500));
   const {jsPDF} = window.jspdf; const pdf = new jsPDF({unit:'pt', format:'a4', orientation:land ? 'landscape' : 'portrait'});

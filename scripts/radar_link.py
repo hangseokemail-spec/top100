@@ -75,6 +75,7 @@ def main():
             comp[key] = pick(c)
     out = {'asof': R.get('asof'), 'built': dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M+09:00'),
            'from': '허브 radar/index.html 공개판(실적 레이더)', 'n': len(comp), 'companies': dict(sorted(comp.items()))}
+    copy_period(a.hub, a.site)
     p = os.path.join(a.site, 'data', 'radar_link.json')
     old = None
     try:
@@ -99,6 +100,23 @@ def main():
             if fq and c.get('fq') and norm_fq(fq) != norm_fq(c['fq']):
                 diff.append([t, fq, c['fq']])
         print('보고서 분기 ≠ 레이더 분기:', len(diff), diff[:20])
+
+
+def copy_period(hub, site):
+    """허브 core/radar/period/index.json(회사별 지금 분기 단일 원천, 석스님 12/10 결정 ①) → data/period.json. 목록 티커 옆 꼬리표가 읽는다."""
+    src = os.path.join(hub, 'core', 'radar', 'period', 'index.json')
+    if not os.path.isfile(src):
+        return
+    P = json.load(open(src, encoding='utf-8'))
+    out = {'built': P.get('built'), 'src': P.get('src'), 'companies': P.get('companies') or {}}
+    dst = os.path.join(site, 'data', 'period.json')
+    try:
+        if json.load(open(dst, encoding='utf-8')).get('companies') == out['companies']:
+            return
+    except Exception:
+        pass
+    json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f"분기 꼬리표: {len(out['companies'])}곳 씀(data/period.json)")
 
 
 if __name__ == '__main__':
