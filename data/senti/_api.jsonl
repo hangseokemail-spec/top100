@@ -4,3 +4,4 @@
 {"at": "2026-12-09T14:23+09:00", "app": "top100", "job": "senti-digest", "model": "claude-sonnet-5-5", "n": 4, "usd": 0.0507, "tokens_in": 7134, "tokens_out": 3642}
 {"at": "2026-12-10T08:39+09:00", "app": "top100", "job": "senti-digest", "model": "claude-sonnet-5-5", "n": 4, "usd": 0.0537, "tokens_in": 7313, "tokens_out": 3907}
 {"at": "2026-12-10T10:24+09:00", "app": "top100", "job": "senti-digest", "model": "claude-sonnet-5-5", "n": 4, "usd": 0.037, "tokens_in": 5668, "tokens_out": 2565}
+{"at": "2026-12-11T08:35+09:00", "app": "top100", "job": "senti-digest", "model": "claude-sonnet-5-5", "n": 5, "usd": 0.0742, "tokens_in": 12308, "tokens_out": 4947}
