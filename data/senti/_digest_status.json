@@ -1,8 +1,14 @@
 {
  "ok": true,
- "n": 0,
- "why": "요약할 기업 없음",
- "at": "2026-12-11T19:52+09:00",
+ "n": 2,
+ "done": [
+  "SPCX",
+  "TSM"
+ ],
+ "errors": [],
+ "usd": 0.0336,
+ "model": "claude-sonnet-5-5",
+ "at": "2026-12-11T21:38+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"
