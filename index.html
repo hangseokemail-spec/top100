@@ -90,6 +90,7 @@ td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:center;white-s
 .mini{display:inline-block;height:6px;border-radius:1px;vertical-align:1px;margin-left:6px;opacity:.75}
 .more{display:flex;justify-content:center;padding:14px 0 30px}
 .more button{min-height:44px;padding:0 22px;border-radius:22px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer;font-weight:600}
+#ext{margin:4px 0 22px;border-top:1px solid var(--rule2)}#ext>summary{cursor:pointer;padding:14px 2px;font-weight:700;list-style:none}#ext>summary::-webkit-details-marker{display:none}#ext>summary small{font-weight:400;color:var(--muted);margin-left:6px}#ext tbody tr{cursor:pointer}#ext tbody tr:hover td{background:var(--bg2)}
 .note{font-size:12.5px;color:var(--muted)}
 @media(max-width:1100px){.p3{display:none}}
 @media(max-width:860px){.p2{display:none}}
@@ -713,6 +714,20 @@ function render() {
   if (r.home) { $('#crumb').textContent = ''; renderHome(); } else renderCompany(r.co, r.tab);
 }
 
+/* 101~150위 확장 줄(석스님 12/11 — 추천 풀은 시총 150위까지): data/ext150.json(서버 top100-fund 뒤 ext150.py, Finviz 스냅샷 숫자만).
+   TOP100 표는 그대로 두고 아래 접힌 묶음. 기업을 누르면 같은 #co-<티커> — 보고서가 있으면 분석, 없으면 기본 정보 */
+let EXT = null;
+function loadExt() { if (EXT !== null) return; EXT = {rows:[]}; fetch('data/ext150.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { if (d && d.rows) { EXT = d; if (S.route && S.route.home) renderHome(); } }).catch(() => {}); }
+function extBlock() {
+  loadExt();
+  const R = (EXT && EXT.rows) || []; if (!R.length) return '';
+  const fx = (v, d = 1) => isNum(v) ? v.toFixed(d) : '—';
+  return `<details id="ext"${S.extOpen ? ' open' : ''}><summary>101~150위 기업 ${R.length}곳 펼치기 <small>시가총액 순 · 숫자 표 · ${esc(String(EXT.snap || '').slice(0, 10))} 스냅샷</small></summary>
+    <div class="tblwrap"><table id="rank2"><thead><tr><th class="l n">#</th><th class="l">기업</th><th class="n">시가총액</th><th class="n">1일</th><th class="n">P/E</th><th class="n p2">예상 P/E</th><th class="n p2">영업이익률</th><th class="n p3">ROE</th><th class="n p3">고점 대비</th></tr></thead>
+    <tbody>${R.map(r => `<tr data-t="${esc(r.t)}"><td class="l note">${r.rank}</td><td class="l"><span class="co"><b>${esc(r.t)}${r.ctry && r.ctry !== 'USA' ? `<span class="tag">${String(r.n || '').includes('ADR') ? 'ADR' : esc(CTRY[r.ctry] || r.ctry)}</span>` : ''}${REPORTS[r.t] || r.rep ? '<span class="tag add">분석</span>' : ''}</b><small>${esc(KO[r.t] || r.ko || r.n)} · ${esc(SEC[r.sec] || r.sec || '')}</small></span></td><td class="n">${mcap(r.mc)}</td><td class="n">${pctc(r.r1d)}</td><td class="n">${fx(r.pe)}</td><td class="n p2">${fx(r.fpe)}</td><td class="n p2">${isNum(r.om) ? r.om.toFixed(1) + '%' : '—'}</td><td class="n p3">${isNum(r.roe) ? r.roe.toFixed(1) + '%' : '—'}</td><td class="n p3">${pct(r.h52)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">${esc(EXT.rule || '')}. 순위는 스냅샷 날마다 다시 셉니다. 분석 글은 필요한 기업부터 차례로 붙습니다.</p></details>`;
+}
+
 /* ===================== 표지 ===================== */
 function renderHome() {
   if (PERIOD === null) loadPeriod();
@@ -758,12 +773,15 @@ function renderHome() {
       const v = val(r, col.k);
       return `<tr data-t="${esc(r.t)}"><td class="l note">${r.isTop ? (MCR[r.t] ?? r.rank ?? '') : (r.rank ?? '<span class="tag add">추가</span>')}</td><td class="l"><span class="co"><b>${esc(r.t)}${r.ctry && r.ctry !== 'USA' ? `<span class="tag">${String(r.n || '').includes('ADR') ? 'ADR' : esc(CTRY[r.ctry] || r.ctry)}</span>` : ''}${perTag(r.t) || (REPORTS[r.t] ? '<span class="tag add">분석</span>' : '')}</b><small>${esc(KO[r.t] || r.n)} · ${esc(SEC[r.sec] || r.sec || '')}</small></span></td>${shown.map(c => { const x = val(r, c.k); const bar = c.k === col.k && c.bar && isNum(x) ? `<span class="mini" style="width:${Math.round(Math.abs(x) / maxAbs * 40)}px;background:var(--${x >= 0 ? 'up' : 'down'})"></span>` : ''; return `<td class="n ${c.pr ? 'p' + c.pr : ''} ${c.k === col.k ? 'on' : ''}">${c.f(x)}${bar}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
     ${fs.length > fit || S.expanded ? `<div class="more"><button type="button" id="more">${S.expanded ? '접기' : `나머지 ${fs.length - fit}개 기업 펼치기`}</button></div>` : '<div class="more"></div>'}
+    ${extBlock()}
     <p class="note jt">수익률·시가총액·P/E는 ${STATIC ? '장중 15분마다 자동으로 모으는 야후 파이낸스 시세(15~30분 지연)' : '구글 파이낸스 실시간 시세(약 15~20분 지연 가능)'}로 다시 계산하고, 매출·이익·성장률 같은 분기 값은 Finviz 스냅샷(${esc(S.snap)})을 씁니다. ADR 시가총액은 본국 전체 발행주식 기준입니다. 순위는 한 달에 한 번 다시 매기고, 관리자가 추가한 기업은 ${STATIC ? '30일 안에 연장하지 않으면' : '30일 동안 열어 보지 않으면'} 목록에서 빠집니다(기록은 데이터베이스에 남습니다). 정보 제공용이며 투자 권유가 아닙니다.</p>
   </div>
   <footer><div class="wrap">${fvDate()} · ${LIVE_SRC} · 정보 제공용이며 투자 의견·목표가가 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`;
   // 이벤트
   document.querySelectorAll('.chip,#rank th[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; const c = COLS.find(x => x.k === k); if (S.sort.k === k) S.sort.dir *= -1; else S.sort = {k, dir:c.dir}; renderHome(); });
   document.querySelectorAll('#rank tbody tr').forEach(tr => tr.onclick = () => location.hash = 'co-' + tr.dataset.t.toLowerCase());
+  document.querySelectorAll('#ext tbody tr').forEach(tr => tr.onclick = () => location.hash = 'co-' + tr.dataset.t.toLowerCase());
+  const ex = $('#ext'); if (ex) ex.ontoggle = () => { S.extOpen = ex.open; };
   $('#filt').value = S.filt; $('#filt').onchange = e => { S.filt = e.target.value; renderHome(); };
   $('#secf').onchange = e => { S.sec = e.target.value; renderHome(); };
   const mb = $('#more'); if (mb) mb.onclick = () => { S.expanded = !S.expanded; renderHome(); if (!S.expanded) $('#rank').scrollIntoView({block:'start'}); };
