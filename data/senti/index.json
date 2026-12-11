@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T21:38+09:00",
+ "updated": "2026-12-12T08:31+09:00",
  "tickers": {
   "ANT": {
    "n": 2,
@@ -7,8 +7,8 @@
    "digest": true
   },
   "AVGO": {
-   "n": 4,
-   "last": "2026-12-11",
+   "n": 5,
+   "last": "2026-12-12",
    "digest": true
   },
   "BAC": {
@@ -16,15 +16,30 @@
    "last": "2026-12-09",
    "digest": true
   },
+  "CAT": {
+   "n": 1,
+   "last": "2026-12-12",
+   "digest": false
+  },
   "CSCO": {
    "n": 1,
    "last": "2026-12-11",
    "digest": true
   },
   "DELL": {
-   "n": 1,
-   "last": "2026-12-11",
+   "n": 3,
+   "last": "2026-12-12",
    "digest": true
+  },
+  "GOOGL": {
+   "n": 1,
+   "last": "2026-12-12",
+   "digest": false
+  },
+  "GS": {
+   "n": 1,
+   "last": "2026-12-12",
+   "digest": false
   },
   "INTC": {
    "n": 1,
@@ -32,18 +47,18 @@
    "digest": true
   },
   "MU": {
-   "n": 5,
-   "last": "2026-12-11",
+   "n": 7,
+   "last": "2026-12-12",
    "digest": true
   },
   "NVDA": {
-   "n": 10,
-   "last": "2026-12-11",
+   "n": 12,
+   "last": "2026-12-12",
    "digest": true
   },
   "ORCL": {
-   "n": 4,
-   "last": "2026-12-11",
+   "n": 5,
+   "last": "2026-12-12",
    "digest": true
   },
   "SPCX": {
