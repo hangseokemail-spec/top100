@@ -1,15 +1,8 @@
 {
  "ok": true,
- "n": 3,
- "done": [
-  "ANT",
-  "DELL",
-  "ORCL"
- ],
- "errors": [],
- "usd": 0.0548,
- "model": "claude-sonnet-5-5",
- "at": "2026-12-12T16:28+09:00",
+ "n": 0,
+ "why": "요약할 기업 없음",
+ "at": "2026-12-12T19:07+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"
