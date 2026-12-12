@@ -35,7 +35,7 @@ a{color:var(--accent)}
 .logo{font-weight:700;font-size:17px;letter-spacing:-.01em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .logo i{display:inline-block;width:10px;height:22px;background:var(--brand)}
 .b-home .logo i{background:#4f8fe0}
-.crumb{color:#c9d2dc;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb{color:#c9d2dc;font-size:14px;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .sp{flex:1}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
 .btn:hover{background:rgba(255,255,255,.1)}.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #6aa7ff;outline-offset:2px}
@@ -72,7 +72,7 @@ h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.025em;margi
 .sres{position:absolute;left:0;right:0;top:44px;z-index:15;background:var(--bg);border:1px solid var(--rule2);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:360px;overflow:auto}
 .sres div.r{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--rule);cursor:pointer}
 .sres div.r:hover,.sres div.r.on{background:var(--hl)}
-.sres .t{font-weight:600;min-width:4.5em}.sres .nm{flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sres .t{font-weight:600;min-width:4.5em}.sres .nm{flex:1;color:var(--ink2);white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .tag{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border:1px solid var(--rule2);border-radius:3px;color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
 .tag.add{border-color:var(--accent);color:var(--accent)}
 .tag.per i{font-style:normal;opacity:.7;margin-left:2px}
@@ -86,7 +86,7 @@ td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:center;white-s
 #rank th.on{color:var(--ink);background:var(--hl)}#rank td.on{background:var(--hl);font-weight:600}
 #rank tbody tr{cursor:pointer}#rank tbody tr:hover td{background:var(--bg2)}
 .co{display:flex;flex-direction:column;align-items:center;line-height:1.25}
-.co b{font-size:14.5px}.co small{color:var(--muted);font-size:12.5px;max-width:15em;overflow:hidden;text-overflow:ellipsis}
+.co b{font-size:14.5px}.co small{color:var(--muted);font-size:12.5px;max-width:15em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .mini{display:inline-block;height:6px;border-radius:1px;vertical-align:1px;margin-left:6px;opacity:.75}
 .more{display:flex;justify-content:center;padding:14px 0 30px}
 .more button{min-height:44px;padding:0 22px;border-radius:22px;border:1px solid var(--rule2);background:var(--bg);cursor:pointer;font-weight:600}
@@ -1518,7 +1518,7 @@ boot().catch(e => { $('#view').innerHTML = '<div class="wrap panel"><h3>데이�
 }
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=3" defer></script>
+<script src="/core/ui/textfit.js?v=5" data-all defer></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) — 이전(자료실 등 앞 화면)·가판대 -->
 <script src="https://seoks.app/home.js" defer></script>
 </body>
