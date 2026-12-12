@@ -10,3 +10,4 @@
 {"at":"2026-12-10T23:10:22Z","expected":"2026-12-10","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":115.9787}]}
 {"at":"2026-12-10T23:43:06Z","expected":"2026-12-10","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":115.9787,"alpaca":116.2}]}
 {"at":"2026-12-11T23:10:15Z","expected":"2026-12-11","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":121.2}]}
+{"at":"2026-12-12T05:04:46Z","expected":"2026-12-11","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":121.2,"alpaca":121.64}]}
