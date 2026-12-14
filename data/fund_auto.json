@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T22:52+09:00",
+ "at": "2026-12-15T00:00+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -168,7 +168,6 @@
    "shv": "us_short"
   },
   "ORCL": {
-   "earn": "earnings_cal",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
