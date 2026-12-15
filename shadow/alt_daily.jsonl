@@ -12,3 +12,4 @@
 {"at":"2026-12-11T23:10:15Z","expected":"2026-12-11","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":121.2}]}
 {"at":"2026-12-12T05:04:46Z","expected":"2026-12-11","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":121.2,"alpaca":121.64}]}
 {"at":"2026-12-14T23:10:27Z","expected":"2026-12-14","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","alt":"없음"}]}
+{"at":"2026-12-15T04:36:18Z","expected":"2026-12-14","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":123.21,"alpaca":123.21}]}
