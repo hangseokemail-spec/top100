@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T13:42+09:00",
+ "at": "2026-12-17T19:07+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -56,7 +56,6 @@
    "shv": "us_short"
   },
   "AVGO": {
-   "esurp": "earnings_cal",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -527,7 +526,7 @@
  },
  "check": {},
  "pool_asof": {
-  "earnings_cal": "2026-12-17 13:06 KST",
+  "earnings_cal": "2026-12-17 18:54 KST",
   "fh_reco": "2026-12-13 10:06 KST",
   "fh_insider": "2026-12-13 10:08 KST",
   "insider_signal": "2026-12-16 21:14 KST",
