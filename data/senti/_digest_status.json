@@ -1,19 +1,17 @@
 {
- "ok": false,
- "n": 0,
- "done": [],
- "errors": [
-  "AAPL: senti-AAPL: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"},\"reques",
-  "CRWD: senti-CRWD: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"},\"reques",
-  "HSBC: senti-HSBC: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"},\"reques",
-  "META: senti-META: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"},\"reques",
-  "MSFT: senti-MSFT: API 오류 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.\"},\"reques"
+ "ok": true,
+ "n": 5,
+ "done": [
+  "AAPL",
+  "CRWD",
+  "HSBC",
+  "META",
+  "MSFT"
  ],
+ "errors": [],
  "usd": 0,
- "model": "claude-sonnet-5-5",
- "at": "2026-12-17T11:57+09:00",
- "keys": [
-  "ANTHROPIC_API_KEY",
-  "ANTHROPIC_API_KEY_B"
- ]
+ "model": "claude-opus-5-5(세션)",
+ "why": "서버 API 키 사용 한도 도달 — 12/17 석스님 지시로 실적 예약 세션이 직접 씀(API 비용 0)",
+ "at": "2026-12-17T13:17+09:00",
+ "keys": []
 }

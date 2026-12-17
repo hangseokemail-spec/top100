@@ -4,7 +4,7 @@
   "AAPL": {
    "n": 1,
    "last": "2026-12-17",
-   "digest": false
+   "digest": true
   },
   "ANT": {
    "n": 5,
@@ -29,7 +29,7 @@
   "CRWD": {
    "n": 1,
    "last": "2026-12-16",
-   "digest": false
+   "digest": true
   },
   "CSCO": {
    "n": 1,
@@ -54,7 +54,7 @@
   "HSBC": {
    "n": 1,
    "last": "2026-12-17",
-   "digest": false
+   "digest": true
   },
   "INTC": {
    "n": 1,
@@ -64,7 +64,7 @@
   "META": {
    "n": 1,
    "last": "2026-12-17",
-   "digest": false
+   "digest": true
   },
   "MS": {
    "n": 2,
@@ -74,7 +74,7 @@
   "MSFT": {
    "n": 1,
    "last": "2026-12-16",
-   "digest": false
+   "digest": true
   },
   "MU": {
    "n": 16,
