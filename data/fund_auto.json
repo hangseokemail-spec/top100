@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T22:31+09:00",
+ "at": "2026-12-18T23:57+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -155,6 +155,7 @@
   "PLTR": {
    "recd": "fh_reco",
    "ins": "fh_insider",
+   "ins30": "insider_signal",
    "shv": "us_short"
   },
   "CSCO": {
@@ -533,8 +534,8 @@
   "earnings_cal": "2026-12-18 13:19 KST",
   "fh_reco": "2026-12-13 10:06 KST",
   "fh_insider": "2026-12-13 10:08 KST",
-  "insider_signal": "2026-12-17 21:32 KST",
-  "us_short": "2026-12-17T21:40+09:00"
+  "insider_signal": "2026-12-18 23:41 KST",
+  "us_short": "2026-12-18T23:43+09:00"
  },
  "fund": "2026-12-18",
  "changed_cells": 0
