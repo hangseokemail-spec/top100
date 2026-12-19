@@ -1033,8 +1033,9 @@ function bindComp(el, D, c) { el.querySelectorAll('#ctbl th[data-ck]').forEach(t
 const usdK = v => !isNum(v) || v <= 0 ? '$0' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v);
 function insLine(t) {
   const r = (S.top || []).find(x => x.t === t); if (!r) return '';
-  const a = r.ins30, b = r.ins;
-  if (!a && !b) return '';
+  const a = r.ins30, b = r.ins, f = r.f4;
+  const f4 = f ? `<p class="note">SEC Form 4 공시 최근 ${f.win || 30}일 ${f.n30}건 · 마지막 ${String(f.last || '').slice(5).replace('-', '/')} (옵션 행사·보상 포함 전부)</p>` : '';
+  if (!a && !b) return f4;
   let top, sell;
   if (a) {
     const tags = (a.cluster ? '<span class="tag add">집단 매수</span>' : '') + (a.exec ? '<span class="tag add">경영진 매수</span>' : '');
@@ -1044,7 +1045,7 @@ function insLine(t) {
     top = b.buy_n > 0 ? `최근 90일 내부자 장내 매수 <b>${b.buy_n}건 · ${usdK(b.buy_usd)}</b>` : '최근 90일 내부자 장내 매수 없음';
     sell = b.sell_n > 0 ? `매도 ${b.sell_n}건 · ${usdK(b.sell_usd)}` : '';
   }
-  return `<p class="insb">${top}</p>${sell ? `<p class="note inss">${sell} — 세금·계획 매도가 많아 신호가 약함</p>` : ''}`;
+  return `<p class="insb">${top}</p>${sell ? `<p class="note inss">${sell} — 세금·계획 매도가 많아 신호가 약함</p>` : ''}${f4}`;
 }
 const PANELS = {
 sum:{html:(D, c) => { const L = liveVals(D, c), V = D.verdict, B = D.biz, M = D.mvr, G = D.growth, R = D.results, T = D.senti, K = D.consensus || {}; const e = earnState(D);

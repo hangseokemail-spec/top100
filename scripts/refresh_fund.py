@@ -201,8 +201,9 @@ def main():
     reco = hub_json('core', 'data', 'fh_reco.json') or {}
     ins = hub_json('core', 'data', 'fh_insider.json') or {}
     isig = hub_json('core', 'data', 'insider_signal.json') or {}
+    f4b = hub_json('core', 'data', 'insider_board.json') or {}   # 12/19 허브 sec_boards.py — 장부 SEC Form 4 30일 공시 건수(옵션 행사·보상 포함)
     shrt = hub_json('core', 'series', 'us_short.json') or {}
-    side['pool_asof'] = {'earnings_cal': cal.get('at'), 'fh_reco': reco.get('at'), 'fh_insider': ins.get('at'), 'insider_signal': isig.get('at'), 'us_short': shrt.get('updated')}
+    side['pool_asof'] = {'earnings_cal': cal.get('at'), 'fh_reco': reco.get('at'), 'fh_insider': ins.get('at'), 'insider_signal': isig.get('at'), 'insider_board': f4b.get('made'), 'us_short': shrt.get('updated')}
     ci = {c: i for i, c in enumerate(cal.get('cols') or [])}
     nxt, last_rep = {}, {}
     today = dt.datetime.now(KST).date().isoformat()
@@ -269,6 +270,12 @@ def main():
             srcs['ins30'] = 'insider_signal'
         elif isig.get('data') is not None:
             r.pop('ins30', None)   # 30일 창에서 빠진 종목은 지난 값을 남기지 않는다
+        fb = (f4b.get('syms') or {}).get(t.replace('.', '-')) if f4b else None
+        if fb and fb.get('n30'):
+            r['f4'] = {'n30': fb['n30'], 'last': fb.get('last'), 'win': f4b.get('win') or 30, 'asof': f4b.get('asof')}
+            srcs['f4'] = 'insider_board'
+        elif f4b.get('syms') is not None:
+            r.pop('f4', None)
         sv = [shrt['data'][d]['top'].get(t) for d in sdays if t in (shrt['data'][d].get('top') or {})]
         sv = [v for v in sv if v is not None]
         if sv:
