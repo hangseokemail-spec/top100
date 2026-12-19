@@ -2,7 +2,8 @@
 
 규칙(석스님 12/19 16:30~17:06): 오늘 Finviz 시가총액 순(미국 상장 전체·ADR 포함)으로 100곳을 다시 세운다.
   - 읽는 것: 서버 freeze가 받는 seoks-ledger snap/finviz/screener.csv (새로 받지 않음).
-  - 같은 회사의 여러 주식(GOOG·GOOGL, BRK-A·B 등)은 한 줄 — 기존 목록에 있던 티커를 고른다(build_data.py와 같은 규칙).
+  - 순위 숫자는 Finviz 화면 그대로(12/20 석스님 "핀비즈 기준 … 심플하게"): 주식마다 한 칸, 100위 안의 주식만.
+    같은 회사 두 주식(GOOG·GOOGL, BRK-A·B)은 한 줄 — 기존 목록에 있던 티커, 순위는 앞 칸. 그래서 줄 수는 100보다 적을 수 있다.
   - 순위 밖으로 밀린 기업의 보고서는 지우지 않는다(ext150.py가 101~150위 줄로 받음).
   - 주중에는 순위로 넣고 빼지 않는다(시세 칸만 매일 — refresh_px).
 쓰는 것:
@@ -71,16 +72,19 @@ def main():
         if k not in pick or (x['Ticker'] in OLDU and pick[k]['Ticker'] not in OLDU):
             pick[k] = x
     keep = {x['Ticker'] for x in pick.values()}
-    seen, uniq = set(), []
+    # 석스님 12/20 05:08 "기준은 핀비즈 기준으로 가자..심플하게" — 순위 숫자는 Finviz 화면 그대로(GOOG·GOOGL, BRK-A·B도 한 칸씩 셈),
+    # 100위 안에 든 주식만 넣는다. 같은 회사 두 주식이 다 들면 한 줄(앞 순위 숫자)이라 줄 수는 100보다 적을 수 있다.
+    raw = {x['Ticker']: i for i, x in enumerate(rows, 1)}
+    seen, uniq, first = set(), [], {}
     for x in rows:
-        if x['Ticker'] not in keep:
-            continue
         k = norm(x['Company'])
-        if k in seen:
+        first.setdefault(k, raw[x['Ticker']])
+        if x['Ticker'] not in keep or k in seen:
             continue
         seen.add(k)
         uniq.append(x)
-    new_top = uniq[:100]
+    new_top = [x for x in uniq if first[norm(x['Company'])] <= 100]
+    RANK = {x['Ticker']: first[norm(x['Company'])] for x in new_top}
     NEW = [x['Ticker'] for x in new_top]
     added = [t for t in NEW if t not in OLD]
     dropped = [t for t in OLD if t not in NEW]
@@ -89,6 +93,7 @@ def main():
     out_rows = []
     for i, x in enumerate(new_top, 1):
         t = x['Ticker']
+        i = RANK[t]
         if t in by_old:
             r = dict(by_old[t])
             r['rank'] = i
@@ -107,8 +112,8 @@ def main():
         out_rows.append(r)
 
     today = dt.datetime.now(KST).date().isoformat()
-    changed = [(t, by_old[t]['rank'], i) for i, t in enumerate(NEW, 1) if t in by_old and by_old[t]['rank'] != i]
-    rank_week = {'date': today, 'basis': '오늘 Finviz 시총 순(미국 상장 전체·ADR 포함, 같은 회사 여러 주식은 한 줄)', 'in': added, 'out': dropped,
+    changed = [(t, by_old[t]['rank'], RANK[t]) for t in NEW if t in by_old and by_old[t]['rank'] != RANK[t]]
+    rank_week = {'date': today, 'basis': 'Finviz 화면 순위 그대로(미국 상장 전체·ADR 포함, 주식마다 한 칸 — 같은 회사 두 주식은 한 줄에 앞 순위)', 'in': added, 'out': dropped,
                  'moved': len(changed), 'top': NEW}
     print('들어옴', added, '나감', dropped, '순위만 바뀐 줄', len(changed))
     if dry:

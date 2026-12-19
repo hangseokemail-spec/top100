@@ -751,7 +751,7 @@ function renderHome() {
   $('#view').innerHTML = `
   <section class="hero"><div class="wrap">
     <div><h1>미국 초거대 기업 TOP100</h1>
-      <p class="sub">미국 증시에 상장된 기업(ADR 포함) 중 시가총액 상위 100곳입니다. 표 머리나 정렬 버튼을 누르면 순서가 바뀌고, 기업을 누르면 분석 화면이 열립니다. 목록에 없는 기업도 검색해 기본 정보를 볼 수 있고, 목록에 넣는 일은 관리자만 합니다.</p></div>
+      <p class="sub">미국 증시에 상장된 기업(ADR 포함) 중 시가총액 상위 100위(Finviz 순위 그대로 — 같은 회사 두 주식은 한 줄)입니다. 표 머리나 정렬 버튼을 누르면 순서가 바뀌고, 기업을 누르면 분석 화면이 열립니다. 목록에 없는 기업도 검색해 기본 정보를 볼 수 있고, 목록에 넣는 일은 관리자만 합니다.</p></div>
     <div><div class="kpis">
       <div class="kpi"><span>100개 기업 시가총액</span><b>${mcap(tot)}</b><i class="note">${S.quotes ? '실시간' : '스냅샷'}</i></div>
       <div class="kpi"><span>오늘 상승 / 하락</span><b><span class="up">${upN}</span> / <span class="down">${dnN}</span></b><i class="note">중앙값 ${pct(med(d1))}</i></div>

@@ -1,19 +1,12 @@
 {
- "date": "2026-12-19",
- "basis": "오늘 Finviz 시총 순(미국 상장 전체·ADR 포함, 같은 회사 여러 주식은 한 줄)",
- "in": [
-  "NVO",
-  "APP",
-  "MRVL",
-  "HDB"
- ],
+ "date": "2026-12-20",
+ "basis": "Finviz 화면 순위 그대로(미국 상장 전체·ADR 포함, 주식마다 한 칸 — 같은 회사 두 주식은 한 줄에 앞 순위)",
+ "in": [],
  "out": [
-  "CRM",
-  "ISRG",
-  "BX",
-  "CB"
+  "HDB",
+  "PFE"
  ],
- "moved": 86,
+ "moved": 96,
  "top": [
   "AAPL",
   "GOOGL",
@@ -112,8 +105,6 @@
   "MRVL",
   "COP",
   "TJX",
-  "SONY",
-  "HDB",
-  "PFE"
+  "SONY"
  ]
 }
