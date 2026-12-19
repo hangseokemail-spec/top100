@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T21:26+09:00",
+ "at": "2026-12-19T23:50+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -449,7 +449,9 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "NVO": {},
+  "NVO": {
+   "shv": "us_short"
+  },
   "NEE": {
    "recd": "fh_reco",
    "ins": "fh_insider",
@@ -470,7 +472,9 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "APP": {},
+  "APP": {
+   "shv": "us_short"
+  },
   "SCHW": {
    "recd": "fh_reco",
    "ins": "fh_insider",
@@ -486,7 +490,9 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "MRVL": {},
+  "MRVL": {
+   "shv": "us_short"
+  },
   "COP": {
    "recd": "fh_reco",
    "ins": "fh_insider",
@@ -502,7 +508,9 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "HDB": {},
+  "HDB": {
+   "shv": "us_short"
+  },
   "PFE": {
    "recd": "fh_reco",
    "ins": "fh_insider",
@@ -515,7 +523,7 @@
   "fh_reco": "2026-12-13 10:06 KST",
   "fh_insider": "2026-12-13 10:08 KST",
   "insider_signal": "2026-12-18 23:41 KST",
-  "us_short": "2026-12-18T23:43+09:00"
+  "us_short": "2026-12-19T23:26+09:00"
  },
  "fund": "2026-12-19",
  "changed_cells": 0
