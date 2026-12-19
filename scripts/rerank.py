@@ -1,0 +1,144 @@
+"""TOP100 순위 판정 — 매주 토요일(미국 금요일 장 마감 뒤) 한 번, 토큰 0 (2026-12-19 석스님 "순위 판정은 매주 토요일 기준으로").
+
+규칙(석스님 12/19 16:30~17:06): 오늘 Finviz 시가총액 순(미국 상장 전체·ADR 포함)으로 100곳을 다시 세운다.
+  - 읽는 것: 서버 freeze가 받는 seoks-ledger snap/finviz/screener.csv (새로 받지 않음).
+  - 같은 회사의 여러 주식(GOOG·GOOGL, BRK-A·B 등)은 한 줄 — 기존 목록에 있던 티커를 고른다(build_data.py와 같은 규칙).
+  - 순위 밖으로 밀린 기업의 보고서는 지우지 않는다(ext150.py가 101~150위 줄로 받음).
+  - 주중에는 순위로 넣고 빼지 않는다(시세 칸만 매일 — refresh_px).
+쓰는 것:
+  main  data/top100.json  rows(구성·순서·rank, 새로 들어온 줄은 스냅샷에서 만든 기본 칸 — 나머지 칸은 refresh_px·refresh_fund가 채움)
+  main  data/universe.json  검색·순위 후보(시총 300백만달러 이상)
+  main  data/rank_week.json  {date, basis, in, out, ranks[이번에 바뀐 줄]}
+  data  meta.json  top·rankedAt·log (update_daily.py·common.py가 읽는 구성 목록)
+사용:
+  python3 scripts/rerank.py --site . --data ../d --snap <screener.csv> [--dry]
+"""
+import csv
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+
+
+def arg(name, default=None):
+    a = sys.argv
+    return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
+
+
+def num(v):
+    v = (str(v) if v is not None else '').replace('%', '').replace(',', '').strip()
+    if v in ('', '-'):
+        return None
+    try:
+        return round(float(v), 4)
+    except ValueError:
+        return None
+
+
+def mcap(v):   # Finviz '1222034.26'(백만 달러) 또는 'x.xB' 모두
+    v = (v or '').strip()
+    m = {'K': 1e-3, 'M': 1, 'B': 1e3, 'T': 1e6}
+    try:
+        return float(v[:-1]) * m[v[-1]] if v and v[-1] in m else float(v.replace(',', ''))
+    except ValueError:
+        return None
+
+
+def norm(n):
+    return re.sub(r'\s+(Class [A-C]|ADR)$', '', n.strip())
+
+
+def main():
+    site = arg('--site', '.')
+    data = arg('--data', '')
+    snap = arg('--snap') or os.path.join(os.environ.get('LEDGER_DIR', ''), 'snap', 'finviz', 'screener.csv')
+    dry = '--dry' in sys.argv
+    top = json.load(open(os.path.join(site, 'data', 'top100.json'), encoding='utf-8'))
+    old_rows = top['rows']
+    OLD = [r['t'] for r in old_rows]
+    uni_p = os.path.join(site, 'data', 'universe.json')
+    uni_old = json.load(open(uni_p, encoding='utf-8')) if os.path.exists(uni_p) else {'keys': [], 'rows': []}
+    OLDU = set(OLD) | {r[0] for r in uni_old['rows']}
+
+    rows = [r for r in csv.DictReader(open(snap, encoding='utf-8')) if mcap(r.get('Market Cap'))]
+    rows.sort(key=lambda r: -mcap(r['Market Cap']))
+    pick = {}
+    for x in rows:
+        k = norm(x['Company'])
+        if k not in pick or (x['Ticker'] in OLDU and pick[k]['Ticker'] not in OLDU):
+            pick[k] = x
+    keep = {x['Ticker'] for x in pick.values()}
+    seen, uniq = set(), []
+    for x in rows:
+        if x['Ticker'] not in keep:
+            continue
+        k = norm(x['Company'])
+        if k in seen:
+            continue
+        seen.add(k)
+        uniq.append(x)
+    new_top = uniq[:100]
+    NEW = [x['Ticker'] for x in new_top]
+    added = [t for t in NEW if t not in OLD]
+    dropped = [t for t in OLD if t not in NEW]
+    by_old = {r['t']: r for r in old_rows}
+
+    out_rows = []
+    for i, x in enumerate(new_top, 1):
+        t = x['Ticker']
+        if t in by_old:
+            r = dict(by_old[t])
+            r['rank'] = i
+        else:   # 새로 들어온 줄 — 스냅샷에서 있는 칸만. 나머지는 refresh_px·refresh_fund가 채운다
+            mc = num(x.get('Market Cap')); px = num(x.get('Price'))
+            r = dict(t=t, n=x['Company'], sym=t.replace('-', '.'), sec=x.get('Sector'), ind=x.get('Industry'),
+                     ctry=x.get('Country'), exch=None, adr=('ADR' in x['Company']), fx=(x.get('Country') != 'USA'), sp=False,
+                     mc=mc, sh=(mc / px if mc and px else num(x.get('Shares Outstanding'))), px=px, r1d=num(x.get('Change')),
+                     r1w=num(x.get('Performance (Week)')), r1m=num(x.get('Performance (Month)')), r3m=num(x.get('Performance (Quarter)')),
+                     ytd=num(x.get('Performance (YTD)')), r1y=num(x.get('Performance (Year)')), r3y=num(x.get('Performance (3 Years)')),
+                     r5y=num(x.get('Performance (5 Years)')), eg=num(x.get('EPS Growth Next Year')), pe=num(x.get('P/E')),
+                     fpe=num(x.get('Forward P/E')), ps=num(x.get('P/S')), gm=num(x.get('Gross Margin')), om=num(x.get('Operating Margin')),
+                     nm=num(x.get('Profit Margin')), roe=num(x.get('Return on Equity')), roic=num(x.get('Return on Invested Capital')),
+                     dy=num(x.get('Dividend Yield')), beta=num(x.get('Beta')), h52=num(x.get('52-Week High')),
+                     earn=(x.get('Earnings Date') or '')[:10], rank=i)
+        out_rows.append(r)
+
+    today = dt.datetime.now(KST).date().isoformat()
+    changed = [(t, by_old[t]['rank'], i) for i, t in enumerate(NEW, 1) if t in by_old and by_old[t]['rank'] != i]
+    rank_week = {'date': today, 'basis': '오늘 Finviz 시총 순(미국 상장 전체·ADR 포함, 같은 회사 여러 주식은 한 줄)', 'in': added, 'out': dropped,
+                 'moved': len(changed), 'top': NEW}
+    print('들어옴', added, '나감', dropped, '순위만 바뀐 줄', len(changed))
+    if dry:
+        return
+
+    top['rows'] = out_rows
+    json.dump(top, open(os.path.join(site, 'data', 'top100.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    keys = uni_old.get('keys') or ['t', 'n', 'sym', 'sec', 'ind', 'ctry', 'mc', 'sh', 'sg', 'eg', 'pe', 'fpe', 'gm', 'om', 'roe', 'dy']
+    uni = []
+    for x in uniq:
+        mc = mcap(x['Market Cap'])
+        if mc is None or mc < 300:
+            continue
+        px = num(x.get('Price'))
+        f = dict(t=x['Ticker'], n=x['Company'], sym=x['Ticker'].replace('-', '.'), sec=x.get('Sector'), ind=x.get('Industry'),
+                 ctry=x.get('Country'), mc=round(mc), sh=round(mc / px, 1) if px else None, sg=None, eg=num(x.get('EPS Growth Next Year')),
+                 pe=num(x.get('P/E')), fpe=num(x.get('Forward P/E')), gm=num(x.get('Gross Margin')), om=num(x.get('Operating Margin')),
+                 roe=num(x.get('Return on Equity')), dy=num(x.get('Dividend Yield')))
+        uni.append([f.get(k) for k in keys])
+    json.dump(dict(snap=top.get('snap'), keys=keys, rows=uni), open(uni_p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(rank_week, open(os.path.join(site, 'data', 'rank_week.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if data:
+        mp = os.path.join(data, 'meta.json')
+        meta = json.load(open(mp, encoding='utf-8')) if os.path.exists(mp) else {}
+        now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        meta['rankedAt'] = now
+        meta['top'] = NEW
+        meta['log'] = ([{'at': today, 'added': added, 'dropped': dropped}] + meta.get('log', []))[:12]
+        json.dump(meta, open(mp, 'w', encoding='utf-8'), ensure_ascii=False)
+
+
+if __name__ == '__main__':
+    main()
