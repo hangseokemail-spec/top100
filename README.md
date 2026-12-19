@@ -5,7 +5,7 @@
 
 - 화면: GitHub Pages(main 가지)
 - 자동 갱신 자료: data 가지(시세 장중 10분마다, 일봉 하루 한 번, 순위 한 달에 한 번)
-- 상세 분석: 74개 기업
+- 상세 분석: 100개 기업
 - **본문 문단은 허브 `core/ui/textfit.js`(지우지 말 것)** — 2026-12-10 석스님 "양쪽 정렬 + 글자 사이 고르게, 앞으로 모든 글"(허브 core/WRITING.md 3절). `index.html` 끝의 `<script src="/core/ui/textfit.js?v=5" data-all defer>` 한 줄이 모든 문단을 양쪽 정렬하고 줄마다 자간을 고르게 맞춘다. 직접 흉내 내지 않는다. **12/13부터 `data-all`(모든 글 모드, `textfit.js?v=5`)** — 칸 이름을 `text-overflow:ellipsis`로 자르지 않고 감는다. **올리기 전 허브 사본을 루트로 띄워 `python3 core/ui/audit_textfit.py --root <허브+이 저장소를 /top100/에 둔 폴더> --url /top100/ --sizes 세로,가로,폰` 들쭉 0**(규칙 허브 core/WRITING.md 3절).
 - 관리자 명령: 저장소 주인이 연 이슈 제목 `[TOP100] ADD 티커` 등으로만 처리
 
