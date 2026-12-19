@@ -30,6 +30,14 @@ def load_R(hub):
     return obj
 
 
+def load_pages(hub):
+    """허브 radar/v3/pages.json(새 틀 회사 쪽 목록, 12/17) — 없으면 빈 것"""
+    try:
+        return json.load(open(os.path.join(hub, 'radar', 'v3', 'pages.json'), encoding='utf-8')).get('pages') or {}
+    except Exception:
+        return {}
+
+
 def norm_fq(s):
     """'FY26 4분기(…)'·'2026년 3분기(…)'·'FY2026Q4' → 'FY2026Q4'"""
     s = str(s)
@@ -40,7 +48,7 @@ def norm_fq(s):
     return f'FY{("20" + y) if len(y) == 2 else y}Q{m.group(2)}'
 
 
-def pick(c):
+def pick(c, pages=None):
     v = c.get('verdict') or {}
     n = c.get('numbers') or {}
     rx = c.get('reaction') or {}
@@ -55,7 +63,8 @@ def pick(c):
         'guide': gd, 'changed_n': len(ch), 'changed_kinds': sorted({x.get('kind') for x in ch if x.get('kind')}),
         'warn_n': len(c.get('warnings') or []),
         'reaction': {k: rx.get(k) for k in ('d1', 'd1_excess', 'd5', 'read') if rx.get(k) is not None},
-        'link': f"/radar/#{c.get('ticker')}",
+        # 12/19 전략실 요청 — 새 틀(/radar/v3/c/<티커>.html) 어닝콜 탭 #p5로 바로. 새 틀 목록에 없는 티커만 옛 링크(옛 화면이 새 틀로 넘김)
+        'link': ((pages or {}).get(c.get('ticker')) or {}).get('url', '').strip() and (pages[c.get('ticker')]['url'] + '#p5') or f"/radar/#{c.get('ticker')}",
     }
 
 
@@ -68,11 +77,12 @@ def main():
     R = load_R(a.hub)
     tl = json.load(open(os.path.join(a.site, 'data', 'top100.json'), encoding='utf-8'))
     tops = {r['t'] for r in tl['rows']}
+    pages = load_pages(a.hub)
     comp = {}
     for t, c in (R.get('companies') or {}).items():
         key = t if t in tops else (t.replace('.', '-') if t.replace('.', '-') in tops else None)
         if key and c.get('status') == 'reported':
-            comp[key] = pick(c)
+            comp[key] = pick(dict(c, ticker=c.get('ticker') or t), pages)
     out = {'asof': R.get('asof'), 'built': dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M+09:00'),
            'from': '허브 radar/index.html 공개판(실적 레이더)', 'n': len(comp), 'companies': dict(sorted(comp.items()))}
     copy_period(a.hub, a.site)
