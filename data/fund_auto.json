@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T02:36+09:00",
+ "at": "2026-12-20T12:53+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -573,15 +573,6 @@
    "shv": "us_short"
   },
   "SONY": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
-  "HDB": {
-   "shv": "us_short"
-  },
-  "PFE": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
