@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T23:49+09:00",
+ "at": "2026-12-20T12:53+09:00",
  "_설명": "허브 core/tools/fill_gaps.py top100 — 빈 칸을 공동 풀·계산·series:sec·시세 풀로 채운 칸(src·asof)과, 원래 없는 값(na)·원천 없음(blocked)·원인 미확인(open). 값을 지어내지 않음.",
  "filled": [
   {
@@ -317,11 +317,6 @@
    "t": "SONY",
    "field": "pe",
    "why": "적자(EPS≤0) — PER 없음"
-  },
-  {
-   "t": "HDB",
-   "field": "gm",
-   "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   }
  ],
  "blocked": [
@@ -461,17 +456,12 @@
    "t": "MRVL",
    "field": "exch",
    "why": "Finviz 빈 값 — 원인 미확인"
-  },
-  {
-   "t": "HDB",
-   "field": "exch",
-   "why": "Finviz 빈 값 — 원인 미확인"
   }
  ],
  "count": {
   "filled": 2,
-  "na": 61,
+  "na": 60,
   "blocked": 24,
-  "open": 4
+  "open": 3
  }
 }
