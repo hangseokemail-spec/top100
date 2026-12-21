@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T07:35+09:00",
+ "at": "2026-12-22T08:25+09:00",
  "_설명": "허브 core/tools/fill_gaps.py top100 — 빈 칸을 공동 풀·계산·series:sec·시세 풀로 채운 칸(src·asof)과, 원래 없는 값(na)·원천 없음(blocked)·원인 미확인(open). 값을 지어내지 않음.",
  "filled": [
   {
@@ -164,22 +164,22 @@
    "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
-   "t": "MS",
+   "t": "HSBC",
    "field": "eve",
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
-   "t": "MS",
+   "t": "HSBC",
    "field": "gm",
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
-   "t": "HSBC",
+   "t": "MS",
    "field": "eve",
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
-   "t": "HSBC",
+   "t": "MS",
    "field": "gm",
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
@@ -219,6 +219,11 @@
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
+   "t": "SHOP",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
    "t": "DELL",
    "field": "roe",
    "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
@@ -232,11 +237,6 @@
    "t": "GEV",
    "field": "r5y",
    "why": "일봉이 그 기간만큼 없음(상장·분사 뒤 짧음) — top100-px가 매일 다시 계산"
-  },
-  {
-   "t": "SHOP",
-   "field": "dy",
-   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
    "t": "MUFG",
@@ -312,6 +312,11 @@
    "t": "SONY",
    "field": "pe",
    "why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "t": "ISRG",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   }
  ],
  "blocked": [
@@ -438,11 +443,6 @@
  ],
  "open": [
   {
-   "t": "NVO",
-   "field": "exch",
-   "why": "Finviz 빈 값 — 원인 미확인"
-  },
-  {
    "t": "APP",
    "field": "exch",
    "why": "Finviz 빈 값 — 원인 미확인"
@@ -451,11 +451,16 @@
    "t": "MRVL",
    "field": "exch",
    "why": "Finviz 빈 값 — 원인 미확인"
+  },
+  {
+   "t": "ISRG",
+   "field": "exch",
+   "why": "Finviz 빈 값 — 원인 미확인"
   }
  ],
  "count": {
   "filled": 2,
-  "na": 59,
+  "na": 60,
   "blocked": 24,
   "open": 3
  }
