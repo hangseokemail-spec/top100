@@ -22,3 +22,4 @@
 {"at":"2026-12-18T23:22:08Z","expected":"2026-12-18","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":138.13}]}
 {"at":"2026-12-19T06:46:20Z","expected":"2026-12-18","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":153.9049,"alpaca":155.07}]}
 {"at":"2026-12-21T23:24:03Z","expected":"2026-12-21","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","alt":"없음"}]}
+{"at":"2026-12-21T23:39:28Z","expected":"2026-12-21","n_fail":1,"rows":[{"t":"ANT","yahoo":"miss","app_date":null,"app_close":null,"app_src":"","kiwoom":147.81,"alpaca":148.5}]}
