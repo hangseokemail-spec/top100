@@ -386,6 +386,7 @@ footer{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 </div></header>
 <!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
 <script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
+<script src="/core/ui/livequote.js?v=1"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="공유">
@@ -464,7 +465,7 @@ function etParts(d = new Date()) {
 function marketOpen() { const e = etParts(); if (e.wd === 'Sat' || e.wd === 'Sun') return false; const t = e.h * 60 + e.m; return t >= 570 && t < 960; }
 function stale(iso, mins) { if (!iso) return true; const age = (Date.now() - new Date(iso).getTime()) / 6e4; if (marketOpen()) return age > mins; const e = etParts(new Date(iso)), n = etParts(); return e.date !== n.date || (e.h * 60 + e.m < 965 && n.h * 60 + n.m >= 965); }
 // 시세 기준 표기(O-hq-시세판정점검 2026-12-01): 쓴 시각(asOf)이 아니라 가격 날짜(px_date, 미 동부)를 보인다. px_date가 없는 옛 자료·아티팩트는 쓴 시각(한국).
-const qStamp = () => { const q = S.quotes; if (!q) return ''; if (q.px_date) return `${q.px_date.slice(5).replace('-', '/')} ${q.px_final === false ? '장중' : '종가'}(미 동부)`; return kstStamp(q.asOf) + ' (한국)'; };
+const qStamp = () => { const q = S.quotes; if (!q) return ''; if (S.liveAt && marketOpen()) return LiveQuote.clock(S.liveAt) + ' 시세'; if (q.px_date) return `${q.px_date.slice(5).replace('-', '/')} ${q.px_final === false ? '장중' : '종가'}(미 동부)`; return kstStamp(q.asOf) + ' (한국)'; };
 // Finviz 날짜: 보고서는 그 보고서의 가격 기준일(meta.price_basis), 목록은 스냅샷 날짜(top100.json snap) — 날짜를 코드에 박지 않는다
 const fvDate = D => { const m = D && D.meta && /^(\d{4})[.-](\d\d)[.-](\d\d)/.exec(D.meta.price_basis || ''); return 'Finviz(' + (m ? `${m[1]}.${m[2]}.${m[3]}` : (S.snapDate || '').replace(/-/g, '.')) + ')'; };
 const kstStamp = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleString('ko-KR', {timeZone:'Asia/Seoul', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false}); };
@@ -588,6 +589,18 @@ function autoQuotes() {
   if (document.hidden || !nearMarket() || Date.now() - autoAt < AUTO_MIN * 6e4) return;
   autoAt = Date.now(); refreshQuotes(true, true).catch(() => {});
 }
+/* 장중 시세(2026-12-23 석스님 "최대한 땡겨"): 공용 부품 LiveQuote가 연 기업은 5초, 목록은 15초마다 받아 모아 둔 시세 위에 덮는다.
+   화면의 가격, 등락, 시가총액 표시용이다. 서버가 안 되면 5분마다 읽는 quotes.json 그대로 */
+function overlay() {
+  const R = S.quotes && S.quotes.rows; if (!R || !S.lq) return 0; let at = 0;
+  for (const [t, q] of Object.entries(S.lq)) { const r = R[t]; if (!r || !q.open || !(r[0] > 0) || Math.abs(q.p / r[0] - 1) > .3) continue; r[0] = q.p; if (isNum(q.chg)) r[1] = q.chg; if (q.pc > 0) r[2] = q.pc; at = Math.max(at, q.at); }
+  if (at) S.liveAt = at; return at;
+}
+let listAt = 0;
+if (STATIC && window.LiveQuote) LiveQuote.watch(() => { const co = S.route && S.route.co; if (co) return [co]; if (Date.now() - listAt < 14500) return []; listAt = Date.now(); return S.quotes ? rowsAll().map(r => r.t) : []; }, q => {
+  S.lq = Object.assign(S.lq || {}, q); if (!overlay()) return; setStatus('live', `<b>${qStamp()}</b>`);
+  if (document.querySelector('.pop')) return; const y = scrollY; liveRepaint(true); if (scrollY !== y) scrollTo(0, y);
+}, 5);
 setInterval(autoQuotes, 6e4);
 document.addEventListener('visibilitychange', autoQuotes);
 
@@ -1547,7 +1560,7 @@ function summaryText() {
 
 /* ===================== 정적(깃허브 페이지) 자료 ===================== */
 const ghGet = async (f, fresh) => { try { const r = await fetch(GHRAW + f + '?t=' + (fresh ? Date.now() : Math.floor(Date.now() / 3e5)), {cache:'no-store'}); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-async function staticQuotes(force) { const q = await ghGet('quotes.json', force); if (q && q.rows) S.quotes = q;
+async function staticQuotes(force) { const q = await ghGet('quotes.json', force); if (q && q.rows) { S.quotes = q; overlay(); }
   setStatus(S.quotes ? 'live' : '', S.quotes ? `자동 갱신 <b>${qStamp()}</b>` : '스냅샷'); }
 async function loadHistGH(t, baseline) {
   if (S.hist[t] && daysAgo(S.hist[t].at) < 0.004) return S.hist[t];
