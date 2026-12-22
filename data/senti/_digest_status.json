@@ -1,19 +1,8 @@
 {
  "ok": true,
- "n": 7,
- "done": [
-  "ANT",
-  "AVGO",
-  "CRWD",
-  "GOOGL",
-  "GS",
-  "NVDA",
-  "WFC"
- ],
- "errors": [],
- "usd": 0.075,
- "model": "claude-sonnet-5-6",
- "at": "2026-12-22T21:17+09:00",
+ "n": 0,
+ "why": "요약할 기업 없음",
+ "at": "2026-12-22T21:19+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"
