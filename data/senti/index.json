@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T21:17+09:00",
+ "updated": "2026-12-23T08:29+09:00",
  "tickers": {
   "AAPL": {
    "n": 1,
@@ -7,8 +7,8 @@
    "digest": true
   },
   "ANT": {
-   "n": 9,
-   "last": "2026-12-22",
+   "n": 10,
+   "last": "2026-12-23",
    "digest": true
   },
   "AVGO": {
@@ -57,18 +57,18 @@
    "digest": true
   },
   "INTC": {
-   "n": 1,
-   "last": "2026-12-10",
+   "n": 2,
+   "last": "2026-12-23",
    "digest": true
   },
   "META": {
-   "n": 2,
-   "last": "2026-12-18",
+   "n": 3,
+   "last": "2026-12-23",
    "digest": true
   },
   "MS": {
-   "n": 3,
-   "last": "2026-12-19",
+   "n": 4,
+   "last": "2026-12-23",
    "digest": true
   },
   "MSFT": {
@@ -77,19 +77,24 @@
    "digest": true
   },
   "MU": {
-   "n": 21,
-   "last": "2026-12-19",
+   "n": 22,
+   "last": "2026-12-23",
    "digest": true
   },
   "NVDA": {
-   "n": 24,
-   "last": "2026-12-22",
+   "n": 26,
+   "last": "2026-12-23",
    "digest": true
   },
   "ORCL": {
-   "n": 11,
-   "last": "2026-12-17",
+   "n": 13,
+   "last": "2026-12-23",
    "digest": true
+  },
+  "SKHY": {
+   "n": 1,
+   "last": "2026-12-23",
+   "digest": false
   },
   "SPCX": {
    "n": 2,

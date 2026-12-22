@@ -1,8 +1,20 @@
 {
  "ok": true,
- "n": 0,
- "why": "요약할 기업 없음",
- "at": "2026-12-23T08:24+09:00",
+ "n": 8,
+ "done": [
+  "ANT",
+  "INTC",
+  "META",
+  "MS",
+  "MU",
+  "NVDA",
+  "ORCL",
+  "SKHY"
+ ],
+ "errors": [],
+ "usd": 0.0996,
+ "model": "claude-sonnet-5-6",
+ "at": "2026-12-23T08:29+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"
