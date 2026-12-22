@@ -1,20 +1,13 @@
 {
  "ok": true,
- "n": 8,
+ "n": 1,
  "done": [
-  "ANT",
-  "INTC",
-  "META",
-  "MS",
-  "MU",
-  "NVDA",
-  "ORCL",
-  "SKHY"
+  "ORCL"
  ],
  "errors": [],
- "usd": 0.0996,
+ "usd": 0.0166,
  "model": "claude-sonnet-5-6",
- "at": "2026-12-23T08:29+09:00",
+ "at": "2026-12-23T08:43+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"

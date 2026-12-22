@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T08:29+09:00",
+ "updated": "2026-12-23T08:43+09:00",
  "tickers": {
   "AAPL": {
    "n": 1,
@@ -94,7 +94,7 @@
   "SKHY": {
    "n": 1,
    "last": "2026-12-23",
-   "digest": false
+   "digest": true
   },
   "SPCX": {
    "n": 2,
