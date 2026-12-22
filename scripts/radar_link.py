@@ -58,7 +58,7 @@ def pick(c, pages=None):
     return {
         'status': c.get('status'), 'period': c.get('period'), 'fq': c.get('fq'), 'end': c.get('period_end'), 'call': c.get('call_date'),
         'next': c.get('next_date'), 'chain': c.get('chain'), 'node': c.get('node'),
-        'verdict': {'tag': v.get('tag'), 'label': v.get('label'), 'line': v.get('line')},
+        'verdict': {'tag': v.get('tag'), 'label': v.get('label'), 'line': v.get('line'), **({'guide_src': v['guide_src']} if v.get('guide_src') else {})},
         'num': {k: n.get(k) for k in ('revenue', 'rev_yoy', 'rev_yoy_prev', 'gm', 'gm_chg_bp', 'op_margin', 'eps', 'capex_yoy', 'rpo_yoy', 'guide_dir') if n.get(k) is not None},
         'guide': gd, 'changed_n': len(ch), 'changed_kinds': sorted({x.get('kind') for x in ch if x.get('kind')}),
         'warn_n': len(c.get('warnings') or []),
