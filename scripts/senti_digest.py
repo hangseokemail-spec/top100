@@ -86,7 +86,7 @@ def main():
     except Exception as e:
         status(ok=False, why=f'claude_api 불러오기 실패: {e}'); raise
     roles = load(os.path.join(a.hub, 'core', 'models', 'roles.json'), {}) or {}
-    model = ((roles.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-5'
+    model = ((roles.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-6'
     meter = C.Meter('top100-senti-digest', ','.join(todo))
     done, errs = [], []
     for t in todo:
