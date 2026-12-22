@@ -20,6 +20,9 @@ import re
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
+NOT_PERF = re.compile(r'비용|설비투자|지출|capex|대손|출점|자사주|관세|장비 시장|자금 조달|세율', re.I)
+
+
 def load_R(hub):
     html = open(os.path.join(hub, 'radar', 'index.html'), encoding='utf-8').read()
     m = re.search(r'const R\s*=\s*', html)
@@ -54,6 +57,12 @@ def pick(c, pages=None):
     rx = c.get('reaction') or {}
     g = [x for x in (c.get('guide') or []) if x.get('vs_prev') in ('올림', '내림', '유지', '처음')]
     gd = {k: sum(1 for x in g if x['vs_prev'] == k) for k in ('올림', '내림', '유지')}
+    # 실적(매출·이익·현금흐름) 전망만 따로 센다 — 설비투자·비용을 올린 것은 '전망을 올렸다'로 읽히면 안 된다(12/22 메타·JP모건·테슬라)
+    perf = [x for x in g if not NOT_PERF.search(str(x.get('item') or ''))]
+    gd['실적올림'], gd['실적내림'] = (sum(1 for x in perf if x['vs_prev'] == k) for k in ('올림', '내림'))
+    cost = [str(x.get('item')) for x in g if x not in perf and x['vs_prev'] in ('올림', '내림')]
+    if cost and not (gd['실적올림'] or gd['실적내림']):
+        gd['그밖항목'] = re.sub(r'^(20\d\d년 )?(FY\d{4} )?((연간|\d분기) )?', '', cost[0]).strip()
     ch = c.get('changed') or []
     return {
         'status': c.get('status'), 'period': c.get('period'), 'fq': c.get('fq'), 'end': c.get('period_end'), 'call': c.get('call_date'),
