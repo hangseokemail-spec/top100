@@ -371,6 +371,8 @@ body{background:var(--bg)}
 .bar{background:light-dark(rgba(247,249,253,.96),rgba(15,18,23,.96))}.ctabs{top:var(--bh,56px);background:light-dark(rgba(247,249,253,.96),rgba(15,18,23,.96))}
 footer{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 @media(max-width:640px){.bar .wrap{gap:8px;padding-block:4px}.bar .lx,.bar .crumb,.bar .sx2{display:none}.bar .btn{padding:0 12px}}
+/* PDF: 두 칸 카드를 한 칸으로, 비어 있는 실적 띠는 뺌 */
+.pdfroot .g5{grid-template-columns:minmax(0,1fr)!important}.pdfroot .radl{display:none!important}.pdfroot .er h3,.pdfroot .q5 h3{white-space:normal}.pdfroot .pdftbl .note{margin-left:6px}
 </style>
 </head>
 <body class="b-home">
@@ -960,7 +962,7 @@ function dollar100(B) { const d = B.dollar || []; if (!d.length) return ''; cons
   const fl = d.map((x, i) => ({i, n:Math.floor(x[1] / sum * 100), f:x[1] / sum * 100 % 1})); let rest = 100 - fl.reduce((s, x) => s + x.n, 0); fl.slice().sort((a, b) => b.f - a.f).slice(0, rest).forEach(x => x.n++);
   const cells = fl.flatMap(x => Array(x.n).fill(x.i)).reverse();
   return `<div class="d100" data-skip><div class="sq" aria-hidden="true">${cells.map(i => `<i style="background:${col(i)}"></i>`).join('')}</div>${list}</div>${gap}`; }
-const wr = D => { const m = String((D.meta || {}).written || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); return m ? `${+m[1]}년 ${+m[2]}월 ${+m[3]}일에 쓴 글` : ''; };
+const wr = D => { const m = String((D.meta || {}).written || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); const f = String((D.meta || {}).fixed || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); return m ? f ? `${+m[2]}월 ${+m[3]}일에 쓰고 ${+f[2]}월 ${+f[3]}일에 고친 글` : `${+m[1]}년 ${+m[2]}월 ${+m[3]}일에 쓴 글` : ''; };
 const nxt = D => { const m = String((D.meta || {}).next_earn || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m && new Date(m[0]) > now() ? `다음 실적 ${+m[2]}월 ${+m[3]}일쯤` : ''; };
 const SUM2 = {html:(D) => { const B = D.biz, R = D.results || {}, M = D.mvr || {}, V = D.verdict; const pr = B.products || []; const q = quarters8(D).q, last = q[q.length - 1] || {}; const net = (B.dollar || [])[B.dollar.length - 1];
   const pm = Math.max(1, ...pr.map(x => isNum(x.share) ? x.share : 0));
