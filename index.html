@@ -280,6 +280,8 @@ footer{border-top:1px solid var(--rule);padding:18px 0 40px;color:var(--muted);f
   <button class="btn solid" id="save" type="button">저장(PDF)</button>
   <button class="btn only-m" id="share" type="button">공유</button>
 </div></header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="공유">
@@ -1520,7 +1522,5 @@ boot().catch(e => { $('#view').innerHTML = '<div class="wrap panel"><h3>데이�
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=5" data-all defer></script>
-<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) — 이전(자료실 등 앞 화면)·가판대 -->
-<script src="https://seoks.app/home.js" defer></script>
 </body>
 </html>
