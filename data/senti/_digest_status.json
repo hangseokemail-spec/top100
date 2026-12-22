@@ -1,13 +1,14 @@
 {
  "ok": true,
- "n": 1,
+ "n": 2,
  "done": [
+  "ANT",
   "ORCL"
  ],
  "errors": [],
- "usd": 0.0166,
+ "usd": 0.0325,
  "model": "claude-sonnet-5-6",
- "at": "2026-12-23T08:43+09:00",
+ "at": "2026-12-23T08:47+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"
