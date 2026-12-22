@@ -180,7 +180,7 @@ ul.dash{padding-left:1.1em;margin:0 0 12px}ul.dash li{margin-bottom:6px;text-ali
 .pdfroot .pg{border-bottom:3px solid var(--brand);padding-bottom:6px;margin-bottom:14px;font-size:12px;color:#6b7682;display:flex;justify-content:space-between}
 /* 기업 화면: 왼쪽 탭 + 본문 (태블릿 기준) */
 .cbody{display:grid;grid-template-columns:184px minmax(0,1fr);gap:30px;align-items:start}
-.side{position:sticky;top:64px;padding:22px 0 30px;max-height:calc(100vh - 64px);overflow:auto;scrollbar-width:thin}
+.side{position:sticky;top:64px;padding:22px 0 30px;max-height:calc(100dvh - 64px);overflow:auto;scrollbar-width:thin}
 .sidein{display:flex;flex-direction:column;gap:1px;border-left:1px solid var(--rule)}
 .side .tab{text-align:left;min-height:42px;padding:0 12px;border:0;border-left:3px solid transparent;margin-left:-2px;background:none;cursor:pointer;font-size:14.5px;color:var(--ink2);border-radius:0 4px 4px 0}
 .side .tab:hover{background:var(--bg2);color:var(--ink)}
@@ -339,9 +339,9 @@ body{background:var(--bg)}
 @media(max-width:640px){.wrap{padding:0 14px}.top2 h1,.ch2 h1{font-size:23px}.ch2{grid-template-columns:minmax(0,1fr)}.pxb{text-align:left}.map{height:760px}.maph{flex-wrap:wrap}.mleg i{width:80px}.erow{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0}.erow .db{grid-column:1/-1;order:3}.erow .gd2{display:none}.d100{grid-template-columns:minmax(0,1fr)}.gs{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.2em}.hm{display:none!important}.status{white-space:normal}.pr2{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}.pr2 .lvd,.pr2 .hd:nth-child(4){display:none}.pop{width:270px}}
 .tri{display:grid;grid-template-columns:4fr 4.3fr 5fr;gap:12px;margin-top:12px}.er{padding:8px 14px 4px}.er h3{font-size:18px;white-space:nowrap}
 .erow{grid-template-columns:minmax(0,1fr) 84px 7.3em;gap:10px}.erow.g4{grid-template-columns:minmax(0,1fr) 84px 7.3em 4.4em}.erow.mvr1{grid-template-columns:minmax(0,1fr) auto 3.2em}
-#status{display:none}.bar .wrap{padding-left:224px}
+#status{display:none}
 @media(max-width:1000px){.tri{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.bar .wrap{padding-left:14px}.erow,.erow.g4{grid-template-columns:minmax(0,1fr) auto}.erow .db{display:none}.er h3{white-space:normal}}
+@media(max-width:640px){.erow,.erow.g4{grid-template-columns:minmax(0,1fr) auto}.erow .db{display:none}.er h3{white-space:normal}}
 .map tf-j,.tri tf-j,#rank tf-j,#rank2 tf-j,.fill tf-j,.d100 tf-j,.gs tf-j,.pr2 tf-j,.radl tf-j,.q5 h3 tf-j,.kpis tf-j,.kv>tf-j,.flow>tf-j,.guide>tf-j,.gd>tf-j,.hbar>tf-j,.pop tf-j,.sbar>tf-j{display:none}
 .erow{grid-template-columns:minmax(0,1fr) 72px 8em}.erow.g4{grid-template-columns:minmax(0,1fr) 72px 7.4em 4.4em}
 .mc em{font-style:normal;writing-mode:vertical-rl;font-size:13px;letter-spacing:-.03em}
@@ -367,17 +367,23 @@ body{background:var(--bg)}
 @media(max-width:640px){#rank .cb>div{display:none}#rank .cb{display:block;text-align:right}#rank td,#rank th{padding-left:4px;padding-right:4px}}
 .sx{font-style:normal}@media(max-width:640px){.sx{display:none}}.er .ec{margin:0 0 2px;line-height:1.35}.mc.etc{color:var(--ink)}
 @media(max-width:640px){.er .eh{flex-wrap:nowrap}.er h3{font-size:16.5px;white-space:nowrap}.er .pill{padding:0 10px;flex:none}}@media(max-width:1200px){.er h3{font-size:17px}}
+/* 위아래 잘림 막기: 머리 띠는 거의 불투명, 탭 줄은 머리 실제 높이 바로 아래 */
+.bar{background:light-dark(rgba(247,249,253,.96),rgba(15,18,23,.96))}.ctabs{top:var(--bh,56px);background:light-dark(rgba(247,249,253,.96),rgba(15,18,23,.96))}
+footer{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+@media(max-width:640px){.bar .wrap{gap:8px;padding-block:4px}.bar .lx,.bar .crumb,.bar .sx2{display:none}.bar .btn{padding:0 12px}}
 </style>
 </head>
 <body class="b-home">
 <header class="bar"><div class="wrap">
-  <a class="logo" href="#top"><i></i>미국 초거대 기업 TOP100</a>
+  <a class="logo" href="#top"><i></i><span class="lx">미국 초거대 기업&nbsp;</span>TOP100</a>
   <span class="crumb" id="crumb"></span>
   <span class="sp"></span>
   <span class="status" id="status"><span class="dot"></span>스냅샷</span>
-  <button class="btn solid" id="save" type="button">저장(PDF)</button>
+  <button class="btn solid" id="save" type="button">저장<span class="sx2">(PDF)</span></button>
   <button class="btn only-m" id="share" type="button">공유</button>
 </div></header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="공유">
@@ -809,7 +815,7 @@ function extBlock() {
   return `<details id="ext"${S.extOpen ? ' open' : ''}><summary>101~150위 기업 ${R.length}곳 펼치기 <small>시가총액 순 · 숫자 표 · ${esc(String(EXT.snap || '').slice(0, 10))} 스냅샷</small></summary>
     <div class="tblwrap"><table id="rank2"><thead><tr><th class="l n">#</th><th class="l">기업</th><th class="n">시가총액</th><th class="n">1일</th><th class="n">P/E</th><th class="n p2">예상 P/E</th><th class="n p2">영업이익률</th><th class="n p3">ROE</th><th class="n p3">고점 대비</th></tr></thead>
     <tbody>${R.map(r => `<tr data-t="${esc(r.t)}"><td class="l note">${r.rank}</td><td class="l"><span class="co"><b>${esc(r.t)}${r.ctry && r.ctry !== 'USA' ? `<span class="tag">${String(r.n || '').includes('ADR') ? 'ADR' : esc(CTRY[r.ctry] || r.ctry)}</span>` : ''}${REPORTS[r.t] || r.rep ? '<span class="tag add">분석</span>' : ''}</b><small>${esc(KO[r.t] || r.ko || r.n)} · ${esc(SEC[r.sec] || r.sec || '')}</small></span></td><td class="n">${mcap(r.mc)}</td><td class="n">${pctc(r.r1d)}</td><td class="n">${fx(r.pe)}</td><td class="n p2">${fx(r.fpe)}</td><td class="n p2">${isNum(r.om) ? r.om.toFixed(1) + '%' : '—'}</td><td class="n p3">${isNum(r.roe) ? r.roe.toFixed(1) + '%' : '—'}</td><td class="n p3">${pct(r.h52)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note">${esc(EXT.rule || '')}. 순위는 스냅샷 날마다 다시 셉니다. 분석 글은 필요한 기업부터 차례로 붙습니다.</p></details>`;
+    <p class="note">${esc(EXT.rule || '')}.</p></details>`;
 }
 
 /* ===================== 목록 화면 =====================
@@ -846,7 +852,7 @@ function squarify(items, x, y, w, h) { const out = []; let rest = items.slice();
     if (w <= h) { y += th; h -= th; } else { x += th; w -= th; } }
   return out; }
 // 너무 작아 글자가 안 들어가는 칸은 업종 안에서 '그 밖 n곳' 한 칸으로 묶는다
-function fitCells(a, x, y, w, h) { for (let k = 0; k <= a.length - 1; k++) { if (k === 1) continue; const it = k ? a.slice(0, -k).concat({etc:a.slice(-k).map(i => i.r), v:a.slice(-k).reduce((s, i) => s + i.v, 0)}): a; const o = squarify(it, x, y, w, h); if (k >= a.length - 2 || o.every(c => c.w >= (c.etc ? 40 : 36) && c.h >= (c.etc ? 36 : 24))) return o; } return []; }
+function fitCells(a, x, y, w, h) { for (let k = 0; k <= a.length - 1; k++) { if (k === 1) continue; const it = k ? a.slice(0, -k).concat({etc:a.slice(-k).map(i => i.r), v:a.slice(-k).reduce((s, i) => s + i.v, 0)}): a; const o = squarify(it, x, y, w, h); if (k >= a.length - 2 || o.every(c => c.w >= (c.etc ? 48 : Math.max(36, c.r.t.length * 8.1 + 10)) && c.h >= (c.etc ? 36 : 24))) return o; } return []; }
 function grpChg(rs, k) { let m = 0, s = 0; for (const r of rs) { const v = val(r, k), c = val(r, 'mc'); if (isNum(v) && isNum(c)) { m += c; s += c - c / (1 + v / 100); } } return m - s ? s / (m - s) * 100 : null; }
 function drawMap(rows, lead) { const el = $('#map'); if (!el) return; const W = el.clientWidth, H = el.clientHeight; const mode = MODES.find(m => m[0] === S.mode) || MODES[0];
   const G = {}; for (const r of rows) { const v = val(r, 'mc'); if (!isNum(v)) continue; (G[secG(r.sec)] = G[secG(r.sec)] || []).push({r, v}); }
@@ -856,7 +862,7 @@ function drawMap(rows, lead) { const el = $('#map'); if (!el) return; const W = 
     for (const c of fitCells(g.a, g.x, g.y + 21, g.w - 4, g.h - 25)) { if (c.etc) { h += `<button type="button" class="mc etc" data-e="${esc(c.etc.map(r => r.t).join(','))}" aria-label="그 밖 ${c.etc.length}곳" style="left:${c.x.toFixed(1)}px;top:${c.y.toFixed(1)}px;width:${(c.w - 2).toFixed(1)}px;height:${(c.h - 2).toFixed(1)}px;background:${mode[0] === 'gd' || mode[0] === 'gy' ? 'var(--bg2)' : tint(grpChg(c.etc, mode[0]), mode[2])}">그 밖 ${c.etc.length}곳${mode[0] === 'gd' ? `<span>올림 ${c.etc.filter(r => gdir(radOf(r.t)) > 0).length}</span>` : mode[0] === 'gy' ? '' : `<span>${pct(grpChg(c.etc, mode[0]), mode[2] > 20 ? 0 : 1)}</span>`}</button>`; continue; } const t = c.r.t, k = KO[t] || c.r.n, v = mval(c.r, mode[0]); const cw = c.w - 2, chh = c.h - 2; const wid = (s, f) => [...s].reduce((n, ch) => n + (/[가-힣]/.test(ch) ? .92 : .62), 0) * f + 8;
       const vt = mode[0] === 'gd' ? (v > 0 ? '▲ 올림' : v < 0 ? '▼ 내림' : '') : isNum(v) ? pct(v, mode[2] > 20 ? 0 : 1) : ''; const parts = k.split(/(?=\()/)[0];
       const big = cw > 104 && chh > 74 && wid(parts, 16) < cw; const mid = !big && k !== t && wid(parts, 13) < cw && chh > 52;
-      const body = big || mid ? `${esc(parts)}${parts === t ? '' : `<span>${esc(t)}</span>`}${vt ? `<span>${vt}</span>` : ''}` : `${wid(t, 13) < cw + 6 ? esc(t) : `<em>${esc(t)}</em>`}${chh > 36 && vt && wid(vt, 13) < cw ? `<span>${vt}</span>` : ''}`;
+      const body = big || mid ? `${esc(parts)}${parts === t ? '' : `<span>${esc(t)}</span>`}${vt ? `<span>${vt}</span>` : ''}` : `${wid(t, 13) < cw + 2 ? esc(t) : `<em>${esc(t)}</em>`}${chh > 36 && vt && wid(vt, 13) < cw ? `<span>${vt}</span>` : ''}`;
       h += `<button type="button" class="mc${big ? ' b' : ''}" data-t="${esc(t)}" aria-label="${esc(k)} ${esc(t)} ${vt}" style="left:${c.x.toFixed(1)}px;top:${c.y.toFixed(1)}px;width:${cw.toFixed(1)}px;height:${chh.toFixed(1)}px;background:${tint(v, mode[2])}">${body}</button>`; } }
   el.innerHTML = h; let p = null; const close = () => { if (p) p.remove(); p = null; el.querySelectorAll('.mc.on').forEach(x => x.classList.remove('on')); };
   const open = b => { close(); b.classList.add('on'); const t = b.dataset.t, r = t && findRow(t), c = t && radOf(t); p = document.createElement('div'); p.className = 'pop';
@@ -996,6 +1002,8 @@ function officialView(D) {
   if (OFF_CACHE.has(D)) return OFF_CACHE.get(D);
   const C = offClean(D, true);
   if (C.results) { C.results = Object.assign({}, C.results, {surprise:[], surprise_title:'', surprise_note:'', beat:(C.results.beat || []).map(r => Array.isArray(r) ? [r[0], r[1], null, r[3]] : r)}); }
+  // 제목 한쪽이 빠져 남은 말이 짧거나 이어지다 끊기면 첫 핵심 문장을 제목으로
+  if (C.verdict && D.verdict && C.verdict.title !== D.verdict.title && C.points && C.points[0] && C.points[0][0] && (!C.verdict.title || C.verdict.title.length < 9 || /(고|데|지만|며)$/.test(C.verdict.title))) C.verdict = Object.assign({}, C.verdict, {title:C.points[0][0]});
   OFF_CACHE.set(D, C); return C;
 }
 const tabsOf = () => OFFICIAL_ONLY ? TABS.filter(x => !OFF_HIDE.has(x[0])) : TABS;
@@ -1644,12 +1652,11 @@ $('#shPdf').onclick = () => { $('#sheet').style.display = 'none'; savePDF(true);
 $('#shCopy').onclick = async () => { $('#sheet').style.display = 'none'; try { await navigator.clipboard.writeText(summaryText()); toast('요약을 복사했습니다. 메신저에 붙여 넣어 공유하세요.'); } catch (e) { toast('복사가 허용되지 않았습니다.'); } };
 document.addEventListener('click', e => { if (!e.target.closest('.search')) { const b = $('#sres'); if (b) b.style.display = 'none'; } });
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.route.home && !S.expanded) renderHome(); }, 250); });
+new ResizeObserver(() => document.documentElement.style.setProperty('--bh', $('.bar').offsetHeight + 'px')).observe($('.bar'));
 boot().catch(e => { $('#view').innerHTML = '<div class="wrap panel"><h3>데이터를 불러오지 못했습니다</h3><p>새로 고침해 주세요.</p></div>'; });
 }
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=5" data-all data-skip="h1,.map,.tri,#rank,#rank2,.fill,.d100,.gs,.gs b,.gs span,.pr2,.radl,.pxb,.q5 h3,.seg" defer></script>
-<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) — 이전(자료실 등 앞 화면)·가판대 -->
-<script src="https://seoks.app/home.js" defer></script>
 </body>
 </html>
