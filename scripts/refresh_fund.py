@@ -21,6 +21,9 @@
   ins30(2026-12-09 O-top100-내부자매수, 석스님 "매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점"): 허브 core/data/insider_signal.json
   (Finviz SEC Form 4, 30일)의 매수자 수·매수 금액·집단 매수·경영진 매수(CEO·CFO·사장·회장, 부사장·부회장 제외)·매도 — 화면 '내부자' 칸 맨 위 줄.
   점수·순위에는 넣지 않는다(I1 시험 뒤).
+
+  sq(최근 분기 매출 성장, 2026-12-23): Finviz는 해외 기업 매출을 달러로 바꿔 셈해 회사 발표와 다르다(소니 +2.15% ↔ 엔화 +10.3%).
+  달러로 발표하지 않는 회사와 해외 은행은 local_sq()가 회사 발표 통화·기준으로 다시 셈한다. sg(12개월)는 아직 Finviz 값 그대로.
 """
 import csv
 import datetime as dt
@@ -154,6 +157,55 @@ def sec_fill(tickers):
     return out
 
 
+def _day(s):
+    try:
+        return dt.date.fromisoformat(str(s)[:10])
+    except ValueError:
+        return None
+
+
+def _near(a, b, tol=0.01):
+    return bool(a and b) and abs(a / b - 1) <= tol
+
+
+def _yago(qs, end):
+    """[(분기 말, 매출)]에서 end의 1년 전 같은 분기 매출."""
+    return next((v for e, v in qs if 350 <= (end - e).days <= 380), None)
+
+
+def local_sq(row, rep, yf):
+    """해외 기업의 최근 분기 매출 성장률을 회사가 발표하는 통화로 → (값 %, 출처, 분기 말). 고칠 회사가 아니거나 자료가 없으면 None.
+
+    rep: 보고서 data/<티커>.json(회사 발표 분기 매출) · yf: 허브 core/radar/yf_fin.json의 그 회사(현지 통화 분기 매출, 하루 두 번).
+    달러로 발표하는 회사는 Finviz 값이 맞으므로 두되, 은행은 Finviz 매출이 이자 비용을 빼기 전 금액이라 회사 발표 총수익으로 센다.
+    """
+    if row.get('ctry') == 'USA':
+        return None
+    rep_usd = ((rep or {}).get('meta') or {}).get('money', '$').strip() == '$'
+    ccy = (yf or {}).get('ccy')
+    bank = str(row.get('ind') or '').startswith('Banks')
+    if (ccy == 'USD' or (not ccy and rep_usd)) and not bank:
+        return None
+    rq = []
+    if not rep_usd or ccy == 'USD':   # TSMC·알리바바 보고서는 달러 금액이라 현지 통화 계산에 못 씀
+        rq = sorted((_day(q.get('end')), q['rev'], q.get('yoy')) for q in (rep or {}).get('quarters') or [] if _day(q.get('end')) and q.get('rev'))
+    yq = sorted((_day(q.get('end')), q['revenue']) for q in (yf or {}).get('q') or [] if _day(q.get('end')) and q.get('revenue')) if ccy else []
+    y = None
+    if yq and _yago(yq, yq[-1][0]):
+        y = (r2((yq[-1][1] / _yago(yq, yq[-1][0]) - 1) * 100), 'yahoo:' + ccy, yq[-1][0].isoformat())
+    if not rq:
+        return y
+    end, rev, yoy = rq[-1]
+    base = _yago([q[:2] for q in rq], end)
+    c = (r2((rev / base - 1) * 100) if base else yoy, '회사 발표', end.isoformat())
+    # Yahoo 매출이 회사 발표와 같은 정의일 때만(겹치는 분기가 모두 1% 안) Yahoo를 쓴다 — 은행은 정의가 다를 수 있음
+    unit = {'조': 1e12}.get(rep['meta'].get('unit'), 1e9)
+    pairs = [(v, q[1] * unit) for e, v in yq for q in rq[-5:] if abs((e - q[0]).days) <= 10]
+    if y and len(pairs) >= 2 and all(_near(a, b) for a, b in pairs) and yq[-1][0] >= end - dt.timedelta(days=10):
+        return y
+    return c if c[0] is not None else None
+
+
 import re
 EXEC = re.compile(r'\b(CEO|CFO|Chief Executive|Chief Financial|President|Chairman|Chairwoman|Chairperson|Chair)\b', re.I)
 NOT_EXEC = re.compile(r'\b(Vice[- ]President|Vice[- ]Chair\w*|VP|EVP|SVP)\b', re.I)
@@ -202,6 +254,7 @@ def main():
     ins = hub_json('core', 'data', 'fh_insider.json') or {}
     isig = hub_json('core', 'data', 'insider_signal.json') or {}
     f4b = hub_json('core', 'data', 'insider_board.json') or {}   # 12/19 허브 sec_boards.py — 장부 SEC Form 4 30일 공시 건수(옵션 행사·보상 포함)
+    yfin = (hub_json('core', 'radar', 'yf_fin.json') or {}).get('by') or {}
     shrt = hub_json('core', 'series', 'us_short.json') or {}
     side['pool_asof'] = {'earnings_cal': cal.get('at'), 'fh_reco': reco.get('at'), 'fh_insider': ins.get('at'), 'insider_signal': isig.get('at'), 'insider_board': f4b.get('made'), 'us_short': shrt.get('updated')}
     ci = {c: i for i, c in enumerate(cal.get('cols') or [])}
@@ -235,6 +288,17 @@ def main():
                 if secf[t].get(key) is not None:
                     r[key] = secf[t][key]
                     srcs[key] = 'sec:' + secf[t]['q_end']
+        # 해외 기업 최근 분기 매출 성장률은 회사 발표 통화로(Finviz는 달러 환산)
+        if r.get('ctry') != 'USA':
+            try:
+                rep = json.load(open(os.path.join(SITE, 'data', t + '.json'), encoding='utf-8'))
+            except (OSError, ValueError):
+                rep = None
+            lq = local_sq(r, rep, yfin.get(t))
+            if lq:
+                side.setdefault('sq_local', {})[t] = {'v': lq[0], 'src': lq[1], 'end': lq[2], **({'finviz': r.get('sq')} if srcs.get('sq') == 'finviz' else {})}
+                r['sq'] = lq[0]
+                srcs['sq'] = lq[1]
         # 다음 실적일: 풀 달력이 2주 안이면 그것(스냅샷보다 새 정보)
         if t in nxt:
             r['earn'] = earn_fmt(*nxt[t])
