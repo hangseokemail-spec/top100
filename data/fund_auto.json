@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T15:23+09:00",
+ "at": "2026-12-23T15:39+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -62,7 +62,8 @@
    "shv": "us_short"
   },
   "TSM": {
-   "sq": "yahoo:TWD",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "ins30": "insider_signal",
@@ -100,7 +101,8 @@
    "shv": "us_short"
   },
   "SKHY": {
-   "sq": "yahoo:KRW",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -141,7 +143,8 @@
    "shv": "us_short"
   },
   "ASML": {
-   "sq": "yahoo:EUR",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -293,6 +296,7 @@
   },
   "HSBC": {
    "sq": "회사 발표",
+   "sg": "회사 발표",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -317,7 +321,8 @@
    "shv": "us_short"
   },
   "TM": {
-   "sq": "yahoo:JPY",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
@@ -336,7 +341,8 @@
    "shv": "us_short"
   },
   "RY": {
-   "sq": "yahoo:CAD",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -366,7 +372,8 @@
    "shv": "us_short"
   },
   "SAP": {
-   "sq": "yahoo:EUR",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -396,6 +403,7 @@
   },
   "MUFG": {
    "sq": "회사 발표",
+   "sg": "회사 발표",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -408,7 +416,8 @@
    "shv": "us_short"
   },
   "BABA": {
-   "sq": "yahoo:CNY",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -501,13 +510,15 @@
    "shv": "us_short"
   },
   "NVO": {
-   "sq": "yahoo:DKK",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
   },
   "TD": {
-   "sq": "yahoo:CAD",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -579,7 +590,8 @@
    "shv": "us_short"
   },
   "SONY": {
-   "sq": "yahoo:JPY",
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
@@ -596,6 +608,11 @@
   }
  },
  "check": {
+  "sg": {
+   "n": 12,
+   "median_abs": 0.0,
+   "max_abs": 0.0
+  },
   "sq": {
    "n": 13,
    "median_abs": 0.0,
@@ -610,71 +627,128 @@
   "insider_board": "2026-12-23T14:58+09:00",
   "us_short": "2026-12-22T21:17+09:00"
  },
- "sq_local": {
+ "local": {
   "TSM": {
-   "v": 50.95,
-   "src": "yahoo:TWD",
-   "end": "2026-09-30"
+   "ccy": "TWD",
+   "end": "2026-09-30",
+   "sq": 50.95,
+   "src": "회사 발표·Yahoo",
+   "sg": 36.17,
+   "q": {
+    "2024-12-31": 868461000000.0,
+    "2025-03-31": 839254000000.0,
+    "2025-06-30": 933792000000.0,
+    "2025-09-30": 989918318000.0,
+    "2025-12-31": 1046090449000.0,
+    "2026-03-31": 1134103440000.0,
+    "2026-06-30": 1270380250000.0,
+    "2026-09-30": 1494243284000.0
+   }
   },
   "SKHY": {
-   "v": 327.89,
-   "src": "yahoo:KRW",
-   "end": "2026-09-30"
+   "ccy": "KRW",
+   "end": "2026-09-30",
+   "sq": 327.89,
+   "src": "회사 발표·Yahoo",
+   "sg": 220.31,
+   "q": {}
   },
   "ASML": {
-   "v": 55.16,
-   "src": "yahoo:EUR",
-   "end": "2026-09-30"
+   "ccy": "EUR",
+   "end": "2026-09-30",
+   "sq": 55.16,
+   "src": "회사 발표·Yahoo",
+   "sg": 22.54,
+   "q": {}
   },
   "HSBC": {
-   "v": 4.68,
+   "ccy": "USD",
+   "end": "2026-09-30",
+   "sq": 4.68,
    "src": "회사 발표",
-   "end": "2026-09-30"
+   "sg": 14.58,
+   "q": {}
   },
   "TM": {
-   "v": 8.56,
-   "src": "yahoo:JPY",
-   "end": "2026-09-30"
+   "ccy": "JPY",
+   "end": "2026-09-30",
+   "sq": 8.56,
+   "src": "회사 발표·Yahoo",
+   "sg": 7.37,
+   "q": {}
   },
   "RY": {
-   "v": 6.02,
-   "src": "yahoo:CAD",
-   "end": "2026-10-31"
+   "ccy": "CAD",
+   "end": "2026-10-31",
+   "sq": 6.02,
+   "src": "회사 발표·Yahoo",
+   "sg": 8.39,
+   "q": {}
   },
   "SAP": {
-   "v": 13.16,
-   "src": "yahoo:EUR",
-   "end": "2026-09-30"
+   "ccy": "EUR",
+   "end": "2026-09-30",
+   "sq": 13.16,
+   "src": "회사 발표·Yahoo",
+   "sg": 7.93,
+   "q": {}
   },
   "MUFG": {
-   "v": 8.81,
+   "ccy": "JPY",
+   "end": "2026-09-30",
+   "sq": 8.81,
    "src": "회사 발표",
-   "end": "2026-09-30"
+   "sg": 33.39,
+   "q": {}
   },
   "BABA": {
-   "v": 9.57,
-   "src": "yahoo:CNY",
-   "end": "2026-09-30"
+   "ccy": "CNY",
+   "end": "2026-09-30",
+   "sq": 9.57,
+   "src": "회사 발표·Yahoo",
+   "sg": 5.6,
+   "q": {
+    "2024-12-31": 280154000000.0,
+    "2025-03-31": 236454000000.0,
+    "2025-06-30": 247652000000.0,
+    "2025-09-30": 247795000000.0,
+    "2025-12-31": 284843000000.0,
+    "2026-03-31": 243380000000.0,
+    "2026-06-30": 268953000000.0,
+    "2026-09-30": 271519000000.0
+   }
   },
   "NVO": {
-   "v": 5.63,
-   "src": "yahoo:DKK",
-   "end": "2026-09-30"
+   "ccy": "DKK",
+   "end": "2026-09-30",
+   "sq": 5.63,
+   "src": "회사 발표·Yahoo",
+   "sg": 5.72,
+   "q": {}
   },
   "TD": {
-   "v": 8.06,
-   "src": "yahoo:CAD",
-   "end": "2026-10-31"
+   "ccy": "CAD",
+   "end": "2026-10-31",
+   "sq": 8.06,
+   "src": "회사 발표·Yahoo",
+   "sg": -2.61,
+   "q": {}
   },
   "SAN": {
-   "v": 11.79,
+   "ccy": "EUR",
+   "end": "2026-09-30",
+   "sq": 11.79,
    "src": "회사 발표",
-   "end": "2026-09-30"
+   "sg": null,
+   "q": {}
   },
   "SONY": {
-   "v": 10.35,
-   "src": "yahoo:JPY",
-   "end": "2026-09-30"
+   "ccy": "JPY",
+   "end": "2026-09-30",
+   "sq": 10.35,
+   "src": "회사 발표·Yahoo",
+   "sg": 6.46,
+   "q": {}
   }
  },
  "fund": "2026-12-23",

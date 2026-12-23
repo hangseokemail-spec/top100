@@ -23,7 +23,8 @@
   점수·순위에는 넣지 않는다(I1 시험 뒤).
 
   sq(최근 분기 매출 성장, 2026-12-23): Finviz는 해외 기업 매출을 달러로 바꿔 셈해 회사 발표와 다르다(소니 +2.15% ↔ 엔화 +10.3%).
-  달러로 발표하지 않는 회사와 해외 은행은 local_sq()가 회사 발표 통화·기준으로 다시 셈한다. sg(12개월)는 아직 Finviz 값 그대로.
+  달러로 발표하지 않는 회사와 해외 은행은 local_sq()가 회사 발표 통화·기준으로 다시 셈한다. sg(12개월)도 local_sg()가 같은 기준으로 셈한다.
+  gc 칸은 그 회사 성장률을 셈한 통화(화면이 기준을 밝힐 때 씀).
 """
 import csv
 import datetime as dt
@@ -173,37 +174,57 @@ def _yago(qs, end):
     return next((v for e, v in qs if 350 <= (end - e).days <= 380), None)
 
 
-def local_sq(row, rep, yf):
-    """해외 기업의 최근 분기 매출 성장률을 회사가 발표하는 통화로 → (값 %, 출처, 분기 말). 고칠 회사가 아니거나 자료가 없으면 None.
+# 보고서 금액이 달러이거나 1년 전 분기가 없는 회사 — 회사 발표 분기 매출(현지 통화). 뒤 분기는 Yahoo가 잇는다
+LOCAL_REV = {
+    'TSM': {'2024-12-31': 868461e6, '2025-03-31': 839254e6, '2025-06-30': 933792e6, '2025-09-30': 989918e6},   # SEC 6-K 분기 보고서
+    'BABA': {'2024-12-31': 280154e6, '2025-03-31': 236454e6, '2025-06-30': 247652e6, '2025-09-30': 247795e6},
+    'SKHY': {'2024-12-31': 19.767e12},   # 회사 발표(2025.01.23)
+}
+SIGN = {'€': 'EUR', '¥': 'JPY', 'C$': 'CAD', '₩': 'KRW', 'DKK': 'DKK', '$': 'USD', 'NT$': 'TWD', '£': 'GBP', 'CHF': 'CHF'}
 
-    rep: 보고서 data/<티커>.json(회사 발표 분기 매출) · yf: 허브 core/radar/yf_fin.json의 그 회사(현지 통화 분기 매출, 하루 두 번).
+
+def local_growth(row, rep, yf, kept=None):
+    """해외 기업의 매출 성장률을 회사가 발표하는 통화로 → {ccy, end, sq, sq_src, sg, q} 또는 None(고칠 회사가 아니거나 자료 없음).
+
+    rep: 보고서 data/<티커>.json(회사 발표 분기 매출) · yf: 허브 core/radar/yf_fin.json의 그 회사(현지 통화 분기 매출, 하루 두 번)
+    kept: 앞서 모아 둔 현지 통화 분기 매출({분기 말: 매출}) — Yahoo는 다섯 분기만 주므로 이어 붙여 둔다.
     달러로 발표하는 회사는 Finviz 값이 맞으므로 두되, 은행은 Finviz 매출이 이자 비용을 빼기 전 금액이라 회사 발표 총수익으로 센다.
     """
     if row.get('ctry') == 'USA':
         return None
-    rep_usd = ((rep or {}).get('meta') or {}).get('money', '$').strip() == '$'
-    ccy = (yf or {}).get('ccy')
+    money = ((rep or {}).get('meta') or {}).get('money', '$').strip()
+    rep_usd = money == '$'
+    yccy = (yf or {}).get('ccy')
     bank = str(row.get('ind') or '').startswith('Banks')
-    if (ccy == 'USD' or (not ccy and rep_usd)) and not bank:
+    if (yccy == 'USD' or (not yccy and rep_usd)) and not bank:
         return None
     rq = []
-    if not rep_usd or ccy == 'USD':   # TSMC·알리바바 보고서는 달러 금액이라 현지 통화 계산에 못 씀
-        rq = sorted((_day(q.get('end')), q['rev'], q.get('yoy')) for q in (rep or {}).get('quarters') or [] if _day(q.get('end')) and q.get('rev'))
-    yq = sorted((_day(q.get('end')), q['revenue']) for q in (yf or {}).get('q') or [] if _day(q.get('end')) and q.get('revenue')) if ccy else []
-    y = None
-    if yq and _yago(yq, yq[-1][0]):
-        y = (r2((yq[-1][1] / _yago(yq, yq[-1][0]) - 1) * 100), 'yahoo:' + ccy, yq[-1][0].isoformat())
-    if not rq:
-        return y
-    end, rev, yoy = rq[-1]
-    base = _yago([q[:2] for q in rq], end)
-    c = (r2((rev / base - 1) * 100) if base else yoy, '회사 발표', end.isoformat())
+    if not rep_usd or yccy == 'USD':   # TSMC·알리바바 보고서는 달러 금액이라 현지 통화 계산에 못 씀
+        unit = {'조': 1e12}.get((rep or {}).get('meta', {}).get('unit'), 1e9)
+        rq = sorted((_day(q.get('end')), q['rev'] * unit, q.get('yoy')) for q in (rep or {}).get('quarters') or [] if _day(q.get('end')) and q.get('rev'))
+    yq = sorted((_day(q.get('end')), q['revenue']) for q in (yf or {}).get('q') or [] if _day(q.get('end')) and q.get('revenue')) if yccy else []
+    seed = sorted((_day(e), v) for e, v in {**LOCAL_REV.get(row.get('t'), {}), **(kept or {})}.items())
     # Yahoo 매출이 회사 발표와 같은 정의일 때만(겹치는 분기가 모두 1% 안) Yahoo를 쓴다 — 은행은 정의가 다를 수 있음
-    unit = {'조': 1e12}.get(rep['meta'].get('unit'), 1e9)
-    pairs = [(v, q[1] * unit) for e, v in yq for q in rq[-5:] if abs((e - q[0]).days) <= 10]
-    if y and len(pairs) >= 2 and all(_near(a, b) for a, b in pairs) and yq[-1][0] >= end - dt.timedelta(days=10):
-        return y
-    return c if c[0] is not None else None
+    if rq:
+        pairs = [(v, q[1]) for e, v in yq for q in rq[-5:] if abs((e - q[0]).days) <= 10]
+        if len(pairs) < 2 or not all(_near(a, b) for a, b in pairs):
+            yq = []
+    quarters = []
+    for src in (yq, [q[:2] for q in rq], seed):   # 앞선 출처가 먼저, 같은 분기(±10일)는 한 번만
+        quarters += [(e, v) for e, v in src if not any(abs((e - x[0]).days) <= 10 for x in quarters)]
+    quarters.sort()
+    if not quarters:
+        return None
+    end, rev = quarters[-1]
+    base = _yago(quarters, end)
+    sq = r2((rev / base - 1) * 100) if base else (rq[-1][2] if rq and rq[-1][0] == end else None)
+    if sq is None:
+        return None
+    last8 = quarters[-8:]
+    whole = len(last8) == 8 and all(80 <= (b[0] - a[0]).days <= 100 for a, b in zip(last8, last8[1:]))
+    sg = r2((sum(v for _, v in last8[4:]) / sum(v for _, v in last8[:4]) - 1) * 100) if whole else None
+    return {'ccy': yccy or SIGN.get(money), 'end': end.isoformat(), 'sq': sq, 'src': '회사 발표' if not yq else '회사 발표·Yahoo', 'sg': sg,
+            'q': {} if rq else {e.isoformat(): v for e, v in quarters[-12:]}}
 
 
 import re
@@ -241,6 +262,10 @@ def main():
     side = {'at': now, 'by': '서버 top100-fund(refresh_fund.py)', 'snap': sa, 'snap_file': os.path.basename(sp) if sp else None,
             'missing': [], 'src': {}, 'check': {}, 'pool_asof': {}}
     old = {r['t']: dict(r) for r in rows}
+    try:
+        prev_side = json.load(open(SIDE, encoding='utf-8'))
+    except (OSError, ValueError):
+        prev_side = {}
     snap, use = {}, {}
     if sp:
         snap, use, side['missing'] = read_snap(sp)
@@ -294,11 +319,18 @@ def main():
                 rep = json.load(open(os.path.join(SITE, 'data', t + '.json'), encoding='utf-8'))
             except (OSError, ValueError):
                 rep = None
-            lq = local_sq(r, rep, yfin.get(t))
-            if lq:
-                side.setdefault('sq_local', {})[t] = {'v': lq[0], 'src': lq[1], 'end': lq[2], **({'finviz': r.get('sq')} if srcs.get('sq') == 'finviz' else {})}
-                r['sq'] = lq[0]
-                srcs['sq'] = lq[1]
+            lg = local_growth(r, rep, yfin.get(t), ((prev_side.get('local') or {}).get(t) or {}).get('q'))
+            if lg:
+                r['gc'] = lg['ccy']
+                for key in ('sq', 'sg'):
+                    if lg[key] is not None:
+                        r[key] = lg[key]
+                        srcs[key] = lg['src']
+                    elif key in srcs:   # 회사 자료로 못 셈하면 달러 환산 값으로 덮지 않고 앞 값을 둔다
+                        r[key] = old[t].get(key)
+                side.setdefault('local', {})[t] = lg
+            else:
+                r.pop('gc', None)
         # 다음 실적일: 풀 달력이 2주 안이면 그것(스냅샷보다 새 정보)
         if t in nxt:
             r['earn'] = earn_fmt(*nxt[t])
