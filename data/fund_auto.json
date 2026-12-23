@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T01:24+09:00",
+ "at": "2026-12-24T01:58+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -221,7 +221,6 @@
   "HD": {
    "recd": "fh_reco",
    "ins": "fh_insider",
-   "f4": "insider_board",
    "shv": "us_short"
   },
   "BAC": {
@@ -625,7 +624,7 @@
   "fh_reco": "2026-12-20 13:41 KST",
   "fh_insider": "2026-12-20 13:43 KST",
   "insider_signal": "2026-12-23 21:26 KST",
-  "insider_board": "2026-12-23T21:26+09:00",
+  "insider_board": "2026-12-24T01:27+09:00",
   "us_short": "2026-12-23T21:29+09:00"
  },
  "local": {
