@@ -434,13 +434,13 @@ async function briefLog(t) {
   const el = document.getElementById('brieflog'); if (!el || el.dataset.t !== t) return;
   let d = null; try { const r = await fetch('data/senti/' + encodeURIComponent(t) + '.json', {cache:'no-cache'}); d = r.ok ? await r.json() : null; } catch (e) { d = null; }
   const box = document.getElementById('brieflog'); if (!box || box.dataset.t !== t) return;
-  if (!d || !(d.log || []).length) { box.innerHTML = '<p class="note blog-empty">석스 브리프에 아직 이 회사 이야기가 없다. 나오는 날부터 여기에 쌓인다.</p>'; return; }
+  if (!d || !(d.log || []).length) { box.innerHTML = '<p class="note blog-empty">석스 브리프는 아직 이 회사를 다루지 않았다. 다루는 날부터 여기에 기록이 쌓인다.</p>'; return; }
   const L = d.log, more = L.length > 8;
-  const row = x => `<li><b>${esc(x.date)}${x.no ? ' · 제' + esc(x.no) + '호' : ''}</b> <span class="note">${esc(x.from)}</span>${(x.facts || []).map(f => `<p>${esc(f)}</p>`).join('')}${x.line ? (x.facts || []).length ? `<details><summary class="note">브리프가 읽은 뜻</summary><p class="blog-mean">${esc(x.line)}</p></details>` : `<p class="blog-mean">${esc(x.line)}</p>` : ''}<a class="note" href="${esc(x.link || '/brief/')}">브리프에서 보기 ›</a></li>`;
+  const row = x => `<li><b>${esc(x.date)}${x.no ? ' · 제' + esc(x.no) + '호' : ''}</b> <span class="note">${esc(x.from)}</span>${(x.facts || []).map(f => `<p>${esc(f)}</p>`).join('')}${x.line ? (x.facts || []).length ? `<details><summary class="note">브리프의 해석</summary><p class="blog-mean">${esc(x.line)}</p></details>` : `<p class="blog-mean">${esc(x.line)}</p>` : ''}<a class="note" href="${esc(x.link || '/brief/')}">브리프에서 보기 ›</a></li>`;
   box.innerHTML = `<h4>석스 브리프에 나온 기록 <small class="note">${L.length}건 · 마지막 ${esc(L[0].date)}</small></h4>
   ${d.digest && d.digest.text ? `<p class="lede">${esc(d.digest.text)} <small class="note">(${esc(d.digest.asof || '')} 정리)</small></p>` : ''}
   <ol class="tl">${L.slice(0, 8).map(row).join('')}</ol>${more ? `<details><summary class="note">지난 기록 ${L.length - 8}건 더 보기</summary><ol class="tl">${L.slice(8).map(row).join('')}</ol></details>` : ''}
-  <p class="note">브리프가 이미 조사한 글을 날짜별로 모은 것이다(따로 조사하지 않음). 아래는 실적 때 정리한 시장의 시선.</p><hr>`;
+  <p class="note">브리프가 이미 조사한 글을 날짜별로 모았다(따로 조사하지 않음). 아래는 실적 발표 때 정리한 시장의 시각이다.</p><hr>`;
 }
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isNum = v => typeof v === 'number' && isFinite(v);
@@ -486,8 +486,8 @@ function mcpErr(e) {
   if (c === 'needs_reauth') return '구글 시트 연결이 만료됐습니다. claude.ai 설정 → 커넥터에서 다시 연결해 주세요.';
   if (c === 'server_not_connected') return '구글 시트 커넥터가 없습니다. claude.ai 설정 → 커넥터에서 추가해 주세요.';
   if (c === 'not_in_manifest' || c === 'approval_required' || c === 'consent_required') return '이 화면에서 구글 시트 사용을 허용해야 실시간 시세를 가져올 수 있습니다.';
-  if (c === 'tool_error') return '시트 조회가 실패했습니다. 잠시 뒤 다시 시도해 주세요.';
-  return '실시간 시세를 가져오지 못했습니다(' + (c || '알 수 없음') + '). 저장된 값으로 표시합니다.';
+  if (c === 'tool_error') return '시트를 조회하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+  return '실시간 시세를 가져오지 못했습니다(' + (c || '알 수 없음') + '). 저장된 시세로 표시합니다.';
 }
 
 /* ===================== 데이터 모델 ===================== */
@@ -658,7 +658,7 @@ async function onSearch(q) {
   box.style.display = 'block';
 }
 async function addCompany(t) {
-  if (!S.admin) { toast('목록에 추가는 관리자만 할 수 있다.'); return; }
+  if (!S.admin) { toast('목록 추가는 관리자만 할 수 있다.'); return; }
   $('#sres').style.display = 'none'; $('#q').value = '';
   const inTop = (S.rankList || S.top.map(r => r.t)).includes(t);
   if (inTop) { location.hash = 'co-' + t.toLowerCase(); return; }
@@ -900,9 +900,9 @@ function renderHome() {
   const day = S.quotes && S.quotes.px_final === false ? '지금' : '이날';
   const gu = tops.filter(r => gdir(radOf(r.t)) > 0).length, gn = tops.filter(r => gdir(radOf(r.t)) < 0).length, sc = tops.map(r => radOf(r.t)).map(spd).filter(isNum);
   const pn = {r1m:'한 달 동안', ytd:'올해 들어', r1y:'1년 동안'}[S.mode], pv = pn ? tops.map(r => val(r, S.mode)).filter(isNum) : [];
-  const h1 = S.mode === 'gd' && gu + gn ? `${gu}곳이 앞으로의 전망을 올렸고, ${gn}곳은 내렸다` : S.mode === 'gy' && sc.length ? `${sc.length}곳 가운데 ${sc.filter(v => v > 0).length}곳은 매출이 앞 분기보다 더 빠르게 늘었다` : pn ? `${pn} ${pv.length}곳 가운데 ${pv.filter(v => v > 0).length}곳이 올랐고, ${pv.filter(v => v < 0).length}곳이 내렸다` : upN === dnN ? `${n}곳 가운데 오른 곳과 내린 곳이 ${upN}곳으로 같다` : `${n}곳 가운데 ${Math.max(upN, dnN)}곳이 ${upN > dnN ? '올랐' : '내렸'}고, ${lead ? josa(lead[0], '이', '가') : ''} 가장 크게 ${sum >= 0 ? '끌어올렸' : '끌어내렸'}다`;
+  const h1 = S.mode === 'gd' && gu + gn ? `${gu}곳이 실적 전망을 올렸고, ${gn}곳은 내렸다` : S.mode === 'gy' && sc.length ? `${sc.length}곳 가운데 ${sc.filter(v => v > 0).length}곳은 매출 증가 속도가 직전 분기보다 빨라졌다` : pn ? `${pn} ${pv.length}곳 가운데 ${pv.filter(v => v > 0).length}곳이 올랐고, ${pv.filter(v => v < 0).length}곳이 내렸다` : upN === dnN ? `${n}곳 가운데 오른 곳과 내린 곳이 ${upN}곳으로 같다` : `${n}곳 가운데 ${Math.max(upN, dnN)}곳이 ${upN > dnN ? '올랐' : '내렸'}고, ${lead ? josa(lead[0], '이', '가') : ''} 가장 크게 ${sum >= 0 ? '끌어올렸' : '끌어내렸'}다`;
   const st = S.quotes ? qStamp() : esc(S.snap), cnt = s => tops.filter(r => gtxt(radOf(r.t)).includes(s)).length, sy = tops.map(r => mval(r, 'gy')).filter(isNum).sort((a, b) => a - b);
-  const sub = S.mode === 'gd' ? `가장 최근 실적 발표 기준 · 바꾸지 않은 곳 ${cnt('그대로')} · 올린 것과 내린 것이 섞인 곳 ${cnt('엇갈림')} · 자료 없음 ${cnt('자료 없음')}` : S.mode === 'gy' ? `최근 분기 매출을 1년 전과 비교 · ${sy.length}곳의 가운데값 ${upd(sy[sy.length >> 1], 0)} · 매출이 준 곳 ${sy.filter(v => v < 0).length}` : S.mode === 'r1d' ? `시가총액 합계 ${mcap(tot)}, 하루 전보다 ${upd(chg, 2)} · 오른 곳 ${upN} · 내린 곳 ${dnN} · ${st}` : `시가총액 합계 ${mcap(tot)}, ${pn} ${upd(grpChg(tops, S.mode), 1)} · ${st}`;
+  const sub = S.mode === 'gd' ? `가장 최근 실적 발표 기준 · 바꾸지 않은 곳 ${cnt('그대로')} · 올린 것과 내린 것이 섞인 곳 ${cnt('엇갈림')} · 자료 없음 ${cnt('자료 없음')}` : S.mode === 'gy' ? `최근 분기 매출을 1년 전과 비교 · ${sy.length}곳의 중앙값 ${upd(sy[sy.length >> 1], 0)} · 매출이 줄어든 곳 ${sy.filter(v => v < 0).length}` : S.mode === 'r1d' ? `시가총액 합계 ${mcap(tot)}, 하루 전보다 ${upd(chg, 2)} · 오른 곳 ${upN} · 내린 곳 ${dnN} · ${st}` : `시가총액 합계 ${mcap(tot)}, ${pn} ${upd(grpChg(tops, S.mode), 1)} · ${st}`;
   const good = tops.filter(r => earnSide(r.t) > 0).sort((a, b) => val(b, 'mc') - val(a, 'mc')), bad = tops.filter(r => earnSide(r.t) < 0).sort((a, b) => val(b, 'mc') - val(a, 'mc')), cut = bad.filter(r => gdir(radOf(r.t)) < 0).slice(0, 3), bad5 = cut.concat(bad.filter(r => !cut.includes(r) && !(gdir(radOf(r.t)) < 0)).slice(0, 5 - cut.length));
   const RM = rankMove(tops), ups = RM.filter(x => x.d > 0).sort((a, b) => b.d - a.d || a.now - b.now).slice(0, 3), dns = RM.filter(x => x.d < 0).sort((a, b) => a.d - b.d || a.now - b.now).slice(0, 2), mv = ups.concat(dns);
   const fs = rows.filter(r => S.filt === 'us' ? r.ctry === 'USA' : S.filt === 'fx' ? r.ctry !== 'USA' : S.filt === 'add' ? r.isCustom : S.filt === 'good' ? earnSide(r.t) > 0 && r.isTop : S.filt === 'bad' ? earnSide(r.t) < 0 && r.isTop : true).filter(r => !S.sec || r.sec === S.sec);
@@ -918,18 +918,18 @@ function renderHome() {
   <section class="top2"><div><h1 data-textfit="off">${h1}</h1><p>${sub}</p></div>
     <div class="search"><input id="q" type="search" placeholder="기업 이름이나 티커" autocomplete="off" aria-label="기업 검색"><div class="sres" id="sres" style="display:none"></div></div></section>
   <section class="glass mapc"><div class="maph"><div class="seg" role="group" aria-label="지도 색">${MODES.map(m => `<button type="button" data-m="${m[0]}" aria-pressed="${m[0] === S.mode}">${m[1]}</button>`).join('')}</div><span class="sp"></span>
-    <div class="mleg">${S.mode === 'gd' ? `<span>전망 내림</span><i style="background:linear-gradient(90deg,${tint(-1, 1)} 33%,${tint(0, 1)} 33% 66%,${tint(1, 1)} 66%)"></i><span>올림</span><span class="hm" style="margin-left:10px">회색은 전망을 바꾸지 않은 곳</span>` : `<span>−${mode[2]}%</span><i style="background:linear-gradient(90deg,${tint(-1, 1)},${tint(null)},${tint(1, 1)})"></i><span>+${mode[2]}%</span>`}<span class="hm" style="margin-left:10px">넓이는 시가총액</span></div></div>
+    <div class="mleg">${S.mode === 'gd' ? `<span>전망 하향</span><i style="background:linear-gradient(90deg,${tint(-1, 1)} 33%,${tint(0, 1)} 33% 66%,${tint(1, 1)} 66%)"></i><span>상향</span><span class="hm" style="margin-left:10px">회색은 전망을 바꾸지 않은 곳</span>` : `<span>−${mode[2]}%</span><i style="background:linear-gradient(90deg,${tint(-1, 1)},${tint(null)},${tint(1, 1)})"></i><span>+${mode[2]}%</span>`}<span class="hm" style="margin-left:10px">넓이는 시가총액</span></div></div>
     <div class="map" id="map" data-skip></div></section>
   <section class="tri" data-skip><div class="glass er"><div class="eh"><h3>한 달 새 순위가 뛰거나 밀린 곳</h3></div><p class="ec">시가총액 순위, 한 달 전과 지금</p>${mv.map(x => `<div class="erow mvr1" data-t="${esc(x.r.t)}">${nm2(x.r.t, x.r)}<span class="vv"><s>${x.old}위 → </s><b>${x.now}위</b></span><span class="gd2 ${x.d > 0 ? 'up' : 'down'}">${x.d > 0 ? '▲' : '▼'} ${Math.abs(x.d)}</span></div>`).join('')}</div>
-    <div class="glass er"><div class="eh"><h3>전망을 올렸고 성장도 이어진 곳</h3><button type="button" class="pill" data-f="good">${good.length}곳 보기</button></div><p class="ec"><i></i>앞 분기<i class="n"></i>이번 분기 매출 성장률(1년 전 대비)</p>${erows(good, 1)}</div>
-    <div class="glass er"><div class="eh"><h3>전망을 내렸거나 성장이 꺾인 곳</h3><button type="button" class="pill" data-f="bad">${bad.length}곳 보기</button></div><p class="ec"><i></i>앞 분기<i class="n"></i>이번 분기 매출 성장률<span>회사 전망</span></p>${erows(bad5, -1)}</div></section>
+    <div class="glass er"><div class="eh"><h3>전망을 올렸고 성장도 이어진 곳</h3><button type="button" class="pill" data-f="good">${good.length}곳 보기</button></div><p class="ec"><i></i>직전 분기<i class="n"></i>이번 분기 매출 성장률(1년 전 대비)</p>${erows(good, 1)}</div>
+    <div class="glass er"><div class="eh"><h3>전망을 내렸거나 성장이 꺾인 곳</h3><button type="button" class="pill" data-f="bad">${bad.length}곳 보기</button></div><p class="ec"><i></i>직전 분기<i class="n"></i>이번 분기 매출 성장률<span>회사 전망</span></p>${erows(bad5, -1)}</div></section>
   <section class="glass lst" id="lst"><div class="lsth"><h3>${S.filt === 'good' ? '전망을 올렸고 성장도 이어진' : S.filt === 'bad' ? '전망을 내렸거나 성장이 꺾인' : S.filt === 'us' ? '미국' : S.filt === 'fx' ? '해외' : S.filt === 'add' ? '추가한' : ''} 기업 ${fs.length}곳</h3><span class="sp"></span>
     <select class="sel" id="filt" aria-label="범위"><option value="all">전체</option><option value="good">전망을 올렸고 성장도 이어진 곳</option><option value="bad">전망을 내렸거나 성장이 꺾인 곳</option><option value="us">미국 기업</option><option value="fx">해외 기업</option>${activeCustom().length ? '<option value="add">추가한 기업</option>' : ''}</select>
     <select class="sel" id="secf" aria-label="업종"><option value="">모든 업종</option>${secs.map(s => `<option value="${esc(s)}"${s === S.sec ? ' selected' : ''}>${esc(SEC[s] || s)}</option>`).join('')}</select>
     <select class="sel" id="srt" aria-label="정렬">${[...COLS.filter(c => c.k !== 'om'), RC.gy, RC.rom, RC.gd].map(c => `<option value="${c.k}"${c.k === col.k ? ' selected' : ''}>${c.k === 'sg' ? '연 매출 성장' : c.l} 순</option>`).join('')}</select></div>
     <div class="tblwrap"><table id="rank" data-skip><thead><tr>${th('', '순위', '4%')}${th('', '기업', '21%', 'l')}${th('mc', '시가총액', '15%')}${th('r1d', '오늘', '14%')}${extra ? th(extra.k, extra.l, '14%', 'n hm') : th('ytd', '올해', '14%', 'n hm')}${th('gy', '매출 성장', '12%', 'n hm')}${th('rom', '영업이익률', '11%', 'n hm')}${th('gd', '회사 전망', '9%', 'n hm')}</tr></thead><tbody>${(S.all || S.filt !== 'all' || S.sec ? fs : fs.slice(0, 20)).map(r => { const c = radOf(r.t), nn = (c && c.num) || {};
       return `<tr data-t="${esc(r.t)}"><td class="n flat">${r.isTop ? MCR[r.t] : '추가'}</td><td class="l">${nm2(r.t, r)}<span class="note"><i class="sx">${esc(SEC[r.sec] || r.sec || '')}</i>${PERIOD && PERIOD[r.t] && PERIOD[r.t].end ? '<i class="sx"> · </i>' + esc(qEnd(PERIOD[r.t].end))  : ''}</span></td><td><div class="cb"><div style="width:${(val(r, 'mc') || 0) / mmax * 100}%"></div>${mcap(val(r, 'mc'))}</div></td><td>${zb(val(r, 'r1d'), 5)}</td><td class="hm">${extra ? extra.f(val(r, extra.k)) : zb(val(r, 'ytd'), 200)}</td><td class="hm">${isNum(nn.rev_yoy) ? `${isNum(nn.rev_yoy_prev) ? `<span class="flat">${pct(nn.rev_yoy_prev, 0)} → </span>` : ''}<b>${pct(nn.rev_yoy, 0)}</b>` : '<span class="flat">자료 없음</span>'}</td><td class="hm">${isNum(nn.op_margin) ? `<div class="cb"><div style="width:${Math.max(0, Math.min(100, nn.op_margin))}%"></div>${nn.op_margin.toFixed(0)}%</div>` : '<span class="flat">자료 없음</span>'}</td><td class="hm">${gtxt(c)}</td></tr>`; }).join('')}</tbody></table></div>${!S.all && S.filt === 'all' && !S.sec && fs.length > 20 ? `<button type="button" class="pill more" id="more">나머지 ${fs.length - 20}곳 펼치기</button>` : ''}${extBlock()}</section>
-  <p class="note jt" style="margin:14px 0">매출 성장은 최근 분기 매출을 1년 전 같은 분기와 비교한 값이고, 화살표 앞은 그 전 분기의 성장률이다. 회사 전망은 가장 최근 실적 발표에서 회사가 매출·이익 전망을 올렸는지 내렸는지다. 한 회사의 주식이 둘이면 한 줄로 묶었다.</p></div>
+  <p class="note jt" style="margin:14px 0">매출 성장은 최근 분기 매출을 1년 전 같은 분기와 비교한 수치이고, 화살표 앞은 그 전 분기의 성장률이다. 회사 전망은 가장 최근 실적 발표에서 회사가 매출·이익 전망을 올렸는지 내렸는지다. 한 회사에 주식이 두 종류면 한 줄로 묶었다.</p></div>
   <footer><div class="wrap">${fvDate()} · ${LIVE_SRC} · SEC 공시 · 정보 제공용이며 투자 의견이 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`;
   drawMap(tops, S.mode === 'r1d' && lead ? lead[0] : null); const go = t => { location.hash = 'co-' + t.toLowerCase(); };
   document.querySelectorAll('.seg [data-m]').forEach(b => b.onclick = () => { S.mode = b.dataset.m; const y = scrollY; renderHome(); scrollTo(0, y); });
@@ -969,23 +969,23 @@ const lvDots = v => { const n = /높음/.test(v) ? (/중간/.test(v) ? 2.5 : 3) 
 const GREYS = ['#8fa0b5', '#b3bfce', '#a49cc0', '#c9b79c', '#9db8b4', '#d0d7e0', '#7f8ba0', '#c4a9a9', '#b8c4a8'];
 function dollar100(B) { const d = B.dollar || []; if (!d.length) return ''; const sum = d.reduce((s, x) => s + x[1], 0); const ok = Math.abs(sum - 100) <= 1.5 && d.every(x => x[1] >= 0); const L = d.length - 1; const col = i => i === L ? 'var(--s1)' : GREYS[i % 9];
   // 합이 100달러를 넘으면 그만큼은 물건을 판 돈이 아니라 투자 이익 같은 본업 밖 이익이고, 모자라면 표에 없는 비용이다
-  const gd = sum - 100, gap = Math.abs(gd) < .55 ? '' : `<p class="gap">${gd > 0 ? `매출 말고 투자 이익 등으로 들어온 ${gd.toFixed(1)}달러가 순이익에 더해졌다.` : `여기 적지 않은 비용이 ${(-gd).toFixed(1)}달러 있다.`}</p>`;
+  const gd = sum - 100, gap = Math.abs(gd) < .55 ? '' : `<p class="gap">${gd > 0 ? `매출 외에 투자 이익 등으로 들어온 ${gd.toFixed(1)}달러가 순이익에 더해졌다.` : `여기에 표시하지 않은 비용이 ${(-gd).toFixed(1)}달러 있다.`}</p>`;
   const list = `<div class="dl">${d.map((x, i) => `<div class="${i === L ? 'last' : ''}"><i style="background:${col(i)}"></i><span>${esc(x[0])}</span><b>${x[1] < 0 ? '−' : ''}${Math.abs(x[1]).toFixed(1)}달러</b></div>`).reverse().join('')}</div>`;
   if (!ok) { const m = Math.max(...d.map(x => Math.abs(x[1]))); return `<div class="fill" data-skip>${d.map((x, i) => `<div class="prow" style="grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, x[1]) / m * 100}%;background:${col(i)}"></div></div><b>${x[1] < 0 ? '−' : ''}${Math.abs(x[1]).toFixed(1)}달러</b></div>`).reverse().join('')}${gap}</div>`; }
   const fl = d.map((x, i) => ({i, n:Math.floor(x[1] / sum * 100), f:x[1] / sum * 100 % 1})); let rest = 100 - fl.reduce((s, x) => s + x.n, 0); fl.slice().sort((a, b) => b.f - a.f).slice(0, rest).forEach(x => x.n++);
   const cells = fl.flatMap(x => Array(x.n).fill(x.i)).reverse();
   return `<div class="d100" data-skip><div class="sq" aria-hidden="true">${cells.map(i => `<i style="background:${col(i)}"></i>`).join('')}</div>${list}</div>${gap}`; }
-const wr = D => { const m = String((D.meta || {}).written || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); const f = String((D.meta || {}).fixed || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); return m ? f ? `${+m[2]}월 ${+m[3]}일에 쓰고 ${+f[2]}월 ${+f[3]}일에 고친 글` : `${+m[1]}년 ${+m[2]}월 ${+m[3]}일에 쓴 글` : ''; };
+const wr = D => { const m = String((D.meta || {}).written || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); const f = String((D.meta || {}).fixed || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); return m ? f ? `${+m[2]}월 ${+m[3]}일 작성, ${+f[2]}월 ${+f[3]}일 수정` : `${+m[1]}년 ${+m[2]}월 ${+m[3]}일 작성` : ''; };
 const nxt = D => { const m = String((D.meta || {}).next_earn || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m && new Date(m[0]) > now() ? `다음 실적 ${+m[2]}월 ${+m[3]}일쯤` : ''; };
 const SUM2 = {html:(D) => { const B = D.biz, R = D.results || {}, M = D.mvr || {}, V = D.verdict; const pr = B.products || []; const q = quarters8(D).q, last = q[q.length - 1] || {}; const net = (B.dollar || [])[B.dollar.length - 1];
   const pm = Math.max(1, ...pr.map(x => isNum(x.share) ? x.share : 0));
   return `<a data-skip class="glass radl" id="rdbox" data-t="${esc(D.t)}"></a>
-  <div class="g5"><section class="glass q5"><h3>무엇을 팔아 버나<small>매출 비중</small></h3><div class="fill" data-skip>${pr.map(x => `<div class="prow"><span>${esc(x.name)}</span>${isNum(x.share) ? `<div class="tr"><div style="width:${Math.min(100, x.share)}%"></div></div><b>${x.share < 1 ? x.share.toFixed(1) : Math.round(x.share)}%</b>` : `<span class="na">${esc(x.share_label || '따로 공개 안 함')}</span>`}</div>`).join('')}</div></section>
-  <section class="glass q5"><h3>매출이 크고 있나<small>${esc(String(last.l || '').replace(/ Q(\d)$/, ' $1분기'))} ${fB(D, last.rev)} · ▲▼는 1년 전 같은 분기와 비교</small></h3><div class="chart" id="s-q" style="height:196px"></div></section>
-  <section class="glass q5"><h3>100달러를 팔면 얼마가 남나<small>${net ? esc(net[0]) + ' ' + (net[1] < 0 ? '−' : '') + Math.abs(net[1]).toFixed(1) + '달러' : ''}</small></h3>${dollar100(B)}</section>
-  <section class="glass q5"><h3>회사가 말한 앞으로<small>${esc(D.meta.fq || '')} 발표 때</small></h3>${(R.guide || []).length ? `<div class="gs" data-skip>${R.guide.slice(0, 4).map(x => `<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 숫자로 된 전망을 내지 않는다.')}</p>`}</section></div>
-  <div class="g5" style="margin-top:12px"><section class="glass q5"><h3>앞으로 무엇이 키우나</h3><ol class="grw">${((D.growth || {}).items || []).slice(0, 5).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.now)}</span></li>`).join('')}</ol></section>
-  <section class="glass q5"><h3>무엇이 지켜 주고, 무엇이 위협하나</h3><div class="pr2" data-skip><span class="hd">강점</span><span class="hd"></span><span class="hd">그 강점을 흔드는 위험</span><span class="hd" style="justify-content:flex-end">위험 크기</span>${(M.pairs || []).map(x => `<b>${esc(x.moat)}</b><span class="ar">↔</span><span>${esc(x.risk)}</span>${lvDots(x.level || '중간')}`).join('')}</div></section></div>
+  <div class="g5"><section class="glass q5"><h3>무엇을 팔아 돈을 버나<small>매출 비중</small></h3><div class="fill" data-skip>${pr.map(x => `<div class="prow"><span>${esc(x.name)}</span>${isNum(x.share) ? `<div class="tr"><div style="width:${Math.min(100, x.share)}%"></div></div><b>${x.share < 1 ? x.share.toFixed(1) : Math.round(x.share)}%</b>` : `<span class="na">${esc(x.share_label || '따로 공개 안 함')}</span>`}</div>`).join('')}</div></section>
+  <section class="glass q5"><h3>매출이 늘고 있나<small>${esc(String(last.l || '').replace(/ Q(\d)$/, ' $1분기'))} ${fB(D, last.rev)} · ▲▼는 1년 전 같은 분기와 비교</small></h3><div class="chart" id="s-q" style="height:196px"></div></section>
+  <section class="glass q5"><h3>100달러어치를 팔면 얼마가 남나<small>${net ? esc(net[0]) + ' ' + (net[1] < 0 ? '−' : '') + Math.abs(net[1]).toFixed(1) + '달러' : ''}</small></h3>${dollar100(B)}</section>
+  <section class="glass q5"><h3>회사가 밝힌 전망<small>${esc(D.meta.fq || '')} 발표 때</small></h3>${(R.guide || []).length ? `<div class="gs" data-skip>${R.guide.slice(0, 4).map(x => `<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 수치로 된 전망을 제시하지 않는다.')}</p>`}</section></div>
+  <div class="g5" style="margin-top:12px"><section class="glass q5"><h3>앞으로 무엇이 성장을 이끄나</h3><ol class="grw">${((D.growth || {}).items || []).slice(0, 5).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.now)}</span></li>`).join('')}</ol></section>
+  <section class="glass q5"><h3>무엇이 회사를 지켜 주고, 무엇이 위협하나</h3><div class="pr2" data-skip><span class="hd">강점</span><span class="hd"></span><span class="hd">그 강점을 흔드는 위험</span><span class="hd" style="justify-content:flex-end">위험 크기</span>${(M.pairs || []).map(x => `<b>${esc(x.moat)}</b><span class="ar">↔</span><span>${esc(x.risk)}</span>${lvDots(x.level || '중간')}`).join('')}</div></section></div>
   <section class="glass words"><h3>글로 읽는 ${esc(D.ko)}<small>${esc(wr(D))}</small></h3><div class="wc">${paras(V.body)}${(D.points || []).map(x => `<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}</div></section>`; },
  draw:(el, D) => { radarBox(D.t, D); const Q = quarters8(D); mount(el.querySelector('#s-q'), (svg, W, H) => { const q = (W < 460 ? Q.q.slice(-4) : Q.g ? Q.q.slice(-7) : Q.q).concat(Q.g || []); const hi = Math.max(...q.map(x => x.rev || 0)), bw = Math.min(64, W / q.length * .62), y = v => H - 24 - (v / hi) * (H - 24 - 44); let s = '';
     q.forEach((x, i) => { const cx = (i + .5) * W / q.length, l = i === q.length - 1 - (Q.g ? 1 : 0); if (!isNum(x.rev)) return; const t0 = y(x.rev); if (x.g) { s += `<rect x="${cx - bw / 2}" y="${t0}" width="${bw}" height="${H - 24 - t0}" rx="5" fill="var(--s1)" fill-opacity=".08" stroke="var(--s1)" stroke-width="1.5" stroke-dasharray="5 4"/>` + txt(cx, t0 - 24, '약 ' + fB(D, x.rev), 'middle', 'var(--ink)', 600) + txt(cx, t0 - 8, '회사 전망', 'middle', 'var(--ink2)', 500) + txt(cx, H - 6, x.l, 'middle', 'var(--muted)', 400); return; } s += `<path d="M${cx - bw / 2},${H - 24}V${t0 + 5}q0,-5 5,-5H${cx + bw / 2 - 5}q5,0 5,5V${H - 24}Z" fill="var(--s1)" opacity="${l ? 1 : .42}"/>` + txt(cx, t0 - 24, fB(D, x.rev), 'middle', 'var(--ink)', l ? 700 : 500) + (isNum(x.yoy) ? txt(cx, t0 - 8, (Math.round(x.yoy) > 0 ? '▲' : Math.round(x.yoy) < 0 ? '▼' : '') + pct(x.yoy, 0), 'middle', `var(--${Math.round(x.yoy) ? ud(x.yoy) : 'muted'})`, 600) : '') + txt(cx, H - 6, String(x.l).replace(/^(\S+) Q(\d)$/, '$1 $2분기'), 'middle', 'var(--muted)', l ? 700 : 400); });
@@ -1078,7 +1078,7 @@ async function renderCompany(t, tab) {
   setStatus('busy', '시세·일봉 조회 중…');
   const h = await loadHistory(t, D ? D.sym : (r.sym || gsym(t, r.exch)), D ? D.bars : null);
   if (parseHash().co !== t) return;
-  setStatus(h.quote ? 'live' : '', h.quote ? `실시간 <b>${kstStamp(h.fetched)}</b>` : h.err ? '저장된 값' : h.src === 'db' ? `저장된 값 <b>${kstStamp(h.fetched)}</b>` : h.src === 'gh' ? `자동 갱신 <b>${S.quotes ? qStamp() : kstStamp(h.fetched)}</b>` : '스냅샷');
+  setStatus(h.quote ? 'live' : '', h.quote ? `실시간 <b>${kstStamp(h.fetched)}</b>` : h.err ? '저장된 값' : h.src === 'db' ? `저장된 시세 <b>${kstStamp(h.fetched)}</b>` : h.src === 'gh' ? `자동 갱신 <b>${S.quotes ? qStamp() : kstStamp(h.fetched)}</b>` : '스냅샷');
   if (h.err) toast(h.err, 5200);
   paintHead(t, D);
   const cur = document.querySelector('.side .tab[aria-selected=true]'); drawPanel(t, cur ? cur.dataset.k : 'sum', D);
@@ -1158,7 +1158,7 @@ function liveVals(D, c) {
 function pvTwo(f0, g1, w, gt) { let pv = 0, f = f0; for (let t = 1; t <= 10; t++) { const g = t <= 5 ? g1 : g1 + (gt - g1) * (t - 5) / 5; f *= 1 + g; pv += f / (1 + w) ** t; } return pv + f * (1 + gt) / (w - gt) / (1 + w) ** 10; }
 function solveG(f0, target, w, gt) { let lo = -.5, hi = 1.5; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (pvTwo(f0, m, w, gt) > target) hi = m; else lo = m; } return (lo + hi) / 2; }
 const gTxt = g => !isNum(g) ? '—' : g >= 1.49 ? '150% 이상' : (g * 100).toFixed(g < .1 ? 1 : 0) + '%';
-const peText = n => n == null ? '' : n < 25 ? '이익에 비해 주가가 지난 3년 중 싼 쪽에 있다.' : n > 75 ? '이익에 비해 주가가 지난 3년 중 비싼 쪽에 있다.' : '이익에 비해 주가가 지난 3년 범위의 가운데쯤에 있다.';
+const peText = n => n == null ? '' : n < 25 ? '이익에 비해 지금 주가는 지난 3년 중 싼 편이다.' : n > 75 ? '이익에 비해 지금 주가는 지난 3년 중 비싼 편이다.' : '이익에 비해 지금 주가는 지난 3년의 중간 수준이다.';
 function beatInfo(rows) { const hasG = rows.some(r => isNum(r[1]) && r[3] != null); const ref = hasG ? '회사 전망' : '시장 예상'; let n = 0;
   for (let i = rows.length - 1; i >= 0; i--) { const [, gd, cs, ac] = rows[i]; if (ac == null) continue; const r = hasG ? gd : cs; if (!isNum(r)) break; if (ac > r) n++; else break; }
   return {ref, n, hasG}; }
@@ -1214,7 +1214,7 @@ function compTable(D, c) { const fin = isFin(D); const cols = CCOL(fin); const s
   return `<div class="scroll"><table class="t2 cmp" id="ctbl"><thead><tr><th>기업</th>${cols.map(([k, l]) => `<th data-ck="${k}" class="${st.k === k ? 'on' : ''}" scope="col" aria-sort="${st.k === k ? (st.dir < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button">${esc(l).replace('\n', '<br>')}${st.k === k ? (st.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
   <tbody>${rows.map(r => `<tr class="${r.t === D.t ? 'me' : ''}"><td><b>${esc(r.t)}</b><br><small class="note">${esc(r.t === D.t ? D.ko : (KO[r.t] || who[r.t] || ''))}</small></td>${cols.map(([k]) => `<td class="${st.k === k ? 'on' : ''}">${f(k, r[k])}</td>`).join('')}</tr>`).join('')}
   <tr class="med"><td><b>중앙값</b><br><small class="note">${esc(D.ko)} 제외</small></td>${cols.map(([k]) => `<td>${k === 'mcap' ? '' : f(k, medOf(k))}</td>`).join('')}</tr></tbody></table></div>
-  <p class="note">머리글을 누르면 그 기준으로 정렬된다. 한 번 더 누르면 순서가 뒤집힌다.</p>`; }
+  <p class="note">항목 이름을 누르면 그 기준으로 정렬된다. 한 번 더 누르면 순서가 뒤집힌다.</p>`; }
 function bindComp(el, D, c) { el.querySelectorAll('#ctbl th[data-ck]').forEach(th => th.onclick = () => { const k = th.dataset.ck; const col = CCOL(isFin(D)).find(x => x[0] === k);
   const st = S.cs && S.cs.t === D.t ? S.cs : {t:D.t, k:'mcap', dir:-1}; S.cs = st.k === k ? {t:D.t, k, dir:-st.dir} : {t:D.t, k, dir:col[2]};
   const box = el.querySelector('#cbox'); box.innerHTML = compTable(D, c); bindComp(el, D, c); }); }
@@ -1252,7 +1252,7 @@ biz:{html:(D) => { const B = D.biz; const cu = B.customers && B.customers.items 
   ${cu ? `<h4>${esc(cu.title || '누가 사는가')}</h4>${cu.items.some(x => isNum(x[1])) ? stackBar(cu.items.map((x, i) => [x[0], x[1], PCOL[i]])) : ''}
   <div class="grid3">${cu.items.map(x => `<div class="card"><h5>${esc(x[0])} <span class="note">${isNum(x[1]) ? x[1] + '%' : ''}${x[3] ? ' · 1년 전 대비 ' + esc(x[3]) : ''}</span></h5>${x[2] ? `<p class="note">${esc(x[2])}</p>` : ''}<p>${esc(x[4])}</p></div>`).join('')}</div>` : ''}
   ${B.report_note ? `<div class="box"><p style="margin:0">${esc(B.report_note)}</p></div>` : ''}
-  <h4>돈이 흐르는 길</h4><div class="flow">${(B.chain || []).map((x, i) => `<div class="${i === (B.chain_me ?? -1) ? 'me' : ''}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>${B.chain_note ? `<p>${esc(B.chain_note)}</p>` : ''}
+  <h4>돈의 흐름</h4><div class="flow">${(B.chain || []).map((x, i) => `<div class="${i === (B.chain_me ?? -1) ? 'me' : ''}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>${B.chain_note ? `<p>${esc(B.chain_note)}</p>` : ''}
   <div class="grid2">${(B.dollar || []).length ? `<div><h4>${esc(B.dollar_title || '매출 100달러는 어디로 가나')}</h4>
     <div class="stack">${B.dollar.map((x, i) => { const last = i === B.dollar.length - 1; return `<div style="width:${Math.max(0, x[1]) / dsum * 100}%;background:${last ? 'var(--brand)' : dcol[i % dcol.length]};color:${last ? 'var(--brand-ink)' : i === 3 ? '#0f1720' : '#fff'}" title="${esc(x[0])} $${x[1]}">${x[1] > 8 ? '$' + Math.round(x[1]) : ''}</div>`; }).join('')}</div>
     ${B.dollar.map(x => `<div class="hbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, Math.min(100, x[1]))}%"></div></div><span class="v">$${(+x[1]).toFixed(1)}</span></div>`).join('')}
@@ -1263,7 +1263,7 @@ biz:{html:(D) => { const B = D.biz; const cu = B.customers && B.customers.items 
   ${srcLine(D, /공시|실적/)}`; }},
 
 grow:{html:(D) => { const G = D.growth; const has = (D.annual || []).length || (G.ann_est || []).length;
-  return `<h3>${esc(G.headline || '앞으로 무엇이 매출을 키우나')}</h3><p class="lede">${esc(G.lede)}</p>
+  return `<h3>${esc(G.headline || '앞으로 무엇이 매출을 늘리나')}</h3><p class="lede">${esc(G.lede)}</p>
   ${has ? `<div class="fig"><div class="ttl">연간 매출${(G.ann_est || []).length ? '과 앞으로의 전망' : ''}</div><div class="chart" id="c-ann"></div><p class="note">${esc([G.ann_note, D.meta.fy_note].filter(Boolean).join(' '))}</p></div>` : ''}
   <div class="gcards">${(G.items || []).map((x, i) => `<div class="gcard"><div class="gn">${i + 1}</div><div><h5>${esc(x.name)}</h5><p class="now">${esc(x.now)}</p><p>${esc(x.why)}</p>${x.watch ? `<p class="watch"><b>볼 지표</b> ${esc(x.watch)}</p>` : ''}</div></div>`).join('')}</div>
   ${G.backlog && G.backlog.text ? `<div class="box"><b>${esc(G.backlog.title)}</b><p style="margin:6px 0 0">${esc(G.backlog.text)}</p></div>` : ''}
@@ -1274,11 +1274,11 @@ grow:{html:(D) => { const G = D.growth; const has = (D.annual || []).length || (
     barChart(ch, {cats:a.map(x => x.l), stacked:false, totals:true, estFrom:ef >= 0 ? ef : null, yfmt:axB(D, hi), series:[{name:'매출', values:a.map(x => x.rev), color:'var(--s1)'}], refs:G.ann_ref && isNum(G.ann_ref.v) ? [{i:a.length - 1, v:G.ann_ref.v, label:G.ann_ref.label}] : []}); }},
 
 mvr:{html:(D) => { const M = D.mvr;
-  return `<h3>무엇이 지켜 주고, 무엇이 위협하나</h3><p class="lede">${esc(M.lede)}</p>
+  return `<h3>무엇이 회사를 지켜 주고, 무엇이 위협하나</h3><p class="lede">${esc(M.lede)}</p>
   <div class="mvr-h"><span class="m">강점</span><span class="r">위험</span></div>
   ${(M.pairs || []).map((x, i) => `<div class="mvr"><div class="mc"><div class="no">${i + 1}</div><h5>${esc(x.moat)}</h5><p>${esc(x.moat_how)}</p>${x.moat_proof ? `<p class="note"><b>근거</b> ${esc(x.moat_proof)}</p>` : ''}</div><div class="vs">vs</div><div class="rc"><h5>${esc(x.risk)} ${lvl(x.level || '중간')}</h5><p>${esc(x.risk_how)}</p></div></div>`).join('')}
   <h4>그 밖의 위험</h4><div class="rlist">${(M.extra_risks || []).map(x => `<div class="rc"><h5>${esc(x.name)} ${lvl(x.level || '중간')}</h5><p>${esc(x.text)}</p></div>`).join('')}</div>
-  ${M.balance ? `<div class="box"><b>반대 방향의 요인</b><p style="margin:6px 0 0">${esc(M.balance)}</p></div>` : ''}
+  ${M.balance ? `<div class="box"><b>반대로 작용하는 요인</b><p style="margin:6px 0 0">${esc(M.balance)}</p></div>` : ''}
   ${srcLine(D, /공시|보도/)}`; }},
 
 res:{html:(D) => { const R = D.results; const ms = R.margin || {};
@@ -1289,7 +1289,7 @@ res:{html:(D) => { const R = D.results; const ms = R.margin || {};
   ${(R.beat || []).length ? `<div class="fig"><div class="ttl">${OFFICIAL_ONLY ? (beatInfo(R.beat).hasG ? '회사 전망 vs 실제 매출' : '실제 매출') : beatInfo(R.beat).hasG ? '회사 전망 vs 시장 예상 vs 실제 매출' : '시장 예상 vs 실제 매출'}</div><div class="chart t" id="c-beat"></div>${R.beat_note ? `<p class="note">${esc(R.beat_note)}</p>` : ''}</div>` : ''}
   <div class="grid2">${(R.surprise || []).length ? `<div><h4>${esc(R.surprise_title || '최근 분기, 시장 예상보다 얼마나 좋았나')}</h4>${R.surprise.map(x => `<div class="sbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.abs(x[1]) / smax * 100}%;${x[1] < 0 ? 'background:var(--down)' : ''}"></div></div><b class="${ud(x[1])}">${pct(x[1], 1)}</b><small>${esc(x[2])}</small></div>`).join('')}${R.surprise_note ? `<p class="note jt">${esc(R.surprise_note)}</p>` : ''}</div>` : ''}
   <div><h4>${esc(ms.title || '이익률 흐름')}</h4><div class="chart s" id="c-mg"></div>${ms.note ? `<p class="note">${esc(ms.note)}</p>` : ''}</div></div>
-  <h4>회사가 내놓은 전망(가이던스)</h4>${(R.guide || []).length ? `<div class="guide">${R.guide.map(x => `<div class="gd"><span>${esc(x[0])}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 숫자로 된 전망을 내지 않는다.')}</p>`}
+  <h4>회사가 내놓은 전망(가이던스)</h4>${(R.guide || []).length ? `<div class="guide">${R.guide.map(x => `<div class="gd"><span>${esc(x[0])}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 수치로 된 전망을 제시하지 않는다.')}</p>`}
   ${(R.read || []).length ? `<h4>전망을 어떻게 읽을까</h4>${R.read.map(x => `<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}` : ''}
   ${qs.length ? `<details><summary>분기 실적 표 펼치기</summary>${tbl(['분기'].concat(qc.map(x => x[1])), qs.map(q => [q.l].concat(qc.map(([k, , f]) => f(q[k])))))}<p class="note">${esc(D.quarters_note || (D.tax === 'us-gaap' ? 'GAAP 기준, 주식분할 반영. SEC EDGAR 공시에서 계산했다.' : '회사 실적 발표 기준.'))}</p></details>` : ''}
   ${srcLine(D, /공시|실적/)}`; },
@@ -1316,7 +1316,7 @@ mix:{html:(D) => { const M = D.mix; const g = M.geo;
 
 cap:{html:(D) => { const C = D.capital; const qs = D.quarters || []; const hasF = qs.some(q => isNum(q.fcf) || isNum(q.ret)); const sp = C.special;
   const bl = k => sp ? (sp.blocks || []).filter(b => (b.kind || 'plain') === k) : [];
-  return `<h3>${esc(C.headline || '재무 상태와 번 돈의 쓰임')}</h3><p class="lede">${esc(C.lede)}</p>${kpis((C.kpis || []).map(x => [x[0], esc(x[1]), esc(x[2])]))}
+  return `<h3>${esc(C.headline || '재무 상태와 번 돈의 사용처')}</h3><p class="lede">${esc(C.lede)}</p>${kpis((C.kpis || []).map(x => [x[0], esc(x[1]), esc(x[2])]))}
   ${hasF ? `<div class="fig"><div class="ttl">${qs.some(q => isNum(q.fcf)) ? '잉여현금흐름과 주주환원' : '주주환원'} (${money(D)}${unitB(D)})</div><div class="chart" id="c-fcf"></div><p class="note">주주환원 = 자사주 매입 + 배당.</p></div>` : ''}
   ${C.returns ? `<p>${esc(C.returns)}</p>` : ''}
   ${C.commit && (C.commit.rows || []).length ? `<h4>${esc(C.commit.title)}</h4><div class="chart" id="c-com"></div>${C.commit.text ? `<p>${esc(C.commit.text)}</p>` : ''}` : ''}
@@ -1335,7 +1335,7 @@ comp:{html:(D, c) => { const T = D.comp;
   return `<h3>${esc(T.headline || '경쟁사와 비교')}</h3><p class="lede">${esc(T.lede)}</p>
   <div class="who">${(T.who || []).map(x => `<div class="card"><h5>${esc(x.t)} <span class="note">${esc(x.role)}</span></h5><p>${esc(x.text)}</p></div>`).join('')}</div>
   <h4>숫자로 비교</h4><div id="cbox">${compTable(D, c)}</div>
-  <div class="grid2"><div class="fig"><div class="ttl">이익 성장 예상과 주가 수준</div><div class="chart" id="c-sc"></div><p class="note">오른쪽일수록 내년 이익이 빨리 늘 것으로 보고, 아래쪽일수록 그 이익에 비해 주가가 싸다.</p></div>
+  <div class="grid2"><div class="fig"><div class="ttl">이익 성장 예상과 주가 수준</div><div class="chart" id="c-sc"></div><p class="note">오른쪽에 있을수록 내년 이익이 빠르게 늘 것으로 예상되고, 아래쪽에 있을수록 그 이익에 비해 주가가 싸다.</p></div>
   <div class="fig"><div class="ttl">최근 1년 주가 흐름 (시작=100)</div><div class="chart" id="c-rel"></div></div></div>${T.text ? `<p>${esc(T.text)}</p>` : ''}
   ${srcs(fvDate(D) + ' · ' + LIVE_SRC)}`; },
   draw:(el, D, c) => { bindComp(el, D, c);
@@ -1353,9 +1353,9 @@ val:{html:(D, c) => { const L = liveVals(D, c), F = D.fx, V = D.val, fin = isFin
   ${V.pe_read ? `<p>${esc(V.pe_read)}</p>` : ''}
   ${canR ? `<h4>지금 주가에 담긴 기대</h4><div class="q">지금 주가가 '적정'하려면 ${esc(josa(D.ko, '이', '가'))} 버는 현금이 앞으로 얼마나 늘어야 할까?</div><p>${esc(RDCF_HOW + (F.equity_inv > 0 ? ' 순현금과 지분투자는 따로 뺐다.' : ' 순현금(또는 순차입금)은 따로 계산했다.'))}</p>
   <div class="ans"><span>지금 주가(${usd(c.px)})에 담긴 현금 창출 증가율</span><b>앞으로 5년간 연 ${gTxt(L.g)}</b></div>
-  <div class="fig"><div class="chart s" id="c-rd"></div><p class="note">선: 지금 주가가 가정하는 잉여현금흐름 경로(최근 1년 ${bil(F.fcf_ttm)}에서 출발).${V.fwd_fcf ? ' 음영: ' + esc(V.fwd_fcf.label || '회사 전망 기준') + ' 잉여현금흐름 범위.' : ''}</p></div>
+  <div class="fig"><div class="chart s" id="c-rd"></div><p class="note">선: 지금 주가가 전제로 하는 잉여현금흐름 추이(최근 1년 ${bil(F.fcf_ttm)}에서 출발).${V.fwd_fcf ? ' 음영: ' + esc(V.fwd_fcf.label || '회사 전망 기준') + ' 잉여현금흐름 범위.' : ''}</p></div>
   ${V.rdcf_read ? `<p>${esc(V.rdcf_read)}</p>` : ''}${V.rdcf_between ? `<div class="box"><b>행간</b><p style="margin:6px 0 0">${esc(V.rdcf_between)}</p></div>` : ''}`
-  : `${V.alt_read ? `<h4>${fin ? '은행·보험사는 어떻게 따져 보나' : '현금흐름으로 따져 보기 어려운 이유'}</h4><p>${esc(V.alt_read)}</p>` : ''}${V.rdcf_read ? `<p>${esc(V.rdcf_read)}</p>` : ''}${V.rdcf_between ? `<div class="box"><b>행간</b><p style="margin:6px 0 0">${esc(V.rdcf_between)}</p></div>` : ''}`}
+  : `${V.alt_read ? `<h4>${fin ? '은행·보험사는 어떻게 평가하나' : '현금흐름으로 평가하기 어려운 이유'}</h4><p>${esc(V.alt_read)}</p>` : ''}${V.rdcf_read ? `<p>${esc(V.rdcf_read)}</p>` : ''}${V.rdcf_between ? `<div class="box"><b>행간</b><p style="margin:6px 0 0">${esc(V.rdcf_between)}</p></div>` : ''}`}
   ${srcs('SEC EDGAR · ' + fvDate(D) + ' · ' + LIVE_SRC)}`; },
   draw:(el, D, c) => { const L = liveVals(D, c), F = D.fx; const pc = el.querySelector('#c-pe');
     if (pc) { const pb = D.pe_band.concat(L.pe ? [[c.bars.length ? c.bars[c.bars.length - 1][0] : '현재', L.pe]] : []); const mx = Math.max(...pb.map(x => x[1]), F.pe_p90 || 0);
@@ -1364,7 +1364,7 @@ val:{html:(D, c) => { const L = liveVals(D, c), F = D.fx, V = D.val, fin = isFin
     const f0 = F.fcf_ttm, g = L.g; const path = [f0]; let f = f0; for (let t = 1; t <= 10; t++) { const gg = t <= 5 ? g : g + (.03 - g) * (t - 5) / 5; f *= 1 + gg; path.push(f); }
     const fw = D.val.fwd_fcf; const okF = fw && isNum(fw.lo) && isNum(fw.hi) && fw.hi < f0 / 1e9 * 30 && fw.hi > f0 / 1e9 / 30;
     const mx = Math.max(...path.map(v => v / 1e9), okF ? fw.hi : 0);
-    lineChart(rd, {labels:['최근 1년', ...Array.from({length:10}, (_, i) => '+' + (i + 1) + '년')], series:[{name:'주가에 담긴 경로', values:path.map(v => v / 1e9), color:'var(--s1)', w:2.2}], ymin:0, ymax:mx * 1.1, yfmt:v => '$' + (mx < 8 ? v.toFixed(1) : Math.round(v)) + 'B', bands:okF ? [{lo:fw.lo, hi:fw.hi, label:fw.label || '전망 기준'}] : [], padR:150}); }},
+    lineChart(rd, {labels:['최근 1년', ...Array.from({length:10}, (_, i) => '+' + (i + 1) + '년')], series:[{name:'주가에 반영된 추이', values:path.map(v => v / 1e9), color:'var(--s1)', w:2.2}], ymin:0, ymax:mx * 1.1, yfmt:v => '$' + (mx < 8 ? v.toFixed(1) : Math.round(v)) + 'B', bands:okF ? [{lo:fw.lo, hi:fw.hi, label:fw.label || '전망 기준'}] : [], padR:150}); }},
 
 senti:{html:(D) => { const T = D.senti; queueMicrotask(() => briefLog(D.t));
   return `<div id="brieflog" class="blog" data-t="${esc(D.t)}"></div><h3>${esc(T.headline || '시장은 이 회사를 어떻게 보나')}</h3><p class="lede">${esc(T.lede)}</p>
@@ -1379,21 +1379,21 @@ senti:{html:(D) => { const T = D.senti; queueMicrotask(() => briefLog(D.t));
 tech:{html:(D, c) => { if (c.bars.length < 200) return c.bars.length >= 20 ? `<h3>상장 뒤 주가 흐름</h3><p class="lede">상장한 지 ${c.bars.length}거래일이라 200일 평균, 지지선, 1년 매물대는 아직 계산하지 않는다. 지금까지의 캔들과 20·50일 평균만 보여 준다.</p><div class="fig"><div class="ttl">상장 뒤 주가(캔들)와 20·50일 평균</div><div class="chart xl" id="c-px"></div></div>${srcs(LIVE_SRC)}` : '<h3>일봉 데이터를 불러오는 중이다</h3>'; const s = techStats(c.bars); const p = s.last; const gap = s.s50[s.L] - s.s200[s.L];
   const sp = supportMA(c.bars); const b = sp.best; const vp = volProfile(c.bars); const og = openGap(c.bars);
   const sel = S.maSel || (S.maSel = new Set([20, 50, 200])); if (b) sel.add(b.n);
-  const rsiT = s.r[s.L] < 30 ? 'RSI가 30 아래로, 지나치게 팔린 상태다.' : s.r[s.L] > 70 ? 'RSI가 70을 넘어, 지나치게 사들인 상태다.' : `RSI는 ${s.r[s.L].toFixed(0)}으로 과열도 침체도 아닌 구간이다.`;
-  const bT = b ? `지난 2년 동안 주가는 ${b.n}일 평균선 근처까지 내려왔다가 다시 오른 일이 ${b.touch}번 중 ${b.ok}번이었다. 이 선(지금 ${usd(b.now)})이 이 종목의 주요 지지선이다.` : '지난 2년 동안 뚜렷하게 반복해서 지지받은 이동평균선은 없다.';
-  return `<h3>${p < s.s200[s.L] ? '장기 평균선 아래에 있다' : p < s.s50[s.L] ? '장기 추세 위에서 쉬어 가는 중이다' : '단기·장기 평균선 위에 있다'}</h3>
-  <p class="lede">마지막 값 ${usd(p)}(${c.live ? '실시간' : '저장된 값'}) 기준으로 다시 계산했다. ${rsiT} ${bT}</p>
+  const rsiT = s.r[s.L] < 30 ? 'RSI가 30 아래여서 지나치게 팔린 상태다.' : s.r[s.L] > 70 ? 'RSI가 70을 넘어, 지나치게 사들인 상태다.' : `RSI는 ${s.r[s.L].toFixed(0)}으로 과열도 침체도 아닌 구간이다.`;
+  const bT = b ? `지난 2년 동안 주가가 ${b.n}일 평균선 근처까지 내려온 ${b.touch}번 가운데 ${b.ok}번은 다시 올랐다. 이 선(지금 ${usd(b.now)})이 이 종목의 주요 지지선이다.` : '지난 2년 동안 주가를 뚜렷하게 여러 번 받쳐 준 이동평균선은 없다.';
+  return `<h3>${p < s.s200[s.L] ? '장기 평균선 아래에 있다' : p < s.s50[s.L] ? '장기 추세 위에서 잠시 주춤하는 중이다' : '단기·장기 평균선 위에 있다'}</h3>
+  <p class="lede">마지막 주가 ${usd(p)}(${c.live ? '실시간' : '저장된 값'}) 기준으로 다시 계산했다. ${rsiT} ${bT}</p>
   ${kpis([['20일 평균', usd(s.s20[s.L]), '지금 주가 ' + pct((p / s.s20[s.L] - 1) * 100)], ['50일 평균', usd(s.s50[s.L]), '지금 주가 ' + pct((p / s.s50[s.L] - 1) * 100)], ['200일 평균', usd(s.s200[s.L]), '지금 주가 ' + pct((p / s.s200[s.L] - 1) * 100)], ['RSI(14)', s.r[s.L].toFixed(0), '30 아래 과매도, 70 위 과매수'], ['52주 범위', usd(s.lo, s.lo < 20 ? 2 : 0) + '~' + usd(s.hi, s.hi < 20 ? 2 : 0), '최저 대비 ' + pct((p / s.lo - 1) * 100, 0)]])}
-  <div class="fig"><div class="ttl">1년 주가(캔들)와 이동평균선${vp ? ` · 음영은 거래가 가장 많이 쌓인 ${usd(vp.lo, 0)}~${usd(vp.hi, 0)}` : ''}</div>
+  <div class="fig"><div class="ttl">1년 주가(캔들)와 이동평균선${vp ? ` · 음영은 거래가 가장 많이 몰린 ${usd(vp.lo, 0)}~${usd(vp.hi, 0)}` : ''}</div>
   <div class="machips" role="group" aria-label="이동평균선 고르기">${MA_SET.map(n => `<button type="button" class="mac" data-ma="${n}" aria-pressed="${sel.has(n)}"><i style="background:${MA_COL[n]}"></i>${n}일${b && b.n === n ? ' · 지지선' : ''}</button>`).join('')}</div>
   <div class="chart xl" id="c-px"></div></div>
   <div class="fig"><div class="ttl">RSI(14)</div><div class="chart s" id="c-rsi"></div></div>
-  <div class="grid2"><div><h4>지금 읽을 점</h4><ul class="dash">
+  <div class="grid2"><div><h4>지금 눈여겨볼 점</h4><ul class="dash">
    <li><b>추세</b>. ${gap < 0 ? `50일 평균(${usd(s.s50[s.L])})이 200일 평균(${usd(s.s200[s.L])}) 아래에 있다. 단기 흐름이 장기 흐름보다 약하다는 신호로, 흔히 '데드크로스'라 부른다.` : `50일 평균(${usd(s.s50[s.L])})이 200일 평균(${usd(s.s200[s.L])}) 위에 있다. 단기 흐름이 장기 흐름보다 강하다.`}</li>
-   <li><b>지지선</b>. ${b ? `${b.n}일선에서 ${b.touch}번 중 ${b.ok}번 반등했다(마지막 ${esc(b.lastD)}). 지금 주가는 이 선보다 ${pct((p / b.now - 1) * 100, 1)} ${p >= b.now ? '위' : '아래'}에 있다.${p < b.now ? ' 지지선 아래로 내려간 상태라, 이 선이 이제는 위에서 누르는 저항선이 될 수 있다.' : ''}` : '반복해서 반등한 이동평균선이 없어, 지지 가격대는 매물대와 최근 저점으로 판단하는 편이 낫다.'}</li>
-   <li><b>힘</b>. ${s.macd[s.L] > s.sig[s.L] ? 'MACD(단기·장기 평균의 차이)가 신호선 위에 있어 오르는 힘이 우세하다.' : 'MACD(단기·장기 평균의 차이)가 신호선 아래에 있어 내리는 힘이 우세하다.'}</li>
-   <li><b>흔들림</b>. 최근 14일 하루 평균 움직임이 ${usd(s.atr)}로 주가의 ${(s.atr / p * 100).toFixed(1)}%다.</li>
-   ${vp ? `<li><b>매물대</b>. 1년 동안 거래가 가장 많이 쌓인 가격대는 ${usd(vp.lo, 0)}~${usd(vp.hi, 0)}다. 지금 주가는 그 ${p > vp.hi ? '위에 있어, 내려올 때 받쳐 주는 가격대가 될 수 있다' : p < vp.lo ? '아래에 있어, 오를 때 본전 매물이 나오기 쉬운 가격대다' : '안에 있다'}.</li>` : ''}
+   <li><b>지지선</b>. ${b ? `${b.n}일선에서 ${b.touch}번 중 ${b.ok}번 반등했다(마지막 ${esc(b.lastD)}). 지금 주가는 이 선보다 ${pct((p / b.now - 1) * 100, 1)} ${p >= b.now ? '위' : '아래'}에 있다.${p < b.now ? ' 지지선 아래로 내려간 상태라, 이 선이 이제는 위쪽 저항선이 될 수 있다.' : ''}` : '반복해서 반등한 이동평균선이 없어, 지지 가격대는 매물대와 최근 저점으로 판단하는 편이 낫다.'}</li>
+   <li><b>힘</b>. ${s.macd[s.L] > s.sig[s.L] ? 'MACD(단기·장기 평균의 차이)가 신호선 위에 있어 상승세가 우세하다.' : 'MACD(단기·장기 평균의 차이)가 신호선 아래에 있어 하락세가 우세하다.'}</li>
+   <li><b>변동성</b>. 최근 14일 하루 평균 움직임이 ${usd(s.atr)}로 주가의 ${(s.atr / p * 100).toFixed(1)}%다.</li>
+   ${vp ? `<li><b>매물대</b>. 1년 동안 거래가 가장 많이 몰린 가격대는 ${usd(vp.lo, 0)}~${usd(vp.hi, 0)}다. 지금 주가는 그 ${p > vp.hi ? '위에 있어, 내려올 때 받쳐 주는 가격대가 될 수 있다' : p < vp.lo ? '아래에 있어, 오를 때 본전 매물이 나오기 쉬운 가격대다' : '안에 있다'}.</li>` : ''}
    ${og ? `<li><b>빈 구간</b>. ${esc(mdK(og.d))} 주가가 ${og.up ? '전 거래일 고가' : '전 거래일 저가'}보다 ${og.up ? '높은' : '낮은'} ${usd(og.open)}에서 시작해 ${usd(og.a)}~${usd(og.b)} 사이에 거래가 없는 구간이 남았다. 이런 구간은 나중에 다시 메워지는 경우가 많다.</li>` : ''}</ul></div>
   <div><h4>용어</h4><dl class="kv">${TECH_NOTES.map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></div></div>
   ${srcs(LIVE_SRC + ' · ' + fvDate(D))}`; },
@@ -1408,16 +1408,16 @@ cal:{html:(D) => { const {up: cal, past} = calSplit(D); const nR = cal.filter(x 
   return `<h3>앞으로 볼 일정</h3><p class="lede">위험을 점검할 일정 ${nR}건, 성장을 확인할 일정 ${nG}건이다.${cal[0] ? ` 가장 가까운 일정은 ${esc(cal[0][0])}의 ${esc(josa(cal[0][1], '이다', '다'))}.` : ''}</p>
   <div class="legend"><span><i style="background:var(--down)"></i>위험 점검</span><span><i style="background:var(--brand)"></i>성장 확인</span><span><i style="background:#8c96a1"></i>참고</span></div>
   <ul class="cal">${cal.map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><div><span>${esc(x[1])}</span>${x[2] ? `<p>${esc(x[2])}</p>` : ''}</div></li>`).join('')}</ul>
-  ${past.length ? `<details class="calpast"><summary>지난 일정 ${past.length}건 — 날짜가 지났다. 결과는 다음 보고서 손질 때 반영한다</summary><ul class="cal">${past.map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><div><span>${esc(x[1])}</span>${x[2] ? `<p>${esc(x[2])}</p>` : ''}</div></li>`).join('')}</ul></details>` : ''}
+  ${past.length ? `<details class="calpast"><summary>지난 일정 ${past.length}건 — 날짜가 지났다. 결과는 다음에 보고서를 고칠 때 반영한다</summary><ul class="cal">${past.map(x => `<li class="${x[3]}"><b>${esc(x[0])}</b><div><span>${esc(x[1])}</span>${x[2] ? `<p>${esc(x[2])}</p>` : ''}</div></li>`).join('')}</ul></details>` : ''}
   ${srcLine(D, /보도|공시/)}`; }},
 
-src:{html:(D) => `<h3>출처와 용어</h3><p class="lede">분기 실적과 서술은 ${esc(D.meta.written)} 작성 기준이다. 주가·시가총액·배수·기술 지표는 화면을 열 때마다 새 시세로 다시 계산한다.</p>
+src:{html:(D) => `<h3>출처와 용어</h3><p class="lede">분기 실적과 설명 글은 ${esc(D.meta.written)} 작성 기준이다. 주가·시가총액·배수·기술 지표는 화면을 열 때마다 새 시세로 다시 계산한다.</p>
   ${(D.sources || []).map(([g, list]) => `<h4>${esc(g)}</h4><div class="srcs">${(list || []).map(([t, u]) => u && /^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join('')}</div>`).join('')}
   <h4>용어 풀이</h4><dl class="kv gl">${(D.glossary || []).map(x => `<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
   <p class="note jt">이 화면은 공개 자료를 정리한 정보 제공용이며 특정 증권의 매수·매도를 권하지 않는다. 목표가와 투자 의견을 내지 않는다.</p>`},
 };
-const VSIMPLE = [['P/E(주가수익비율)', '주가가 1년 이익의 몇 배인지 나타낸다. 낮을수록 이익에 비해 싸다는 뜻이다.'], ['선행 P/E', "같은 계산을 '내년 예상 이익'으로 한 값이다. 이익이 빠르게 느는 회사일수록 이 값이 훨씬 낮게 나온다."]];
-const VSIMPLE_FIN = [['P/B(주가순자산비율)', '주가가 장부상 순자산(자산에서 빚을 뺀 값)의 몇 배인지 나타낸다. 은행·보험사는 자산 대부분이 돈이라 이 값을 많이 본다.'], ['ROE(자기자본이익률)', '주주가 맡긴 돈(순자산)으로 1년에 얼마를 벌었는지 나타낸다. ROE가 높을수록 P/B가 높아도 설명이 된다.']];
+const VSIMPLE = [['P/E(주가수익비율)', '주가가 1년 이익의 몇 배인지 나타낸다. 낮을수록 이익에 비해 싸다는 뜻이다.'], ['선행 P/E', "'내년 예상 이익'으로 똑같이 계산한 수치다. 이익이 빠르게 느는 회사일수록 이 수치가 훨씬 낮게 나온다."]];
+const VSIMPLE_FIN = [['P/B(주가순자산비율)', '주가가 장부상 순자산(자산에서 빚을 뺀 금액)의 몇 배인지 나타낸다. 은행·보험사는 자산 대부분이 돈이라 이 지표를 많이 본다.'], ['ROE(자기자본이익률)', '주주가 맡긴 돈(순자산)으로 1년에 얼마를 벌었는지 나타낸다. ROE가 높을수록 P/B가 높아도 그럴 만하다고 본다.']];
 const RDCF_HOW = '회사 가치는 앞으로 벌어들일 현금을 지금 가치로 바꿔 더한 값이다. 이 계산을 거꾸로 풀면 지금 주가에 담긴 성장률이 나온다. 기대수익률은 연 10%로 잡았다. 성장률은 6~10년 차에 점차 낮아지고, 그 뒤로는 경제 성장 수준(연 3%)에 머문다고 가정했다.';
 
 /* ---------- 캔들·실적 차트 ---------- */
@@ -1541,11 +1541,11 @@ async function buildPDF() {
 }
 function fileName() { const d = new Date().toISOString().slice(0, 10).replace(/-/g, ''); return S.route.home ? `미국초거대기업TOP100_${d}.pdf` : `${S.route.co}_기업분석_${d}.pdf`; }
 async function savePDF(share) {
-  if (!S.dl && !STATIC) { toast('이 화면에서는 파일 저장을 쓸 수 없다.', 4500); return; }
+  if (!S.dl && !STATIC) { toast('이 화면에서는 파일을 저장할 수 없습니다.', 4500); return; }
   if (!S.dl) { $('#busy').style.display = 'flex'; try { const blob = await buildPDF(); $('#busy').style.display = 'none'; const f = new File([blob], fileName(), {type:'application/pdf'});
     if (share && navigator.canShare && navigator.canShare({files:[f]})) { try { await navigator.share({files:[f], title:fileName()}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('PDF를 내려받았다.'); }
-    catch (e) { $('#busy').style.display = 'none'; toast('PDF를 만들지 못했다. 인터넷 연결을 확인해 주세요.', 4500); } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('PDF를 내려받았습니다.'); }
+    catch (e) { $('#busy').style.display = 'none'; toast('PDF를 만들지 못했습니다. 인터넷 연결을 확인해 주세요.', 4500); } return; }
   $('#busy').style.display = 'flex';
   try { const blob = await buildPDF(); $('#busy').style.display = 'none'; await S.dl.save({filename:fileName(), data:blob}); toast('PDF를 저장했습니다.'); }
   catch (e) { $('#busy').style.display = 'none'; const c = e && e.code; if (c === 'declined') toast('저장을 취소했습니다.'); else if (c === 'rate_limited') toast('이미 저장 창이 열려 있습니다. 잠시 뒤 다시 시도해 주세요.'); else if (c === 'too_large') toast('파일이 너무 큽니다.'); else toast('PDF를 만들지 못했습니다' + (c ? ` (${c})` : '. 인터넷 연결을 확인해 주세요.'), 4500); }
@@ -1591,7 +1591,7 @@ async function openAdmin(change) {
   const m = $('#adm'); const rec = change ? null : (STATIC ? S.adminRec : (S.adminRec !== undefined ? S.adminRec : (S.adminRec = await dbGet('admin/pass'))));
   const setup = !rec;
   m.innerHTML = `<div class="in" role="dialog" aria-modal="true" aria-label="관리자 모드"><h3 style="margin-top:0">${setup ? (change ? '비밀번호 바꾸기' : '관리자 비밀번호 정하기') : '관리자 모드'}</h3>
-    <p class="note jt">${setup ? (STATIC ? '새 비밀번호를 두 번 넣으면 깃허브 이슈 창이 열린다. 저장소 주인 계정으로 로그인한 상태에서 그대로 제출하면 1~2분 뒤 설정된다. 비밀번호 자체는 저장하지 않고, 되돌릴 수 없는 해시만 저장한다.' : '새 비밀번호를 두 번 넣는다. 비밀번호 자체는 저장하지 않고, 되돌릴 수 없는 해시만 데이터베이스에 저장한다.') : '관리자만 기업을 목록에 추가하거나 상세 분석을 요청할 수 있다.'}</p>
+    <p class="note jt">${setup ? (STATIC ? '새 비밀번호를 두 번 입력하면 깃허브 이슈 창이 열린다. 저장소 주인 계정으로 로그인한 상태에서 그대로 제출하면 1~2분 뒤 설정된다. 비밀번호 자체는 저장하지 않고, 되돌릴 수 없는 해시만 저장한다.' : '새 비밀번호를 두 번 입력한다. 비밀번호 자체는 저장하지 않고, 되돌릴 수 없는 해시만 데이터베이스에 저장한다.') : '관리자만 기업을 목록에 추가하거나 상세 분석을 요청할 수 있다.'}</p>
     <input type="password" id="admP1" autocomplete="${setup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호">
     ${setup ? '<input type="password" id="admP2" autocomplete="new-password" placeholder="한 번 더" aria-label="비밀번호 확인">' : ''}
     <p class="note" id="admMsg" style="min-height:1.4em;margin:4px 0"></p>
@@ -1601,8 +1601,8 @@ async function openAdmin(change) {
   $('#admX').onclick = close; m.onclick = e => { if (e.target === m) close(); };
   const chg = $('#admChg'); if (chg) chg.onclick = () => { if (!S.admin) { $('#admMsg').textContent = '먼저 지금 비밀번호로 들어온 뒤 바꿀 수 있다.'; return; } openAdmin(true); };
   const go = async () => { const msg = $('#admMsg'); const pw = p1.value;
-    if (pw.length < 8) { msg.textContent = '8자 이상으로 넣는다.'; return; }
-    if (setup) { if (pw !== $('#admP2').value) { msg.textContent = '두 비밀번호가 다르다.'; return; }
+    if (pw.length < 8) { msg.textContent = '8자 이상 입력한다.'; return; }
+    if (setup) { if (pw !== $('#admP2').value) { msg.textContent = '두 비밀번호가 서로 다르다.'; return; }
       msg.textContent = '해시를 만드는 중…'; const salt = hexOf(crypto.getRandomValues(new Uint8Array(16))); const hash = await passHash(pw, salt);
       if (STATIC) { ghIssue('[TOP100] SETPASS', `${salt}:${hash}:${ADM_IT}\n\n(이 줄 위의 값은 비밀번호가 아니라 되돌릴 수 없는 해시다. 그대로 제출한다.)`); close(); toast('이슈 창을 열었다. 저장소 주인 계정으로 제출하면 1~2분 뒤 새 비밀번호로 들어올 수 있다.', 7000); return; }
       const rec = {salt, hash, it:ADM_IT, at:now().toISOString()}; const ok = await dbSet('admin/pass', rec);
@@ -1626,7 +1626,7 @@ async function adminDo(cmd, t) {
 function pickCompany(t) {
   $('#sres').style.display = 'none'; $('#q').value = '';
   const inList = (S.rankList || S.top.map(r => r.t)).includes(t) || (S.custom[t] && activeCustom().includes(S.custom[t]));
-  if (inList || !S.admin) { if (!inList) toast('목록에 추가는 관리자만 할 수 있다. 기본 정보만 보여 준다.', 4200); location.hash = 'co-' + t.toLowerCase(); return; }
+  if (inList || !S.admin) { if (!inList) toast('목록 추가는 관리자만 할 수 있다. 기본 정보만 보여 준다.', 4200); location.hash = 'co-' + t.toLowerCase(); return; }
   if (STATIC) { adminDo('ADD', t); location.hash = 'co-' + t.toLowerCase(); return; }
   addCompany(t);
 }
@@ -1644,7 +1644,7 @@ async function boot() {
   const [db, mcp, dl, user] = await Promise.all([use('db'), use('mcp'), use('downloads'), use('user')]);
   S.db = db; S.mcp = mcp; S.dl = dl; S.canWrite = true;
   try { if (user && user.can) { const w = await user.can('data.write'); if (w === false) S.canWrite = false; } } catch (e) {}
-  if (!dl) { $('#save').title = '이 화면에서는 저장을 쓸 수 없습니다'; }
+  if (!dl) { $('#save').title = '이 화면에서는 저장할 수 없습니다'; }
   if (db) {
     const [q, meta, cs] = await Promise.all([dbGet('quotes/latest'), dbGet('meta/universe'), db.collection('custom').get().catch(() => null)]);
     if (q) S.quotes = q;
@@ -1654,11 +1654,11 @@ async function boot() {
     if (!meta) dbSet('meta/universe', S.meta);
     syncReports();
     S.adminRec = await dbGet('admin/pass'); restoreAdmin();
-    setStatus(q ? '' : '', q ? `저장된 값 <b>${kstStamp(q.asOf)}</b>` : '스냅샷');
+    setStatus(q ? '' : '', q ? `저장된 시세 <b>${kstStamp(q.asOf)}</b>` : '스냅샷');
     render();
   }
   if (mcp) { await monthlyRerank(); if (S.route.home) refreshQuotes(false); }
-  else setStatus('', S.quotes ? `저장된 값 <b>${qStamp()}</b>` : '스냅샷');
+  else setStatus('', S.quotes ? `저장된 시세 <b>${qStamp()}</b>` : '스냅샷');
 }
 $('#save').onclick = () => savePDF(false);
 $('#share').onclick = () => { $('#sheet').style.display = 'block'; };
