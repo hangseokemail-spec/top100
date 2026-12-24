@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T16:20+09:00",
+ "at": "2026-12-24T19:39+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -621,7 +621,7 @@
   }
  },
  "pool_asof": {
-  "earnings_cal": "2026-12-24 14:16 KST",
+  "earnings_cal": "2026-12-24 18:40 KST",
   "fh_reco": "2026-12-20 13:41 KST",
   "fh_insider": "2026-12-20 13:43 KST",
   "insider_signal": "2026-12-23 21:26 KST",
