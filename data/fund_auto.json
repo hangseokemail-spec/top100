@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T20:30+09:00",
+ "at": "2026-12-24T23:51+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -612,12 +612,12 @@
   "sg": {
    "n": 12,
    "median_abs": 0.0,
-   "max_abs": 3.6
+   "max_abs": 0.0
   },
   "sq": {
    "n": 13,
    "median_abs": 0.0,
-   "max_abs": 0.08
+   "max_abs": 0.0
   }
  },
  "pool_asof": {
