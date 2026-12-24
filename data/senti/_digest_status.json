@@ -1,19 +1,7 @@
 {
  "ok": true,
- "n": 8,
- "done": [
-  "ASML",
-  "AVGO",
-  "BAC",
-  "CAT",
-  "CRWD",
-  "ORCL",
-  "SKHY",
-  "SPCX"
- ],
- "errors": [],
- "usd": 0.1495,
- "model": "claude-sonnet-5-6",
+ "n": 0,
+ "why": "요약할 기업 없음",
  "at": "2026-12-24T11:08+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
