@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T20:42+09:00",
+ "at": "2026-12-26T01:46+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -96,13 +96,6 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "SKHY": {
-   "sq": "회사 발표·Yahoo",
-   "sg": "회사 발표·Yahoo",
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "shv": "us_short"
-  },
   "MU": {
    "recd": "fh_reco",
    "ins": "fh_insider",
@@ -110,7 +103,9 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "JPM": {
+  "SKHY": {
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -119,6 +114,11 @@
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "JPM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
    "shv": "us_short"
   },
   "AMD": {
@@ -145,18 +145,18 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "ASML": {
-   "sq": "회사 발표·Yahoo",
-   "sg": "회사 발표·Yahoo",
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "shv": "us_short"
-  },
   "CSCO": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "ins30": "insider_signal",
    "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "ASML": {
+   "sq": "회사 발표·Yahoo",
+   "sg": "회사 발표·Yahoo",
+   "recd": "fh_reco",
+   "ins": "fh_insider",
    "shv": "us_short"
   },
   "ABBV": {
@@ -277,13 +277,32 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "TXN": {
+  "TMO": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "ins30": "insider_signal",
+   "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "CAT": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "CAT": {
+  "NFLX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "IBM": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "TXN": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
@@ -296,29 +315,10 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "TMO": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "ins30": "insider_signal",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
-  "NFLX": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
   "CRWD": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "ins30": "insider_signal",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
-  "IBM": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
    "f4": "insider_board",
    "shv": "us_short"
   },
@@ -354,13 +354,13 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "AMAT": {
+  "GS": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "GS": {
+  "AMAT": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
@@ -391,16 +391,16 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "LRCX": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "shv": "us_short"
-  },
   "DELL": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "ins30": "insider_signal",
    "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "LRCX": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
    "shv": "us_short"
   },
   "GEV": {
@@ -417,6 +417,12 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
+  "VZ": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "f4": "insider_board",
+   "shv": "us_short"
+  },
   "BABA": {
    "sq": "회사 발표·Yahoo",
    "sg": "회사 발표·Yahoo",
@@ -424,18 +430,7 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "VZ": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
   "AXP": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "shv": "us_short"
-  },
-  "MCD": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
@@ -447,14 +442,21 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
+  "MCD": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "shv": "us_short"
+  },
   "ARM": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "BHP": {
+  "WELL": {
    "recd": "fh_reco",
    "ins": "fh_insider",
+   "ins30": "insider_signal",
+   "f4": "insider_board",
    "shv": "us_short"
   },
   "APH": {
@@ -463,11 +465,9 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "WELL": {
+  "BHP": {
    "recd": "fh_reco",
    "ins": "fh_insider",
-   "ins30": "insider_signal",
-   "f4": "insider_board",
    "shv": "us_short"
   },
   "PEP": {
@@ -493,12 +493,6 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "KLAC": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
   "BLK": {
    "recd": "fh_reco",
    "ins": "fh_insider",
@@ -510,14 +504,20 @@
    "f4": "insider_board",
    "shv": "us_short"
   },
-  "NVO": {
+  "KLAC": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "f4": "insider_board",
+   "shv": "us_short"
+  },
+  "TD": {
    "sq": "회사 발표·Yahoo",
    "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "TD": {
+  "NVO": {
    "sq": "회사 발표·Yahoo",
    "sg": "회사 발표·Yahoo",
    "recd": "fh_reco",
@@ -560,16 +560,16 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "SCHW": {
-   "recd": "fh_reco",
-   "ins": "fh_insider",
-   "f4": "insider_board",
-   "shv": "us_short"
-  },
   "APP": {
    "recd": "fh_reco",
    "ins": "fh_insider",
    "ins30": "insider_signal",
+   "shv": "us_short"
+  },
+  "SCHW": {
+   "recd": "fh_reco",
+   "ins": "fh_insider",
+   "f4": "insider_board",
    "shv": "us_short"
   },
   "SAN": {
@@ -603,8 +603,8 @@
    "ins": "fh_insider",
    "shv": "us_short"
   },
-  "ISRG": {
-   "ins30": "insider_signal",
+  "PFE": {
+   "f4": "insider_board",
    "shv": "us_short"
   }
  },
@@ -719,20 +719,20 @@
     "2026-09-30": 271519000000.0
    }
   },
-  "NVO": {
-   "ccy": "DKK",
-   "end": "2026-09-30",
-   "sq": 5.63,
-   "src": "회사 발표·Yahoo",
-   "sg": 5.72,
-   "q": {}
-  },
   "TD": {
    "ccy": "CAD",
    "end": "2026-10-31",
    "sq": 8.06,
    "src": "회사 발표·Yahoo",
    "sg": -2.61,
+   "q": {}
+  },
+  "NVO": {
+   "ccy": "DKK",
+   "end": "2026-09-30",
+   "sq": 5.63,
+   "src": "회사 발표·Yahoo",
+   "sg": 5.72,
    "q": {}
   },
   "SAN": {
