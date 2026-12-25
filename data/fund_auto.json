@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T01:41+09:00",
+ "at": "2026-12-25T10:05+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -337,7 +337,6 @@
   "AMGN": {
    "recd": "fh_reco",
    "ins": "fh_insider",
-   "f4": "insider_board",
    "shv": "us_short"
   },
   "RY": {
@@ -500,7 +499,6 @@
   "BLK": {
    "recd": "fh_reco",
    "ins": "fh_insider",
-   "f4": "insider_board",
    "shv": "us_short"
   },
   "TMUS": {
@@ -557,7 +555,6 @@
   "DHR": {
    "recd": "fh_reco",
    "ins": "fh_insider",
-   "f4": "insider_board",
    "shv": "us_short"
   },
   "SCHW": {
@@ -621,11 +618,11 @@
   }
  },
  "pool_asof": {
-  "earnings_cal": "2026-12-24 18:40 KST",
+  "earnings_cal": "2026-12-25 07:51 KST",
   "fh_reco": "2026-12-20 13:41 KST",
   "fh_insider": "2026-12-20 13:43 KST",
   "insider_signal": "2026-12-23 21:26 KST",
-  "insider_board": "2026-12-24T14:23+09:00",
+  "insider_board": "2026-12-25T03:17+09:00",
   "us_short": "2026-12-23T21:29+09:00"
  },
  "local": {
