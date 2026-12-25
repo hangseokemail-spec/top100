@@ -248,6 +248,7 @@ details{margin:16px 0}summary{cursor:pointer;font-weight:600;min-height:40px;dis
 .defs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.defs div{background:var(--bg2);padding:10px 12px;font-size:14px}.defs b{display:block}.defs span{color:var(--ink2);text-align:justify;display:block}
 .q{font-size:17px;font-weight:600;border-left:4px solid var(--brand);padding:4px 0 4px 12px;margin:6px 0 10px}
 .ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;background:var(--brand-bar);color:#fff;padding:14px 18px;margin:10px 0}.ans span{font-size:14px;color:#c9d2dc}.ans b{font-size:24px}
+.rn{list-style:none;margin:8px 0 18px;padding:0;border-top:1px solid var(--rule)}.rn li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}.rn p{margin:0}.rn small{white-space:nowrap}.rn-k{font-weight:700;color:var(--ink2,#555)}@media(max-width:640px){.rn li{grid-template-columns:60px minmax(0,1fr)}.rn small{grid-column:2;white-space:normal}}
 .blog{margin:0 0 18px}.blog .tl li p{margin:4px 0}.blog-mean{color:var(--ink2,#555);font-size:.94em}.blog-empty{margin:0 0 14px}
 .tl{list-style:none;padding:0;margin:6px 0 14px;border-left:2px solid var(--rule2)}.tl li{position:relative;padding:0 0 10px 18px}.tl li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
 .tl b{font-variant-numeric:tabular-nums}.tl p{margin:2px 0 0}
@@ -441,6 +442,14 @@ async function briefLog(t) {
   ${d.digest && d.digest.text ? `<p class="lede">${esc(d.digest.text)} <small class="note">(${esc(d.digest.asof || '')} 정리)</small></p>` : ''}
   <ol class="tl">${L.slice(0, 8).map(row).join('')}</ol>${more ? `<details><summary class="note">지난 기록 ${L.length - 8}건 더 보기</summary><ol class="tl">${L.slice(8).map(row).join('')}</ol></details>` : ''}
   <p class="note">브리프가 이미 조사한 글을 날짜별로 모았다(따로 조사하지 않음). 아래는 실적 발표 때 정리한 시장의 시각이다.</p><hr>`;
+}
+/* 증권사 리포트에서 받아들인 내용 — 2026-12-25 석스님 "리포트 내용 중 기업에 대한 부분 중 수용할 만한 것들은 들어가야지" · 서버 report-claims(허브 core/reports/claims.py)가 data/report_notes.json을 만듦. 받아들인 것이 없는 회사는 칸을 그리지 않는다 */
+let RNOTES = null;
+async function reportNotes(t) {
+  if (RNOTES === null) { try { const r = await fetch('data/report_notes.json', {cache:'no-cache'}); if (r.ok) RNOTES = await r.json(); } catch (e) {} }
+  const box = document.getElementById('rnotes'); if (!box || box.dataset.t !== t) return;
+  const L = ((RNOTES || {}).companies || {})[t] || []; if (!L.length) return;
+  box.innerHTML = `<h4>증권사 리포트에서 새로 본 것</h4><ul class="rn">${L.map(x => `<li><span class="rn-k">${esc(x.part)}</span><p>${esc(x.line)}</p><small class="note">${esc(x.broker || '')} ${esc(perDate(x.date))} · ${x.kind === '사실' ? '사실' : x.kind === '전망' ? '전망' : '증권사 의견'}${x.lean === '좋게' ? ' · 회사에 유리' : x.lean === '나쁘게' ? ' · 회사에 불리' : ''}</small></li>`).join('')}</ul>`;
 }
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isNum = v => typeof v === 'number' && isFinite(v);
@@ -1277,12 +1286,13 @@ grow:{html:(D) => { const G = D.growth; const has = (D.annual || []).length || (
     const hi = Math.max(...a.map(x => x.rev || 0), G.ann_ref ? G.ann_ref.v : 0); const ef = a.findIndex(x => x.est);
     barChart(ch, {cats:a.map(x => x.l), stacked:false, totals:true, estFrom:ef >= 0 ? ef : null, yfmt:axB(D, hi), series:[{name:'매출', values:a.map(x => x.rev), color:'var(--s1)'}], refs:G.ann_ref && isNum(G.ann_ref.v) ? [{i:a.length - 1, v:G.ann_ref.v, label:G.ann_ref.label}] : []}); }},
 
-mvr:{html:(D) => { const M = D.mvr;
+mvr:{html:(D) => { const M = D.mvr; queueMicrotask(() => reportNotes(D.t));
   return `<h3>무엇이 회사를 지켜 주고, 무엇이 위협하나</h3><p class="lede">${esc(M.lede)}</p>
   <div class="mvr-h"><span class="m">강점</span><span class="r">위험</span></div>
   ${(M.pairs || []).map((x, i) => `<div class="mvr"><div class="mc"><div class="no">${i + 1}</div><h5>${esc(x.moat)}</h5><p>${esc(x.moat_how)}</p>${x.moat_proof ? `<p class="note"><b>근거</b> ${esc(x.moat_proof)}</p>` : ''}</div><div class="vs">vs</div><div class="rc"><h5>${esc(x.risk)} ${lvl(x.level || '중간')}</h5><p>${esc(x.risk_how)}</p></div></div>`).join('')}
   <h4>그 밖의 위험</h4><div class="rlist">${(M.extra_risks || []).map(x => `<div class="rc"><h5>${esc(x.name)} ${lvl(x.level || '중간')}</h5><p>${esc(x.text)}</p></div>`).join('')}</div>
   ${M.balance ? `<div class="box"><b>반대로 작용하는 요인</b><p style="margin:6px 0 0">${esc(M.balance)}</p></div>` : ''}
+  <div id="rnotes" data-t="${esc(D.t)}"></div>
   ${srcLine(D, /공시|보도/)}`; }},
 
 res:{html:(D) => { const R = D.results; const ms = R.margin || {};
