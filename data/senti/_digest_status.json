@@ -1,17 +1,13 @@
 {
  "ok": true,
- "n": 5,
+ "n": 1,
  "done": [
-  "BAC",
-  "GOOGL",
-  "GS",
-  "META",
-  "NVDA"
+  "AMZN"
  ],
  "errors": [],
- "usd": 0.1078,
+ "usd": 0.0091,
  "model": "claude-sonnet-5-6",
- "at": "2026-12-25T08:42+09:00",
+ "at": "2026-12-25T10:06+09:00",
  "keys": [
   "ANTHROPIC_API_KEY",
   "ANTHROPIC_API_KEY_B"
