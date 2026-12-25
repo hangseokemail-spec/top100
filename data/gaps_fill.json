@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T13:55+09:00",
+ "at": "2026-12-26T01:47+09:00",
  "_설명": "허브 core/tools/fill_gaps.py top100 — 빈 칸을 공동 풀·계산·series:sec·시세 풀로 채운 칸(src·asof)과, 원래 없는 값(na)·원천 없음(blocked)·원인 미확인(open). 값을 지어내지 않음.",
  "filled": [
   {
@@ -159,6 +159,11 @@
    "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
   },
   {
+   "t": "NFLX",
+   "field": "dy",
+   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
    "t": "HSBC",
    "field": "eve",
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
@@ -167,11 +172,6 @@
    "t": "HSBC",
    "field": "gm",
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "t": "NFLX",
-   "field": "dy",
-   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
    "t": "CRWD",
@@ -249,14 +249,14 @@
    "why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
   },
   {
-   "t": "MCD",
-   "field": "roe",
-   "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
-  },
-  {
    "t": "GILD",
    "field": "pe",
    "why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "t": "MCD",
+   "field": "roe",
+   "why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
   },
   {
    "t": "ARM",
@@ -312,11 +312,6 @@
    "t": "SONY",
    "field": "pe",
    "why": "적자(EPS≤0) — PER 없음"
-  },
-  {
-   "t": "ISRG",
-   "field": "dy",
-   "why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   }
  ],
  "blocked": [
@@ -453,14 +448,14 @@
    "why": "Finviz 빈 값 — 원인 미확인"
   },
   {
-   "t": "ISRG",
+   "t": "PFE",
    "field": "exch",
    "why": "Finviz 빈 값 — 원인 미확인"
   }
  ],
  "count": {
   "filled": 2,
-  "na": 60,
+  "na": 59,
   "blocked": 24,
   "open": 3
  }
