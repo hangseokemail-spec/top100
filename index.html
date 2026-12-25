@@ -449,7 +449,7 @@ async function reportNotes(t) {
   if (RNOTES === null) { try { const r = await fetch('data/report_notes.json', {cache:'no-cache'}); if (r.ok) RNOTES = await r.json(); } catch (e) {} }
   const box = document.getElementById('rnotes'); if (!box || box.dataset.t !== t) return;
   const L = ((RNOTES || {}).companies || {})[t] || []; if (!L.length) return;
-  box.innerHTML = `<h4>증권사 리포트에서 새로 본 것</h4><ul class="rn">${L.map(x => `<li><span class="rn-k">${esc(x.part)}</span><p>${esc(x.line)}</p><small class="note">${esc(x.broker || '')} ${esc(perDate(x.date))} · ${x.kind === '사실' ? '발표된 숫자' : x.kind === '전망' ? '전망' : '증권사 의견'}${x.lean === '좋게' ? ' · 회사에 유리' : x.lean === '나쁘게' ? ' · 회사에 불리' : ''}</small></li>`).join('')}</ul>`;
+  box.innerHTML = `<h4>증권사 리포트에서 새로 본 것</h4><ul class="rn">${L.map(x => `<li><span class="rn-k">${esc(x.part)}</span><p>${esc(x.line)}</p><small class="note">${esc(x.broker || '')} ${esc(perDate(x.date))} · ${x.kind === '사실' ? '사실' : x.kind === '전망' ? '전망' : '증권사 의견'}${x.lean === '좋게' ? ' · 회사에 유리' : x.lean === '나쁘게' ? ' · 회사에 불리' : ''}</small></li>`).join('')}</ul>`;
 }
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isNum = v => typeof v === 'number' && isFinite(v);
