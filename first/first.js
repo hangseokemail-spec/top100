@@ -6,7 +6,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const txt = (x, y, s, c = '', a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
 const rect = (x, y, w, h, c) => `<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h, 0).toFixed(1)}"/>`;
 const axis = (w, y) => `<line class="ax" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`;
-const num = (v, u) => { const a = Math.abs(v); if (u === '만' && a >= 1e4) return num(Math.round(v / 1e3) / 10, '억'); return (v < 0 ? '−' : '') + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a).toLocaleString('ko')) + u; };   // 10보다 작으면 소수 한 자리
+const NUM = (v, u) => { const a = Math.abs(v); if (u === '만' && a >= 1e4) return NUM(Math.round(v / 1e3) / 10, '억'); return (v < 0 ? '−' : '') + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a).toLocaleString('ko')) + u; };   // 10보다 작으면 소수 한 자리
+const num = NUM;
 const wide = (s, big) => [...s].reduce((n, c) => n + (c > '가' ? .92 : /[.,]/.test(c) ? .3 : .62), 0) * (big ? 22 : 14);                          // 글자가 차지할 너비
 const hit = (x1, s1, x2, s2) => Math.abs(x1 - x2) < (wide(s1, true) + wide(s2)) / 2 + 6;
 const last = (a, n) => a.slice(-n);
@@ -27,6 +28,8 @@ function months(ms, x, y) {
 const DRAW = {
   // 갈수록 커지거나 줄어드는 한 가지 값
   columns(c, w, h, tone, floor) {
+    if (c.unit === '만' && Math.max(...c.values) >= 1e4) c = { ...c, values: c.values.map(v => v / 1e4), unit: '억', two: true };     // 만과 억이 섞이면 모두 억으로, 소수 둘째 자리까지
+    const num = (v, u) => c.two ? v.toFixed(2) + u : NUM(v, u);
     const n = fit(w, c.values.length), v = last(c.values, n), ms = last(c.months, n), y0 = floor;
     const step = w / n, bw = Math.min(step * .68, 90), x = i => i * step + step / 2;
     const end = num(v[n - 1], c.unit), xe = edge(x(n - 1), wide(end, true) / 2 + 2, w), near = hit(xe, end, x(n - 2), num(v[n - 2], c.unit));
@@ -71,6 +74,7 @@ const DRAW = {
       o += rect(x(i) - bw / 2, a > 0 ? floor - a * k : floor, bw, Math.abs(a) * k, L ? t[0] : 'old');
       o += txt(x(i), a > 0 ? floor - a * k - 8 : floor - a * k + 21, s, L ? 'big ' + t[1] : 'mid') + txt(x(i), a > 0 ? floor + 20 : floor - 8, c.names[i], L ? 'b' : '');
     });
+    if (v[n - 1] < 0 && floor - v[n - 1] * k + 41 < h) o += txt(x(n - 1), floor - v[n - 1] * k + 39, '1년 전보다');
     return o + axis(w, floor);
   },
   // 매출로 말할 수 없는 회사: 임상과 허가가 어디까지 왔나. 칸의 크기는 모두 같고 색도 오르내림 색을 쓰지 않는다
