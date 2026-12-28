@@ -16,7 +16,7 @@ h1,.next span,.next small,.rest span,.now span,.st span,.nx span{text-wrap:balan
 article{grid-column:span 2;padding:10px 0 8px;border-bottom:1px solid var(--rule);min-width:0}
 article.w3{grid-column:span 3}article.w6{grid-column:span 6}
 article header{display:flex;align-items:baseline;gap:8px}
-h2{font:900 22px/1.3 var(--serif);letter-spacing:-.02em}
+h2{font:900 22px/1.3 var(--serif);letter-spacing:-.02em}h2 a{color:inherit;text-decoration:none}
 small{font-size:14px;line-height:1.45;color:var(--mute);display:block}
 article p{display:flex;gap:10px;line-height:1.45}
 article p b{flex:0 0 44px;font-weight:600;font-size:14px;line-height:23px}
