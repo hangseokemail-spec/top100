@@ -100,6 +100,9 @@ const DRAW = {
   },
 };
 
+// 목록의 작은 글: '▼ 47.6%'는 47.6% 줄었다로 읽히니, 줄어든 폭이 아니라 줄어든 뒤의 값(level)이면 '47.6%로 낮아짐'으로 적는다
+const small1 = s => { const v = esc(s.value) + (s.unit ? ' ' + esc(s.unit) : ''), c = v.charCodeAt(v.length - 1) - 0xAC00, b = c >= 0 && c < 11172 ? c % 28 : 0;
+  return s.level && s.dir === 'down' ? `${v}${b && b !== 8 ? '으로' : '로'} 낮아짐` : (s.arrow ? '▼ ' : '') + v; };
 const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
 
 // 기업 화면이 있는 회사는 이 앱으로, 없으면 실적 레이더로 간다
@@ -150,7 +153,7 @@ function render(data) {
   g.innerHTML = show.map((it, i) => card(it, cls[i], !moved)).join('');
   const r = document.querySelector('.rest'), nx = document.querySelector('.next');
   r.hidden = !rest.length;
-  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="${link(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + (i.stat.arrow ? '▼ ' : '') + esc(i.stat.value) + (i.stat.unit ? ' ' + esc(i.stat.unit) : '') : ''}</small></span>${mini(small(i.chart))}</a>`);
+  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="${link(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + small1(i.stat) : ''}</small></span>${mini(small(i.chart))}</a>`);
   // 회사가 적은 날은 남는 자리에 다음에 볼 것을 둔다
   const soon = (data.upcoming || []).slice(0, !show.length ? 6 : show.length <= 3 ? 3 : 0);
   nx.hidden = !soon.length;
