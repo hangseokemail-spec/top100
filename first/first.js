@@ -6,8 +6,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const txt = (x, y, s, c = '', a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
 const rect = (x, y, w, h, c) => `<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h, 0).toFixed(1)}"/>`;
 const axis = (w, y) => `<line class="ax" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`;
-const num = (v, u) => { const a = Math.abs(v), t = a < 9.95 ? a.toFixed(1) : Math.round(a).toLocaleString('ko'); return (v < 0 && +a.toFixed(1) ? '−' : '') + t + u };
-const half = t => 3 + t.replace(/[,.]/g, '').length * 6.4;                                          // 큰 숫자가 화면 끝에서 잘리지 않게
+const num = (v, u) => { const a = Math.abs(v); if (u === '만' && a >= 1e4) return num(Math.round(v / 1e3) / 10, '억'); return (v < 0 ? '−' : '') + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a).toLocaleString('ko')) + u; };   // 10보다 작으면 소수 한 자리
+const wide = (s, big) => [...s].reduce((n, c) => n + (c > '가' ? .92 : /[.,]/.test(c) ? .3 : .62), 0) * (big ? 22 : 14);                          // 글자가 차지할 너비
+const hit = (x1, s1, x2, s2) => Math.abs(x1 - x2) < (wide(s1, true) + wide(s2)) / 2 + 6;
 const last = (a, n) => a.slice(-n);
 const fit = (w, n) => Math.max(5, Math.min(n, Math.floor(w / 54)));           // 좁으면 최근 분기만. 1년 전 분기는 늘 남는다
 const edge = (x, half, w) => Math.min(Math.max(x, half), w - half);
@@ -26,32 +27,36 @@ function months(ms, x, y) {
 const DRAW = {
   // 갈수록 커지거나 줄어드는 한 가지 값
   columns(c, w, h, tone, floor) {
-    const n = fit(w, c.values.length), v = last(c.values, n), ms = last(c.months, n), y0 = floor, k = (y0 - 32) / Math.max(...v);
+    const n = fit(w, c.values.length), v = last(c.values, n), ms = last(c.months, n), y0 = floor;
     const step = w / n, bw = Math.min(step * .68, 90), x = i => i * step + step / 2;
+    const end = num(v[n - 1], c.unit), xe = edge(x(n - 1), wide(end, true) / 2 + 2, w), near = hit(xe, end, x(n - 2), num(v[n - 2], c.unit));
+    const k = (y0 - (near ? 50 : 32)) / Math.max(...v), up = y0 - v[n - 1] * k - 8;
+    const ye = near ? Math.min(up, y0 - v[n - 2] * k - 26) : up;                     // 앞 막대의 숫자와 닿으면 한 줄 위로
     let o = '';
     v.forEach((a, i) => {
       const L = i === n - 1;
       o += rect(x(i) - bw / 2, y0 - a * k, bw, a * k, L ? tone(a - v[i - 1])[0] : 'old');
-      o += L ? txt(edge(x(i), half(num(a, c.unit)), w), y0 - a * k - 8, num(a, c.unit), 'big ' + tone(a - v[i - 1])[1]) : txt(x(i), y0 - a * k - 8, num(a, c.unit), 'num');
+      o += L ? txt(xe, ye, end, 'big ' + tone(a - v[i - 1])[1]) : txt(x(i), y0 - a * k - 8, num(a, c.unit), 'num');
       if (c.yearAgo && i === n - 5) o += txt(x(i), y0 - a * k - 26, '1년 전');
     });
     return o + axis(w, y0) + months(ms, x, y0 + 20);
   },
-  // 위와 아래가 서로 엇갈리는 두 값. 같은 단위, 같은 눈금
+  // 위와 아래가 서로 엇갈리는 두 값. 같은 단위, 같은 눈금. 이름은 막대 밖에 둔다(넓으면 왼쪽, 좁으면 위아래 빈 줄)
   updown(c, w, h, tone) {
-    const n = fit(w, c.up.length), u = last(c.up, n), d = last(c.down, n), ms = last(c.months, n);
-    const top = 44, bot = h - 80, k = (bot - top) / (Math.max(...u) + Math.max(0, ...d.map(v => -v))), y0 = top + Math.max(...u) * k;
-    const step = w / n, bw = Math.min(step * .66, 90), x = i => i * step + step / 2;
-    let o = txt(0, 16, c.upName, 'side', 'start');
+    const g = w >= 480 ? 80 : 0, n = fit(w - g, c.up.length), u = last(c.up, n), d = last(c.down, n), ms = last(c.months, n);
+    const top = g ? 46 : 58, bot = h - 88, k = (bot - top) / (Math.max(...u) + Math.max(...d.map(v => -v))), y0 = top + Math.max(...u) * k;
+    const step = (w - g) / n, bw = Math.min(step * .66, 90), x = i => g + i * step + step / 2, [a1, a2] = c.downName;
+    // 마지막 큰 숫자가 앞 막대의 숫자와 닿으면 한 줄 비켜 적는다
+    const place = (v, y, ye, dir) => { const s = num(v[n - 1], c.unit), xe = edge(x(n - 1), wide(s, true) / 2 + 2, w); return [xe, hit(xe, s, x(n - 2), num(v[n - 2], c.unit)) ? (dir < 0 ? Math.min(ye, y - 18) : Math.max(ye, y + 23)) : ye]; };
+    const pu = place(u, y0 - u[n - 2] * k - 7, y0 - u[n - 1] * k - 7, -1), pd = place(d, y0 - d[n - 2] * k + 17, y0 - d[n - 1] * k + 26, 1);
+    let o = g ? txt(0, y0 - 10, c.upName, 'side', 'start') + txt(0, y0 + 22, a1, 'side', 'start') + txt(0, y0 + 42, a2, 'side', 'start')
+      : txt(0, 16, c.upName, 'side', 'start') + txt(0, bot + 24, `${a1} ${a2}`, 'side', 'start');
     u.forEach((a, i) => {
       const L = i === n - 1, b = d[i], tu = tone(a - u[i - 1]), td = tone(b - d[i - 1]);
-      o += rect(x(i) - bw / 2, y0 - a * k, bw, a * k, L ? tu[0] : 'old') + (b < 0 ? rect(x(i) - bw / 2, y0, bw, -b * k, L ? td[0] : 'old2') : '');
-      o += txt(L ? edge(x(i), half(num(a, c.unit)), w) : x(i), y0 - a * k - 7, num(a, c.unit), L ? 'big ' + tu[1] : 'num');
-      if (b < 0) o += txt(L ? edge(x(i), half(num(b, c.unit)), w) : x(i), y0 - b * k + (L ? 26 : 17), num(b, c.unit), L ? 'big ' + td[1] : 'num');
+      o += rect(x(i) - bw / 2, y0 - a * k, bw, a * k, L ? tu[0] : 'old') + rect(x(i) - bw / 2, y0, bw, -b * k, L ? td[0] : 'old2');
+      o += txt(L ? pu[0] : x(i), L ? pu[1] : y0 - a * k - 7, num(a, c.unit), L ? 'big ' + tu[1] : 'num');
+      o += txt(L ? pd[0] : x(i), L ? pd[1] : y0 - b * k + 17, num(b, c.unit), L ? 'big ' + td[1] : 'num');
     });
-    // 아래 이름표: 첫 칸이 비면 0선 바로 아래 두 줄로, 아니면 맨 아래 왼쪽에
-    const [a, b] = c.downName;
-    o += d[0] >= 0 ? txt(0, y0 + 22, a, 'side', 'start') + txt(0, y0 + 42, b, 'side', 'start') : txt(0, bot + 24, `${a} ${b}`, 'side', 'start');
     return o + axis(w, y0) + months(ms, x, h - 22);
   },
   // 늘다가 줄어든 증가율. 0선 위아래
@@ -62,24 +67,21 @@ const DRAW = {
     const step = w / n, bw = Math.min(step * .58, 150), x = i => i * step + step / 2;
     let o = '';
     v.forEach((a, i) => {
-      const L = i === n - 1, t = tone(a - v[i - 1]), s = (a > 0 ? '+' : '−') + Math.abs(a) + '%';
+      const L = i === n - 1, t = tone(a < 0 ? a : a - v[i - 1]), s = (a > 0 ? '+' : '−') + Math.abs(a) + '%';
       o += rect(x(i) - bw / 2, a > 0 ? floor - a * k : floor, bw, Math.abs(a) * k, L ? t[0] : 'old');
       o += txt(x(i), a > 0 ? floor - a * k - 8 : floor - a * k + 21, s, L ? 'big ' + t[1] : 'mid') + txt(x(i), a > 0 ? floor + 20 : floor - 8, c.names[i], L ? 'b' : '');
     });
     return o + axis(w, floor);
   },
-  // 매출로 말할 수 없는 회사: 임상과 허가가 어디까지 왔나. 오른 계단은 색, 남은 계단은 빈 칸
-  stages(c, w, h, tone, floor) {
-    const n = c.steps.length, step = w / n, bw = step - 4, k = (floor - 50) / n, x = i => i * step + step / 2;
-    const at = Math.max(c.from, c.to), t = tone(c.to - c.from);
-    let o = '';
-    c.steps.forEach((s, i) => {
-      const y = floor - (i + 1) * k, moved = i > Math.min(c.from, c.to) && i <= at;
-      o += rect(x(i) - bw / 2, y, bw, (i + 1) * k, moved ? t[0] : i <= c.to ? 'old' : 'yet') + txt(x(i), floor + 20, s, i === c.to ? 'b' : '');
-      if (i === c.to || (moved && i === at)) o += txt(edge(x(i), half(num(b, c.unit)), w), y - 8, i === c.to ? c.nowName : c.stopName || '멈춤', 'mid ' + (moved ? t[1] : ''));
-      else if (i === c.to + 1 && c.nextWhen) o += txt(edge(x(i), 50, w), y - 8, c.nextWhen, 'num');
-    });
-    return o + axis(w, floor);
+  // 매출로 말할 수 없는 회사: 임상과 허가가 어디까지 왔나. 칸의 크기는 모두 같고 색도 오르내림 색을 쓰지 않는다
+  stages(c, w, h) {
+    const n = c.steps.length, gap = 6, rh = Math.min((h - 14) / n - gap, 76);
+    return c.steps.map((s, i) => {
+      const y = 8 + i * (rh + gap), now = i === c.to, stop = c.to < c.from && i === c.from, m = y + rh / 2 + 6;
+      const right = stop ? c.stopName || '멈춤' : i === c.to + 1 && c.nextWhen || '';
+      return rect(1, y, w - 2, rh, now ? 'ink' : i < c.to ? 'old' : stop ? 'yet stop' : 'yet')
+        + txt(16, m, now ? c.nowName : s, now ? 'big tw' : i < c.to || stop ? 'mid' : 'side soft', 'start') + (right ? txt(w - 16, m, right, 'mid', 'end') : '');
+    }).join('');
   },
   // 다른 회사와 나란히 놓는 값. band는 제 과거 범위
   peers(c, w, h, tone, floor) {
@@ -98,17 +100,17 @@ const DRAW = {
   },
 };
 
+const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
+
 // 기업 화면이 있는 회사는 이 앱으로, 없으면 실적 레이더로 간다
 let HAVE = {};
 const link = t => HAVE[t] ? `../?all#co-${t.toLowerCase()}` : `/radar/v3/c/${encodeURIComponent(t)}.html`;
 
-const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
-
-function card(it, cls) {
+function card(it, cls, first) {
   const s = it.stat, was = it.before;
   return `<article class="${cls}" data-t="${esc(it.t)}"><header><h2><a href="${link(it.t)}">${esc(it.name)}</a></h2><small>${esc(it.t)}</small><button class="src" aria-label="${esc(it.name)} 숫자의 출처">출처</button></header>
-<p class="was">${was ? `<b>${md(was.date)}</b><span>${esc(was.text)}</span>` : '<b>처음</b><span>앞서 적은 생각이 없다</span>'}</p><p class="now"><b>${md(it.now.date)}</b><span>${esc(it.now.text)}</span></p>
-<small class="cap">${esc(it.chart.caption)}</small><div class="ch"></div>${s ? `<p class="st"><strong class="${{ up: 'r', down: 'bl' }[s.dir] || ''}">${s.dir === 'down' && s.arrow ? '▼ ' : ''}${esc(s.value)}</strong><span>${esc(s.words)}</span></p>` : ''}
+${was ? `<p class="was"><b>${md(was.date)}</b><span>${esc(was.text)}</span></p>` : first ? '' : '<p class="was"><b>처음</b><span>앞서 적은 생각이 없다</span></p>'}<p class="now"><b>${md(it.now.date)}</b><span>${esc(it.now.text)}</span></p>
+<small class="cap">${esc(it.chart.caption)}</small><div class="ch"></div>${s ? `<p class="st"><strong class="${{ up: 'r', down: 'bl' }[s.dir] || ''}">${s.dir === 'down' && s.arrow ? '▼ ' : ''}${esc(s.value)}</strong><span>${s.unit ? esc(s.unit) + ', ' : ''}${esc(s.words)}</span></p>` : ''}
 <p class="nx"><b>${esc(it.next.when)} 확인</b><span>${esc(it.next.what)}</span></p></article>`;
 }
 
@@ -117,6 +119,21 @@ function classes(n) {                                                           
   if (n === 2 || n === 4) return Array(n).fill('w3');
   if (n === 5) return ['w3', 'w3', '', '', 'odd'];
   return Array(n).fill('').map((c, i) => (n === 3 && i === 2 ? 'odd' : c));
+}
+
+// 달라진 회사가 없는 날 줄 끝에 놓는 작은 그림. 새 소식이 아니니 색을 쓰지 않는다
+function small(c) {
+  if (c.kind === 'stages') return { caption: c.caption, steps: c.steps.length, at: c.to, label: c.nowName };
+  const p = c.kind === 'peers', v = p ? c.rows.map(r => r.v) : c.kind === 'updown' ? c.down : c.values, at = p ? 0 : v.length - 1;
+  return { caption: p ? `${c.caption}. 맨 왼쪽이 ${c.rows[0].n}` : c.kind === 'updown' ? `${c.downName.join(' ')}, ${c.caption}` : c.caption, values: v, at, label: num(v[at], c.unit || '%'), names: c.kind === 'change' ? c.names : null };
+}
+
+function mini(m) {
+  if (m.steps) return `<span class="mini"><small>${esc(m.caption)}</small><svg viewBox="0 0 200 56" width="200" height="56" role="img" aria-label="${esc(m.label)}">${Array.from({ length: m.steps }, (_, i) =>
+    rect(i * 200 / m.steps + 1, 18, 200 / m.steps - 5, 20, i === m.at ? 'ink' : i < m.at ? 'old' : 'yet')).join('')}</svg><em>${esc(m.label)}</em></span>`;
+  const W = 200, H = m.names ? 38 : 56, pos = Math.max(0, ...m.values), neg = Math.max(0, ...m.values.map(v => -v)), k = H / (pos + neg), y0 = pos * k, st = W / m.values.length;
+  return `<span class="mini"><small>${esc(m.caption)}</small><span class="pic"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.caption + ' ' + m.label)}">${m.values.map((v, i) =>
+    rect(i * st + st * .14, v > 0 ? y0 - v * k : y0, st * .72, Math.abs(v) * k, i === m.at ? 'ink' : 'old')).join('')}${axis(W, Math.min(y0, H - .5))}</svg>${m.names ? `<span class="nm">${m.names.map(n => `<i>${esc(n)}</i>`).join('')}</span>` : ''}</span><em>${esc(m.label)}</em></span>`;
 }
 
 const rows = (list, f) => list.map(i => `<li>${f(i)}</li>`).join('');
@@ -130,16 +147,16 @@ function render(data) {
     : '다음에 생각이 달라질 수 있는 날을 가까운 차례로 적었다.';
   const cls = classes(show.length), g = document.querySelector('.g');
   g.hidden = !show.length;
-  g.innerHTML = show.map((it, i) => card(it, cls[i])).join('');
+  g.innerHTML = show.map((it, i) => card(it, cls[i], !moved)).join('');
   const r = document.querySelector('.rest'), nx = document.querySelector('.next');
   r.hidden = !rest.length;
-  r.innerHTML = rows(rest, i => `<a href="${link(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}</span><small>${md(i.now.date)}</small></a>`);
+  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="${link(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + (i.stat.arrow ? '▼ ' : '') + esc(i.stat.value) + (i.stat.unit ? ' ' + esc(i.stat.unit) : '') : ''}</small></span>${mini(small(i.chart))}</a>`);
   // 회사가 적은 날은 남는 자리에 다음에 볼 것을 둔다
   const soon = (data.upcoming || []).slice(0, !show.length ? 6 : show.length <= 3 ? 3 : 0);
   nx.hidden = !soon.length;
   nx.style.setProperty('--n', Math.max(soon.length, 1));
   nx.className = 'next' + (show.length ? '' : ' only');
-  nx.innerHTML = (show.length ? '<h2>다음에 볼 것</h2>' : '') + `<ol>${rows(soon, i => `<a href="${link(i.t)}"><strong>${esc(i.when)}</strong><b>${esc(i.name)}</b><span>${esc(i.what)}</span></a>`)}</ol>`;
+  nx.innerHTML = (show.length ? '<h2>다음에 볼 것</h2>' : '') + `<ol>${rows(soon, i => `<a href="${link(i.t)}"><strong>${esc(i.when)}</strong><b>${esc(i.name)}</b><span>${esc(i.what)}${show.length || !i.now ? '' : `<small>지금 생각: ${esc(i.now)}</small>`}</span>${show.length || !i.mini ? '' : mini(i.mini)}</a>`)}</ol>`;
   // 숫자의 출처는 누르면 열린다
   const dlg = document.querySelector('dialog');
   g.onclick = e => {
@@ -148,7 +165,7 @@ function render(data) {
     const it = show[[...g.children].indexOf(b.closest('article'))];
     dlg.innerHTML = `<form method="dialog"><h2>${esc(it.name)} 숫자의 출처</h2><button aria-label="닫기">닫기</button></form><ul>${rows(it.numbers || [], n => {
       const o = n.original;
-      return `<b>${esc(n.value)}</b><span>${esc(n.what)}</span>` + (o ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.doc)}<small>${[o.id, o.date].filter(Boolean).map(x => `<i>${esc(x)}</i>`).join(' ')}</small></a>` : '<small>아직 원문과 맞추지 않았다</small>');
+      return `<b>${esc(n.value)}</b><div><span>${esc(n.what)}</span>` + (o ? `<a href="${esc(o.url)}" target="_blank" rel="noopener"><u>${esc(o.doc)}</u><small>${[o.id, o.date].filter(Boolean).map(x => `<i>${esc(x)}</i>`).join(' ')}</small></a>` : `<small>${esc(n.note || '아직 원문과 맞추지 않았다')}</small>`) + '</div>';
     })}</ul>`;
     dlg.showModal();
   };
@@ -168,8 +185,9 @@ function render(data) {
     const most = t => Math.max(...need.filter(n => n[0] === t).map(n => n[1]));
     box.forEach((a, i) => {
       const it = show[i], el = a.querySelector('.ch'), w = Math.floor(el.clientWidth), h = Math.round(each + (innerWidth >= 700 ? most(need[i][0]) - need[i][1] : 0));
+      const low = innerWidth < 700 && it.chart.kind === 'peers';                    // 휴대폰에서는 달 이름이 없는 그림의 아래 빈칸을 뺀다
       const tone = d => !d ? ['ink', ''] : d > 0 ? ['up', 'tu'] : ['dn', 'td'];
-      el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${esc(it.chart.alt)}">${DRAW[it.chart.kind](it.chart, w, h, tone, h - 44)}</svg>`;
+      el.innerHTML = `<svg width="${w}" height="${low ? h - 34 : h}" role="img" aria-label="${esc(it.chart.alt)}">${DRAW[it.chart.kind](it.chart, w, h, tone, h - 44)}</svg>`;
     });
   };
   draw();

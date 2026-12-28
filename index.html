@@ -1570,6 +1570,7 @@ function summaryText() {
   const r = S.route;
   if (r.home) { const rows = rowsAll().filter(x => x.isTop).slice(0, 10); return `미국 초거대 기업 TOP100 (${S.quotes ? qStamp() : S.snap})\n` + rows.map(x => `${x.rank}. ${KO[x.t] || x.n}(${x.t}) ${mcap(val(x, 'mc'))} ${pct(val(x, 'r1d'))}`).join('\n'); }
   const D = S.co[r.co], c = liveCtx(r.co, D);
+  if (D && OFFICIAL_ONLY) { const V = officialView(D); return `${D.ko}(${r.co})\n${V.verdict.title}\n- ${V.points.map(p => p && p[0]).filter(Boolean).join('\n- ')}\n(정보 제공용, 투자 의견 아님)`; }   // 화면에서 숨긴 목표가, P/E, 주가는 복사하는 글에도 싣지 않는다
   if (D) { const L = liveVals(D, c); return `${D.ko}(${r.co}) ${usd(c.px)} ${pct(c.chg, 2)} · 시총 ${mcap(L.mc / 1e6)}\n${D.verdict.title}\n- ${D.points.map(p => p[0]).join('\n- ')}\n후행 P/E ${xn(L.pe)} · 선행 P/E ${L.fpe ? L.fpe[0].toFixed(1) + 'x' : '—'} · 평균 목표가 ${usd(D.fx.tgt_mean)}\n(정보 제공용, 투자 의견 아님)`; }
   return `${KO[r.co] || r.co}(${r.co}) ${usd(c.px)} ${pct(c.chg, 2)}`;
 }
