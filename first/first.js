@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const txt = (x, y, s, c = '', a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
 const rect = (x, y, w, h, c) => `<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h, 0).toFixed(1)}"/>`;
 const axis = (w, y) => `<line class="ax" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`;
-const NUM = (v, u) => { const a = Math.abs(v); if (u === '만' && a >= 1e4) return NUM(Math.round(v / 1e3) / 10, '억'); return (v < 0 ? '−' : '') + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a).toLocaleString('ko')) + u; };   // 10보다 작으면 소수 한 자리
+const NUM = (v, u) => { if (u === '만' && Math.abs(v) >= 1e4) return NUM(v / 1e4, '억'); const a = Math.abs(v) < 10 ? Math.round(Math.abs(v) * 10) / 10 : Math.abs(v); return (v < 0 ? '−' : '') + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a).toLocaleString('ko')) + u; };   // 10보다 작으면 소수 한 자리. 반올림은 여기서 한 번만
 const num = NUM;
 const wide = (s, big) => [...s].reduce((n, c) => n + (c > '가' ? .92 : /[.,]/.test(c) ? .3 : .62), 0) * (big ? 22 : 14);                          // 글자가 차지할 너비
 const hit = (x1, s1, x2, s2) => Math.abs(x1 - x2) < (wide(s1, true) + wide(s2)) / 2 + 6;
