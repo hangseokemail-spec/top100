@@ -16,7 +16,7 @@ h1,.next span,.next small,.rest span,.now span,.st span,.nx span{text-wrap:balan
 article{grid-column:span 2;padding:10px 0 8px;border-bottom:1px solid var(--rule);min-width:0}
 article.w3{grid-column:span 3}article.w6{grid-column:span 6}
 article header{display:flex;align-items:baseline;gap:8px}
-h2{font:900 22px/1.3 var(--serif);letter-spacing:-.02em}h2 a{color:inherit;text-decoration:none}
+h2{font:900 22px/1.3 var(--serif);letter-spacing:-.02em}
 small{font-size:14px;line-height:1.45;color:var(--mute);display:block}
 article p{display:flex;gap:10px;line-height:1.45}
 article p b{flex:0 0 44px;font-weight:600;font-size:14px;line-height:23px}
@@ -55,7 +55,7 @@ svg .tu{fill:var(--up)}svg .td{fill:var(--dn)}svg .tw{fill:#fff}
 @media(max-width:999px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}article,article.w3{grid-column:span 1}article.w6,article.odd{grid-column:span 2}}
 @media(max-width:1199px){.next.only a{grid-template-columns:130px minmax(0,1fr) auto;gap:0 20px;align-content:center}.next.only strong{grid-row:1/3}.next.only a>b{grid-column:2;align-self:end}.next.only a>span:not(.mini){grid-column:2;align-self:start}.next.only .mini{grid-column:3;grid-row:1/3}.mini{grid-template-columns:200px 92px}.mini small{grid-column:1/-1;text-align:left}.mini{gap:4px 16px}}
 @media(max-width:699px){
-dialog li{grid-template-columns:1fr;gap:2px}.mini{grid-template-columns:minmax(0,1fr) 84px}.next.only a>b,.next.only a>span:not(.mini),.next.only .mini,.next.only strong{grid-column:2;grid-row:auto}.next.only strong{grid-column:1;grid-row:1}.mini svg{width:100%}
+dialog li{grid-template-columns:1fr;gap:2px}.mini{grid-template-columns:minmax(0,1fr) minmax(84px,max-content)}.next.only a>b,.next.only a>span:not(.mini),.next.only .mini,.next.only strong{grid-column:2;grid-row:auto}.next.only strong{grid-column:1;grid-row:1}.mini svg{width:100%}
 .top{gap:12px;padding:0 16px;flex-wrap:wrap;height:auto;padding-bottom:10px}.top .map{margin-left:auto}.top input{order:9;margin:0;width:100%}
 main{padding:12px 16px 24px}h1{font-size:30px}.lede{font-size:16px}
 .g{display:block}article{padding:16px 0 14px}.rest a{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 0}.next a,.next.only a{align-content:start;grid-template-columns:88px minmax(0,1fr);gap:2px 12px;padding:10px 0;min-height:0}.next a>span{grid-column:2}.next.only strong{font-size:22px}}
