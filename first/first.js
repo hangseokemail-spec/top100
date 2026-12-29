@@ -18,8 +18,7 @@ function months(ms, x, y) {
   let out = '', year = null;
   ms.forEach((m, i) => {
     const [yy, mm] = m.split('-');
-    out += txt(x(i), y, `${+mm}월`, i === ms.length - 1 ? 'b' : '');
-    if (yy !== year) out += txt(x(i), y + 17, `${yy.slice(2)}년`, 'yr');
+    out += `<g data-k="${i}">` + txt(x(i), y, `${+mm}월`, i === ms.length - 1 ? 'b' : '') + (yy !== year ? txt(x(i), y + 17, `${yy.slice(2)}년`, 'yr') : '') + '</g>';
     year = yy;
   });
   return out;
@@ -151,7 +150,7 @@ function render(data) {
   const moved = fresh.filter(i => i.before).length, show = fresh.slice(0, MAX), rest = fresh.slice(MAX);
   document.querySelector('h1').textContent = moved ? `한 달 새 ${N[moved] || moved + '곳의'} 회사를 보는 생각이 달라졌다`
     : fresh.length ? `${N[fresh.length] || fresh.length + '곳의'} 회사를 보는 생각을 처음 적었다` : '한 달 새 생각이 달라진 회사가 없다';
-  document.querySelector('.lede').innerHTML = fresh.length ? '새로 나온 숫자가 오르면 <b class="r">빨강</b>, 내리면 <b class="bl">파랑</b>이다. 좋고 나쁨이나 사고팔라는 뜻은 아니다.'
+  document.querySelector('.lede').innerHTML = fresh.length ? '새로 나온 숫자가 오르면 <b class="r">빨강</b>, 내리면 <b class="bl">파랑</b>이다. 좋고 나쁨이나 사고팔라는 뜻은 아니다. 누르면 그것만 진해진다.'
     : '다음에 생각이 달라질 수 있는 날을 가까운 차례로 적었다.';
   const g = document.querySelector('.g');
   const rs = document.querySelector('.rest'), nx = document.querySelector('.next');
@@ -210,7 +209,10 @@ function render(data) {
     const A = cut(show, 'cards'), B = cut(rest, 'rest'), C = cut(up, 'due');
     V = [...A, ...B, ...C]; tb.hidden = V.length < 2;
     const nm = L => L.map(i => i.name).join(', '), no = (t, i, n) => n > 1 ? `${t} ${i + 1}` : t;
-    const put = long => tb.innerHTML = [...A.map((v, i) => A.length > 1 && long ? nm(v.list) : no(moved ? '생각이 달라진 곳' : `먼저 볼 ${N[show.length]} 곳`, i, A.length)), ...B.map((v, i) => no(title, i, B.length)), ...C.map((v, i) => no('다음에 볼 것', i, C.length))].map(t => `<button role="tab">${esc(t)}</button>`).join('');
+    /* 나뉜 '다음에 볼 것'은 번호 대신 날짜로. 두 쪽의 날짜가 같으면 번호를 쓴다 */
+    const span = v => { const d = v.list.map(x => (/^\d+\/\d+/.exec(x.when) || [''])[0]), a = d[0], b = d.at(-1); return a && b ? a === b ? a : `${a}~${b}` : ''; }, all = C.map(span);
+    const days = (v, i) => C.length > 1 && all[i] && new Set(all).size === C.length ? `다음에 볼 것 ${all[i]}` : no('다음에 볼 것', i, C.length);
+    const put = long => tb.innerHTML = [...A.map((v, i) => A.length > 1 && long ? nm(v.list) : no(moved ? '생각이 달라진 곳' : `먼저 볼 ${N[show.length]} 곳`, i, A.length)), ...B.map((v, i) => no(title, i, B.length)), ...C.map((v, i) => days(v, i))].map(t => `<button role="tab">${esc(t)}</button>`).join('');
     put(true); if (tb.scrollWidth > tb.clientWidth + 1) put(false);
     turn(at);
   };
