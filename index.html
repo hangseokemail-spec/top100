@@ -128,6 +128,12 @@ p,li,dd,.jt{word-break:normal;line-break:strict}
 .card{border:1px solid var(--rule);border-top:3px solid var(--brand);padding:14px 16px;background:var(--bg)}
 .card h5{margin:0 0 6px;font-size:15px}
 .card p{font-size:14.5px;margin:0}
+.ec-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}.ec-t small{font-weight:500;font-size:14px;color:var(--ink2)}.ec-h{margin:2px 0 14px!important;text-wrap:balance}
+.ec-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.ec-p{grid-auto-rows:1fr}.ec-c{background:var(--bg2);padding:11px 14px}.ec-c h5{margin:0 0 4px;font-size:15.5px}.ec-c h5{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ec-c em{flex:none;font-style:normal;font-size:14px;font-weight:600;color:var(--ink2)}.ec-c.t-up em{color:var(--up)}.ec-c.t-dn em{color:var(--down)}.panel .ec-h{text-align:left}.panel :is(.ec-c,.ec-q) :is(p,b){margin:0;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.panel .ec-c .so{margin-top:4px;font-weight:600}.panel .ec-q b{margin:2px 0 5px}
+.ec-s{margin:18px 0 8px}.ec-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px}.ec-q>div{border-top:1px solid var(--ink2);padding-top:8px}.ec-q small{display:block;font-size:14px;color:var(--ink2)}.ec-q b{display:block;margin:2px 0 4px}.ec-q em{display:block;margin-top:4px;font-style:normal;font-size:14px;font-weight:600;color:var(--ink2)}
+.ec-c:last-child:nth-child(odd){grid-column:1/-1}.ec-v{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:4px 16px;align-items:center;margin:2px 0 8px}.ec-v>:only-child{grid-column:1/-1}.ec-v b{display:block;font-size:28px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}.ec-v>div>span{display:block;font-size:14px;color:var(--ink2);word-break:keep-all}.ec-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 9px;align-items:center;font-size:14px}.ec-b>div{display:contents}.ec-b span{color:var(--ink2);white-space:nowrap}.ec-b i{display:block;height:12px}.ec-b u{display:block;height:100%;border-radius:0 3px 3px 0;background:var(--s1);text-decoration:none}.ec-b .a u{opacity:.42}.panel .ec-b em{color:var(--ink);font-weight:500;font-style:normal;white-space:nowrap}.panel .ec-b .b em{font-weight:700}
+.ec-g{display:flex;gap:4px 14px;margin:0 0 12px;align-items:baseline}.ec-g>b{flex:none;font-size:14px;color:var(--ink2)}.ec-g ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 22px}.ec-g li{margin:0;word-break:keep-all}@media(min-width:760px) and (max-height:760px){.panel .ec-h{font-size:22px;margin-bottom:8px!important}.ec-g{margin-bottom:8px}.ec-c{padding:8px 14px}.ec-v{margin:0 0 4px}.ec-v b{font-size:26px}.ec-c .so{margin-top:1px!important}}.ec-w{margin:14px 0 0;border-top:1px solid var(--rule);padding-top:10px}
+@media(max-width:999px){.ec-q{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.ec-p{grid-template-columns:minmax(0,1fr)}.ec-g{display:block}}
 .box{background:var(--bg2);padding:14px 16px;margin:8px 0 16px}
 .fig{position:relative;margin:6px 0 4px}
 .fig .ttl{font-weight:600;font-size:15px;margin-bottom:6px}
@@ -389,7 +395,7 @@ html.fit .b-co .bar .wrap{min-height:48px;padding-block:2px}html.up .bar :is(.cr
 html.fit .b-co .panel:has(.one){padding:8px 0 12px}
 .fo{display:flex;flex-direction:column;gap:10px}.fr{display:grid;gap:10px;min-height:0}.one .radl{margin:0;min-height:38px;padding:3px 14px;flex:none}.one .radl .pill{min-height:32px}.one .q5{padding:9px 14px 10px;min-width:0;overflow:hidden}.one .q5 h3{font-size:17px;margin-bottom:5px;white-space:nowrap}.one .q5 h3 small{white-space:nowrap;min-width:0}.one .q5 h3 small{font-size:13.5px;text-align:right}.one #s-q{height:auto!important;flex:1;min-height:134px}.one .d100{grid-template-columns:auto minmax(0,1fr);gap:14px}.one .sq{width:122px}.one .dl div{padding:1px 0}.b-co .mvr .mc{text-align:left;display:block}.b-co .mvr .mc p{font-weight:400;line-height:inherit;text-align:left}.b-co .mvr .mc h5{text-align:left;padding-right:24px}.one,.one *{word-break:keep-all}.one #s-q text{font-size:14px}.one .q5 h3 small{font-size:14px}.allb{display:none;border:0;background:none;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;letter-spacing:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.few .allb{display:inline}.cut,.prow.r5,.one .sum5 .prow.m5{display:none!important}.one .sum5 .prow.r5{display:grid!important}.one .gs.big b{font-size:23px}@media(hover:none) and (min-width:760px){html.fit .one .fr:last-child>.q5:first-child{padding-bottom:72px}html.fit .b-co .panel:not(:has(.one)){padding-bottom:78px}}.one .dl [data-kb]{min-height:22px;padding:1px 6px}.one .prow{min-height:22px;padding:0}.one .prow .tr{height:14px}.one .gs{gap:7px}.one .gs div{padding:5px 11px}.one .gs b{font-size:17px;word-break:keep-all;overflow-wrap:normal}@media(min-width:1500px){html.fit .b-co .wrap{max-width:1640px}}.one .grw li{padding:3px 0;line-height:1.32}.one .pr2>*{padding:3px 4px}.one .pr2 .hd{padding:0 4px 2px}.fo.try .fr{align-items:start}
 @media(pointer:coarse){.one .dl [data-kb],.one .prow{min-height:30px}}
-.panel.laid>.fp{display:none;height:100%;overflow:hidden}.panel.laid>.fp.on{display:block}.fz{display:flow-root}.fz.sp{display:flex;flex-direction:column}.fz.sp>*{flex:none}.fz.sp>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5,.pair,.grid2,.words,.card,.mvr,.fin,.fin-g,.defs,.tile){flex:1 0 auto}.fz.sp>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5){align-content:stretch}.fz.sp:not(:has(>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5,.pair,.grid2,.words,.card,.mvr,.fin,.fin-g,.defs,.tile))){justify-content:flex-start}html.fit .b-co .panel svg text{font-size:14px}.fz .chart{width:calc(100% - 6px)}.fz :is(.srcl,.gd p,.gd dd){text-align:left}@media(max-width:999px){.fz .t2 :is(td,th){padding-inline:5px}.fz .t2{min-width:0;width:100%}}@media(max-height:639px){.fz .prow[data-kb],.fz .hbar[data-kb]{min-height:24px}.fz .prow{padding:0}}.fz>:first-child{margin-top:0!important}.fz>:last-child{margin-bottom:0!important}.fz .grid2>:only-child,.fz .g5>:only-child{grid-column:1/-1}
+.panel.laid>.fp{display:none;height:100%;overflow:hidden}.panel.laid>.fp.on{display:block}.fz{display:flow-root}.fz.sp{display:flex;flex-direction:column}.fz.sp>*{flex:none}.fz.sp>:is(.ec-p,.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5,.pair,.grid2,.words,.card,.mvr,.fin,.fin-g,.defs,.tile){flex:1 0 auto}.fz.sp>:is(.ec-p,.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5){align-content:stretch}.fz.sp:not(:has(>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5,.pair,.grid2,.words,.card,.mvr,.fin,.fin-g,.defs,.tile))){justify-content:flex-start}html.fit .b-co .panel svg text{font-size:14px}.fz .chart{width:calc(100% - 6px)}.fz :is(.srcl,.gd p,.gd dd){text-align:left}@media(max-width:999px){.fz .t2 :is(td,th){padding-inline:5px}.fz .t2{min-width:0;width:100%}}@media(max-height:639px){.fz .prow[data-kb],.fz .hbar[data-kb]{min-height:24px}.fz .prow{padding:0}}.fz>:first-child{margin-top:0!important}.fz>:last-child{margin-bottom:0!important}.fz .grid2>:only-child,.fz .g5>:only-child{grid-column:1/-1}
 /* 모아 보는 화면 한 장 */
 .hfit:has(body.b-home){overflow:hidden}.hfit body.b-home{height:100dvh;overflow:hidden;display:flex;flex-direction:column}.hfit .b-home .bar{position:static;flex:none}.hfit .b-home #view{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.hfit .b-home #view>.wrap{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:14px}.hfit .b-home #view>.wrap>*{flex:none}
 body:not(.b-home) .hv{display:none}.hv.seg{flex-wrap:nowrap;margin-left:14px}.hfit .top2{padding:8px 0}.hfit .top2 h1{font-size:24px}.hfit .top2 p{font-size:15px}
@@ -414,7 +420,7 @@ body:not(.b-home) .hv{display:none}.hv.seg{flex-wrap:nowrap;margin-left:14px}.hf
 <script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="/core/ui/pick.js?v=2"></script>
-<script src="fit.js?v=9"></script>
+<script src="fit.js?v=10"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="공유">
@@ -1044,7 +1050,7 @@ const SUM2 = {html:(D) => { const B = D.biz, R = D.results || {}, M = D.mvr || {
   <div class="g5"><section class="glass q5"><h3>무엇을 팔아 돈을 버나<small>매출 비중</small></h3><div class="fill" data-skip${pr.length > 1 ? ' data-pick' : ''}>${pr.map((x, i) => `<div class="prow${etc.has(i) ? ' m5' : ''}" data-k="${i}" data-kb><span>${esc(x.name)}</span>${isNum(x.share) ? `<div class="tr"><div style="width:${Math.min(100, x.share)}%"></div></div><b>${x.share < 1 ? x.share.toFixed(1) : Math.round(x.share)}%</b>` : `<span class="na">${esc(x.share_label || '따로 공개 안 함')}</span>`}</div>`).join('')}${etc.size ? `<div class="prow r5" data-k="etc" data-kb><span>그 밖 ${etc.size}가지</span><div class="tr"><div style="width:${Math.min(100, etcS)}%"></div></div><b>${Math.round(etcS)}%</b></div>` : ''}</div></section>
   <section class="glass q5"><h3>매출이 늘고 있나<small>1년 전과 비교${{TSM:'(달러 기준)', BABA:'(위안 기준)'}[D.t] || ''}</small></h3><div class="chart" id="s-q" data-pick style="height:196px"></div></section>
   <section class="glass q5"><h3>100달러어치를 팔면 얼마가 남나<small>${net ? '누르면 그것만 진해진다' : ''}</small></h3>${dollar100(B)}</section>
-  <section class="glass q5"><h3>회사가 밝힌 전망<small>${esc(String(D.meta.fq || '').split('(')[0])} 발표 때</small></h3>${(R.guide || []).length ? `<div class="gs" data-skip>${R.guide.slice(0, 4).map(x => `<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 수치로 된 전망을 제시하지 않는다.')}</p>`}</section></div>
+  <section class="glass q5"><h3>회사가 밝힌 전망<small>${esc(String(D.meta.fq || '').split('(')[0])} 발표 때</small>${D.call ? '<button type="button" class="allb" data-go="res">최근 어닝콜</button>' : ''}</h3>${(R.guide || []).length ? `<div class="gs" data-skip>${R.guide.slice(0, 4).map(x => `<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 수치로 된 전망을 제시하지 않는다.')}</p>`}</section></div>
   <div class="g5" style="margin-top:12px"><section class="glass q5"><h3>앞으로 무엇이 성장을 이끄나<button type="button" class="allb" data-go="grow">모두 보기</button></h3><ol class="grw">${((D.growth || {}).items || []).slice(0, 5).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.now)}</span></li>`).join('')}</ol></section>
   <section class="glass q5"><h3>무엇이 회사를 지켜 주고, 무엇이 위협하나<button type="button" class="allb" data-go="mvr">모두 보기</button></h3><div class="pr2" data-skip><span class="hd">강점</span><span class="hd"></span><span class="hd">그 강점을 흔드는 위험</span><span class="hd" style="justify-content:flex-end">위험 크기</span>${(M.pairs || []).map(x => `<b>${esc(x.moat)}</b><span class="ar">↔</span><span>${esc(x.risk)}</span>${lvDots(x.level || '중간')}`).join('')}</div></section></div>
   ${FITP.on() ? '' : wordsHTML(D)}`; },
@@ -1105,6 +1111,23 @@ async function getReport(t) {
   S.co[t] = D; (S.coSrc = S.coSrc || {})[t] = dbD ? 'db' : 'file';
   return D;
 }
+// 최근 어닝콜 핵심(12/29 19:58 석스님): 새 콜이 나오면 서버가 data/calls/<티커>.json을 새로 쓴다. 없으면 그 쪽을 보이지 않는다
+async function getCall(t) { S.calls = S.calls || {}; if (t in S.calls) return S.calls[t];
+  const c = await fetch('data/calls/' + t + '.json?v=' + etParts().date, {signal:AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined}).then(r => r.ok ? r.json() : null).catch(() => null);
+  return S.calls[t] = c && Array.isArray(c.points) && c.points.length ? c : null; }
+function callHtml(C) { if (!C) return '';
+  const day = String(C.date || '').split('-').map(Number).join('.') + '.', q = /FY(\d+)Q(\d)/.exec(C.fq || ''), W = {up:'좋아진 점', dn:'나빠진 점', mix:'함께 볼 점'};
+  const li = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  // 카드의 숫자: 앞뒤를 견줄 수 있으면 막대 둘(0에서 시작), 하나뿐이면 큰 숫자만
+  const mid = v => { const a = (String(v).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, '')); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }, neg = v => /(^|\s)[-−]/.test(v);
+  const num = n => { if (!n || !n.now) return ''; const a = n.was ? mid(n.was) : null, b = mid(n.now), two = a !== null && b !== null && !neg(n.was) && !neg(n.now), m = two ? Math.max(a, b) || 1 : 1;
+    const bar = (at, v, x, c) => `<div class="${c}"><span>${esc(at || '')}</span><i><u style="width:${Math.max(2, x / m * 100).toFixed(1)}%"></u></i><em>${esc(v)}</em></div>`;
+    return `<div class="ec-v"><div><b>${esc(n.now)}</b><span>${esc(n.lab)}${n.now_at && !two ? `, ${esc(n.now_at)}` : ''}${n.was && !two ? ` (${esc(n.was_at)} ${esc(n.was)})` : ''}</span></div>${two ? `<div class="ec-b">${bar(n.was_at, n.was, a, 'a')}${bar(n.now_at, n.now, b, 'b')}</div>` : ''}</div>`; };
+  return `<h4 class="ec-t">최근 어닝콜 핵심<small>${esc(day)} 어닝콜${q ? ` · ${+q[1]} 회계연도 ${q[2]}분기` : ''}</small></h4><h3 class="ec-h">${esc(C.head)}</h3>
+  ${(C.changed || []).length ? `<div class="ec-g"><b>지난 분기와 달라진 말</b>${li(C.changed)}</div>` : ''}
+  <div class="ec-p" data-textfit="off">${C.points.map(x => `<div class="ec-c t-${esc(x.tone)}"><h5>${esc(x.t)}<em>${W[x.tone] || W.mix}</em></h5>${num(x.n)}<p>${esc(x.x)}</p><p class="so">${esc(x.so)}</p></div>`).join('')}</div>
+  ${(C.ask || []).length ? `<h4 class="ec-s">어닝콜 질문과 답</h4><div class="ec-q" data-textfit="off">${C.ask.map(x => `<div><small>${esc(x.who || '질문한 곳 미확인')}</small><b>${esc(x.q)}</b><p>${esc(x.a)}</p>${x.dodge ? '<em>답을 다 하지 않은 질문</em>' : ''}</div>`).join('')}</div>` : ''}
+  ${(C.watch || []).length ? `<div class="ec-g ec-w"><b>다음 발표에서 볼 숫자</b>${li(C.watch)}</div>` : ''}`; }
 async function syncReports() { for (const t of Object.keys(S.co)) { if (!S.co[t]) continue; const d = repParse(await dbGet('reports/' + t)); if (!d || d.rv < S.co[t].rv) dbSet('reports/' + t, repDoc(S.co[t])); else if (d.rv > S.co[t].rv) { S.co[t] = d; if (S.route.co === t) render(); } } }
 // 새 실적 발표 예정일이 지났는지(미 동부 날짜 기준) 확인하고, 지났으면 갱신 요청을 남김
 function earnState(D) { const today = etParts().date; return {due:!!(D.next_earn && today > D.next_earn), today}; }
@@ -1128,7 +1151,8 @@ function switchTab(t, k, D, at) { S.pg = at || 0;
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
 }
 async function renderCompany(t, tab) {
-  const D = officialView(await getReport(t));
+  const [D0, call] = await Promise.all([getReport(t), getCall(t)]);
+  const D = officialView(D0); if (D) D.call = call;
   if (parseHash().co !== t) return;
   S.curD = D;
   const r = findRow(t) || (await loadUni(), uniRow(t));
@@ -1367,7 +1391,7 @@ res:{html:(D) => { const R = D.results; const ms = R.margin || {};
   const smax = Math.max(10, ...(R.surprise || []).map(x => Math.abs(x[1] || 0)));
   // 이번 분기의 자세한 분석은 실적 레이더가, 쌓인 기록은 c/<티커>.html이 맡는다. 두 화면이 있는 회사는 여기서 되풀이하지 않는다(12/29)
   const BK = (BOOK || []).includes(D.t);
-  return `<h3>${esc(R.headline || '실적과 회사 전망')}</h3>${BK ? `<p class="toR"><a href="/radar/v3/c/${encodeURIComponent(D.t)}.html">이번 실적 자세히 ›</a><a href="c/${encodeURIComponent(D.t)}.html">쌓인 기록 ›</a></p>` : ''}<p class="lede">${esc(R.lede)}</p>
+  return `${callHtml(D.call)}<h3 data-brk>${esc(R.headline || '실적과 회사 전망')}</h3>${BK ? `<p class="toR"><a href="/radar/v3/c/${encodeURIComponent(D.t)}.html">이번 실적 자세히 ›</a><a href="c/${encodeURIComponent(D.t)}.html">쌓인 기록 ›</a></p>` : ''}<p class="lede">${esc(R.lede)}</p>
   ${(R.beat || []).length ? `<div class="fig"><div class="ttl">${OFFICIAL_ONLY ? (beatInfo(R.beat).hasG ? '회사 전망 vs 실제 매출' : '실제 매출') : beatInfo(R.beat).hasG ? '회사 전망 vs 시장 예상 vs 실제 매출' : '시장 예상 vs 실제 매출'}</div><div class="chart t" id="c-beat"></div>${R.beat_note ? `<p class="note">${esc(R.beat_note)}</p>` : ''}</div>` : ''}
   <div class="${BK ? '' : 'grid2'}">${!BK && (R.surprise || []).length ? `<div><h4>${esc(R.surprise_title || '최근 분기, 시장 예상보다 얼마나 좋았나')}</h4>${R.surprise.map(x => `<div class="sbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.abs(x[1]) / smax * 100}%;${x[1] < 0 ? 'background:var(--down)' : ''}"></div></div><b class="${ud(x[1])}">${pct(x[1], 1)}</b><small>${esc(x[2])}</small></div>`).join('')}${R.surprise_note ? `<p class="note jt">${esc(R.surprise_note)}</p>` : ''}</div>` : ''}
   <div><h4>${esc(ms.title || '이익률 흐름')}</h4><div class="chart s" id="c-mg"></div>${ms.note ? `<p class="note">${esc(ms.note)}</p>` : ''}</div></div>
@@ -1756,6 +1780,6 @@ boot().catch(e => { $('#view').innerHTML = '<div class="wrap panel"><h3>데이�
 }
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=9" data-all data-skip="h1,.map,.tri,#rank,#rank2,.fill,.d100,.gs,.gs b,.gs span,.pr2,.radl,.pxb,.q5 h3,.seg" defer></script>
+<script src="/core/ui/textfit.js?v=10" data-all data-skip="h1,.map,.tri,#rank,#rank2,.fill,.d100,.gs,.gs b,.gs span,.pr2,.radl,.pxb,.q5 h3,.seg" defer></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
    쓰는 법: FITP.lay(담는 곳, {nav: 쪽 단추 자리, name: 탭 이름, at: 처음 열 쪽, prev, next: 끝에서 넘어갈 때}) */
 (() => {
 const on = () => innerWidth >= 760 && innerHeight >= 560;
-const SPLIT = '.prods,.grid3,.gcards,.rlist,.guide,.who,.defs,.fin,.fin-g,.g5,.wc,.words,.rn,.gw,table,tbody,details,.tblwrap,.scroll,.chips';
+const SPLIT = '.ec-p,.prods,.grid3,.gcards,.rlist,.guide,.who,.defs,.fin,.fin-g,.g5,.wc,.words,.rn,.gw,table,tbody,details,.tblwrap,.scroll,.chips';
 const box = e => { const r = e.getBoundingClientRect(); return r.height > .5 ? r : null };
 const HEAD = e => e.matches('h1,h2,h3,h4,h5,.ttl,.mvr-h,.lede,.toR,summary,thead');
 const TAIL = e => e.matches('.note,.legend,.srcl,.cap,.ec,.gap') || e.classList.contains('src');
@@ -16,10 +16,10 @@ function atoms(node, path, cap, out) {
     const r = box(c); if (!r) { if (out.length) out[out.length - 1].els.push(c); else out.push({els: [c], path, t: 0, b: 0, zero: 1}); row = null; continue }
     const bare = c.tagName === 'DIV' && !c.className && !c.id && !c.hasAttribute('data-pick') && c.children.length > 1 && !c.style.width;
     const big = r.height > cap * .5 && (c.matches('.grid2') || bare);
-    if (!c.hasAttribute('data-pick') && (c.matches(SPLIT) || big) && c.children.length > (c.matches(SPLIT) ? 0 : 1) && !(c.matches('.wc') && r.height < 60)) { atoms(c, [...path, c], cap, out); row = null; continue }
+    if (!c.hasAttribute('data-pick') && !(c.matches('.ec-p') && r.height < cap * .86) && (c.matches(SPLIT) || big) && c.children.length > (c.matches(SPLIT) ? 0 : 1) && !(c.matches('.wc') && r.height < 60)) { atoms(c, [...path, c], cap, out); row = null; continue }
     const k = getComputedStyle(node).display, side = /grid|flex/.test(k) && !big;
     if (side && row && Math.abs(r.top - row.t) < 6 && !cols && !(node.matches('.grid2') && Math.max(r.height, row.b - row.t) > cap)) { row.els.push(c); row.b = Math.max(row.b, r.bottom); continue }
-    const a = {els: [c], path, t: r.top, b: r.bottom, head: HEAD(c), tail: TAIL(c), cols}; out.push(a); row = side ? a : null;
+    const a = {els: [c], path, t: r.top, b: r.bottom, head: HEAD(c), tail: TAIL(c), cols, brk: c.hasAttribute('data-brk') && out.length > 0}; out.push(a); row = side ? a : null;
   }
   return out;
 }
@@ -29,8 +29,8 @@ function sizes(A) {
 }
 function split(A, cap, no) {
   const n = A.length, best = Array(n + 1).fill(null); best[n] = {c: 0, to: n, n: 0};
-  for (let i = n - 1; i >= 0; i--) { let h = 0, f = 0; for (let j = i; j < n; j++) { h += A[j].h + (j > i ? A[j].gap : 0); f += A[j].soft; const m = h - f; if (m > cap * 1.2 && j > i) break; const nx = best[j + 1]; if (!nx || no.some(x => i <= x[0] && j >= x[1])) continue; let bad = 0;
-      if (j + 1 < n) { if (A[j].head) bad += 9; if (A[j + 1].tail || A[j + 1].zero) bad += 3; if (!A[j + 1].head && A[j + 1].path.length && A[j + 1].path.at(-1) === A[j].path.at(-1)) bad += .12; else if (!A[j + 1].head) bad += .35 }
+  for (let i = n - 1; i >= 0; i--) { let h = 0, f = 0; for (let j = i; j < n; j++) { if (j > i && A[j].brk) break; h += A[j].h + (j > i ? A[j].gap : 0); f += A[j].soft; const m = h - f; if (m > cap * 1.2 && j > i) break; const nx = best[j + 1]; if (!nx || no.some(x => i <= x[0] && j >= x[1])) continue; let bad = 0;
+      if (j + 1 < n && !A[j + 1].brk) { if (A[j].head) bad += 9; if (A[j + 1].tail || A[j + 1].zero) bad += 3; if (!A[j + 1].head && A[j + 1].path.length && A[j + 1].path.at(-1) === A[j].path.at(-1)) bad += .12; else if (!A[j + 1].head) bad += .35 }
       const e = Math.max(0, 1 - h / cap), c = 1.15 + 2.6 * e * e + bad + (m > cap ? (m / cap - 1) * 1.5 : 0) + (A.slice(i, j + 1).every(a => a.head || a.zero) ? 6 : 0) + (h > cap ? Math.min(.15, (h / cap - 1) * .4) : 0) + nx.c; if (!best[i] || c < best[i].c) best[i] = {c, to: j + 1} } }
   const P = []; for (let i = 0; i < n; i = best[i].to) P.push(A.slice(i, best[i].to)); return P;
 }
@@ -54,7 +54,7 @@ function fill(pg) {
   { const o = nat(pg) / H; if (o > 1 && o < 1.08) { z.classList.add('tt'); if (nat(pg) > H) z.classList.remove('tt') } }
   z.style.zoom = ok.toFixed(2); z.classList.remove('sp'); pg._over = nat(pg) / H; let left = H - nat(pg);
   /* 많이 남으면 글줄 사이와 상자 안쪽을 넉넉히 하고, 상자가 하나도 없는 쪽은 흰 상자 한 장으로 끝까지 채운다(디자인팀 "상자를 아래 끝까지") */
-  const boxed = () => [...z.children].some(e => e.matches('.prods,.gcards,.rlist,.guide,.who,.gw,.grid2,.pair,.card,.mvr,.tile') || (c => e.children.length && !TAIL(e) && (c.borderLeftWidth !== '0px' || !/, 0\)$|transparent/.test(c.backgroundColor)))(getComputedStyle(e)));
+  const boxed = () => [...z.children].some(e => e.matches('.ec-p,.prods,.gcards,.rlist,.guide,.who,.gw,.grid2,.pair,.card,.mvr,.tile') || (c => e.children.length && !TAIL(e) && (c.borderLeftWidth !== '0px' || !/, 0\)$|transparent/.test(c.backgroundColor)))(getComputedStyle(e)));
   if (left > 70 && !ch.length) { if (!boxed()) { z.classList.add('bx'); if (nat(pg) > H) z.classList.remove('bx') } for (const a of [3, 2, 1]) { z.style.setProperty('--air', a); z.classList.add('air'); if (nat(pg) <= H) break; z.classList.remove('air') } left = H - nat(pg) } else z.classList.remove('air');
   pg.dataset.left = left; pg.dataset.box = z.classList.contains('bx') ? 2 : boxed() ? 1 : 0; pg.dataset.zoom = ok.toFixed(2);
   if (left > 8) { z.classList.add('sp'); for (const e of z.children) { const c = getComputedStyle(e); if (e.children.length && !TAIL(e) && (c.borderLeftWidth !== '0px' || !/, 0\)$|transparent/.test(c.backgroundColor))) e.style.flex = '1 0 auto' } z.style.minHeight = (H - 1) / ok + 'px' }
@@ -68,7 +68,7 @@ const short = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const c = 
 /* 쪽 이름은 첫 항목 이름이 아니라 그 쪽이 든 묶음의 이름. 묶음이 여러 쪽이면 몇 번째 항목인지, 표면 이어짐을 붙인다 */
 const BASE = {grow: '성장 동력', mvr: '강점과 위험', words: '글로 읽기'};
 function names(P, o) {
-  let sec = null; const S = [], of = P.map(list => { let f = null; for (const a of list) { if (a.tail && !f && list.at(-1) !== a) continue; const e = a.els[0], hd = [e, ...a.path].map(x => x.matches('h4,summary') ? x : x.matches('details') ? x.querySelector('summary') || x._s : null).find(Boolean) || (e.matches('.ttl') ? e : null) || (a.path.length ? null : e.querySelector('h4,.ttl'));
+  let sec = null; const S = [], of = P.map(list => { let f = null; for (const a of list) { if (a.brk) sec = null; if (a.tail && !f && list.at(-1) !== a) continue; const e = a.els[0], hd = [e, ...a.path].map(x => x.matches('h4,summary') ? x : x.matches('details') ? x.querySelector('summary') || x._s : null).find(Boolean) || (e.matches('.ttl') ? e : null) || (a.path.length ? null : e.querySelector('h4,.ttl'));
       if (a.path.some(x => x.matches('.words')) || e.matches('.words')) { if (!sec || sec.n !== BASE.words) S.push(sec = {n: BASE.words, k: 0}) }
       else if (hd && hd !== (sec || {}).h) { const c = hd.cloneNode(true); c.querySelectorAll('small,.note,.lv,tf-j').forEach(x => x.remove()); let n = short(c.textContent); if (o.key === 'src' && !/용어/.test(n)) n = '출처 목록'; if (!n) n = o.name; if (!sec || sec.n !== n) S.push(sec = {n, k: 0, h: hd}); else sec.h = hd }
       const card = e.matches('.gcard,.mvr,.prod,.rc,.gd') || a.path.at(-1)?.matches('.gcards,.prods,.rlist,.guide,.who,.gw');
