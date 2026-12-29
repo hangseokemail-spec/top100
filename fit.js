@@ -37,7 +37,7 @@ function split(A, cap) {
 function build(P) {
   return P.map(list => { const pg = document.createElement('div'), z = document.createElement('div'); pg.className = 'fp'; z.className = 'fz'; pg.appendChild(z); let cur = [];
     for (const a of list) { let k = 0; while (k < cur.length && k < a.path.length && cur[k].src === a.path[k]) k++; cur.length = k;
-      for (; k < a.path.length; k++) { const c = a.path[k].cloneNode(false); if (c.id) c.removeAttribute('id'); if (c.tagName === 'DETAILS') c.open = true; if (c.tagName === 'TABLE') { const th = a.path[k].tHead || a.path[k]._th; if (th) { a.path[k]._th = th; if (!a.els.includes(th)) c.appendChild(th.cloneNode(true)) } } (k ? cur[k - 1].el : z).appendChild(c); cur.push({src: a.path[k], el: c}) }
+      for (; k < a.path.length; k++) { const c = a.path[k].tagName === 'DETAILS' ? document.createElement('div') : a.path[k].cloneNode(false); if (c.id) c.removeAttribute('id'); if (c.tagName === 'TABLE') { const th = a.path[k].tHead || a.path[k]._th; if (th) { a.path[k]._th = th; if (!a.els.includes(th)) c.appendChild(th.cloneNode(true)) } } (k ? cur[k - 1].el : z).appendChild(c); cur.push({src: a.path[k], el: c}) }
       for (const e of a.els) { (cur.length ? cur.at(-1).el : z).appendChild(e) } }
     return pg });
 }
@@ -58,19 +58,20 @@ let ct = []; const settle = () => { ct.forEach(clearTimeout); ct = [220, 500, 11
 /* 카드가 4장과 1장으로 갈리면 줄마다 고르게 */
 function even(el) { for (const g of el.querySelectorAll('.prods,.rlist,.guide,.grid3,.who,.gw')) { const n = g.children.length, c = getComputedStyle(g).gridTemplateColumns.split(' ').length; if (n < 2) continue; let k = c; if (n < c) k = n; else if (n % c) { if (n === 5 && g.clientWidth > 1080) k = 5; else for (let q = c, b = 0; q > 1; q--) { const v = (n % q || q) / q; if (v > b + .01) { b = v; k = q } } } if (k !== c) g.style.gridTemplateColumns = `repeat(${k},minmax(0,1fr))` } }
 const short = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const c = s.split(/ · |\(|, |: /)[0].trim(); return c.length <= 17 ? c : '' };
-function title(pg, name, i) { const hs = [...pg.querySelectorAll('h4,.ttl,.q5 h3,.words h3,.gcard h5,h5,summary,dt')].map(h => { const c = h.cloneNode(true); c.querySelectorAll('small,.note,.lv,tf-j').forEach(x => x.remove()); return short(c.textContent) }).filter(Boolean); return hs[0] || (i ? name + ' ' + (i + 1) : name) }
+function title(pg, name, i) { const hs = [...pg.querySelectorAll('h4,.ttl,.q5 h3,.words h3,.gcard h5,h5,summary,dt')].map(h => { const c = h.cloneNode(true); c.querySelectorAll('small,.note,.lv,tf-j').forEach(x => x.remove()); return short(c.textContent) }).filter(Boolean); return hs[0] || '' }
 let cur = null, ft;
 /* 글꼴이 늦게 오면 글 높이가 달라지니 다시 맞춘다 */
 const refit = () => { if (!cur) return; if (cur.one) return cur.one(); cur.pages.forEach((p, i) => { p.classList.add('on'); cur.pages.forEach((q, j) => q.classList.toggle('on', i === j)); fill(p) }); cur.pages.forEach((q, j) => q.classList.toggle('on', j === cur.i)) };
 if (document.fonts) document.fonts.addEventListener('loadingdone', () => { clearTimeout(ft); ft = setTimeout(refit, 60) });
+const PAGED = /[?&]paged/.test(location.search);   // '한눈에' 말고 나머지 탭을 쪽으로 나누는 틀. 디자인팀이 고치라고 한 곳을 마치면 true로 바꾼다
 function lay(el, o) {
-  document.documentElement.classList.toggle('fit', on()); if (o.nav) o.nav.innerHTML = ''; cur = null; if (!on()) return;
+  document.documentElement.classList.toggle('fit', PAGED && on()); if (o.nav) o.nav.innerHTML = ''; cur = null; if (!PAGED || !on()) return;
   el.classList.remove('laid'); el.querySelectorAll('details').forEach(d => { d.open = true; const m = d.querySelector('summary'); if (m) m.textContent = m.textContent.replace(/ 펼치기$/, '') }); even(el);
   const cs = getComputedStyle(el), cap = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); if (cap < 100) return;
   const A = atoms(el, [], cap, []); if (!A.length) return; sizes(A); const pages = build(split(A, cap * 1.02));
   el.replaceChildren(...pages); el.classList.add('laid');
   pages.forEach((p, i) => { pages.forEach((q, j) => q.classList.toggle('on', i === j)); fill(p) });
-  const used = {}, names = pages.map((p, i) => { let n = title(p, o.name, i); if (used[n]) n = n + ' ' + (used[n] = used[n] + 1); else used[n] = 1; return n });
+  let last = o.name; const used = {}, names = pages.map((p, i) => { let n = title(p) || last; last = n; if (used[n]) n = n + ' ' + (used[n] = used[n] + 1); else used[n] = 1; return n });
   const nav = o.nav; nav.innerHTML = `<div class="fn">${pages.length > 1 ? names.map((n, i) => `<button type="button" data-i="${i}"></button>`).join('') : ''}</div><div class="fb"><button type="button" class="fv">이전 쪽</button><span></span><button type="button" class="fv">다음 쪽</button></div>`;
   nav.querySelectorAll('.fn button').forEach((b, i) => { b.textContent = names[i]; b.onclick = () => go(i) });
   const [pv, nx] = nav.querySelectorAll('.fv'), ct = nav.querySelector('.fb span');
@@ -81,22 +82,29 @@ addEventListener('keydown', e => { if (!cur || e.target.closest('input,select,te
 let sx = null; addEventListener('touchstart', e => { sx = e.touches.length === 1 && !e.target.closest('.ctabs,.map') ? [e.touches[0].clientX, e.touches[0].clientY] : null }, {passive: true});
 addEventListener('touchend', e => { if (!cur || !sx) return; const d = e.changedTouches[0], x = d.clientX - sx[0], y = d.clientY - sx[1]; sx = null; if (Math.abs(x) > 70 && Math.abs(x) > Math.abs(y) * 2) cur.go(cur.i + (x < 0 ? 1 : -1)) }, {passive: true});
 /* '한눈에'처럼 카드 여섯 장을 반드시 한 쪽에(12/29 17:31 석스님 "구성 요소들의 크기와 배치를 조절해봐"). 줄 나누기와 칸 너비를 여러 가지로 놓아 보고 글자가 가장 크게 들어가는 배치를 고른다 */
-const W3 = [[1, 1, 1], [4, 6, 5], [4, 5, 6], [5, 6, 4], [3, 5, 4], [3, 4, 5], [3, 6, 4], [3, 5, 6], [2.6, 5, 5], [2.4, 4, 5.6], [4, 4.5, 6], [4, 5, 7], [3.6, 4, 6], [2.4, 5.4, 4.6], [2.4, 6, 4.4]], W2 = [[1, 1], [5, 6], [6, 5], [5, 7], [7, 5], [4, 6.4]];
+const W3 = [[1, 1, 1], [4, 6, 5], [4, 5, 6]], W2 = [[1, 1], [5, 6], [6, 5]];
 function one(el, o) {
   document.documentElement.classList.toggle('fit', on()); if (o.nav) o.nav.innerHTML = ''; cur = null; if (!on()) return; if (o.nav) o.nav.style.display = 'none';
   const cs = getComputedStyle(el), H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = el.clientWidth; if (H < 100) return;
-  let top = o.top && o.top.isConnected && o.top.textContent.trim() ? o.top : null, pg = document.createElement('div'), z = document.createElement('div'); pg.className = 'fp one on'; z.className = 'fo'; pg.dataset.textfit = 'off'; pg.appendChild(z);
-  const rows = n => { const R = []; for (let i = 0; i < o.cards.length; i += n) { const d = document.createElement('div'); d.className = 'fr'; d.append(...o.cards.slice(i, i + n)); R.push(d) } z.replaceChildren(...(top ? [top] : []), ...R); return R };
-  el.replaceChildren(pg); el.classList.add('laid'); z.classList.add('try'); const G = 10; let best = null;
-  const tryAt = (R, n, s) => { const T = n === 3 ? W3 : W2; z.style.zoom = s; z.style.width = W / s + 'px'; let sum = top ? top.offsetHeight : 0; const pick = R.map(d => { let b = [1e9]; for (const t of T) { d.style.gridTemplateColumns = t.map(x => `minmax(0,${x}fr)`).join(' '); const wide = [...d.querySelectorAll('.prow,.gs div,.dl div,.pr2,h3')].some(e => e.scrollWidth > e.clientWidth + 2), thin = [...d.querySelectorAll('.prow .tr')].some(e => e.clientWidth < 60); for (const two of d.querySelector('.dl') ? [0, 1] : [0]) { d.classList.toggle('dl2', !!two); const h = d.offsetHeight + (wide || thin || [...d.querySelectorAll('.dl span')].some(e => e.offsetHeight > 24 && two) ? 500 : 0); if (h < b[0] - 1) b = [h, t, two] } } return b }); sum += pick.reduce((a, b) => a + b[0], 0) + G * (R.length - (top ? 0 : 1)); return {ok: sum * s <= H, pick, s, n} };
-  const search = () => {for (const n of W < 1000 && H > W ? [2] : W < 1000 ? [3, 2] : [3]) { const R = rows(n), need = s => tryAt(R, n, s);
-    let lo = .62, hi = 1.3, got = null; for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2, x = need(m); if (x.ok) { got = x; lo = m } else hi = m } got ||= need(.62); if (!best || got.s > best.s) best = got } };
-  search(); if (best.s < .86 && top) { top = null; best = null; search() }   // 아주 낮은 창에서는 글자를 줄이는 대신 위 띠(실적 레이더로 가는 줄)를 뺀다
-  const put = () => { const R = rows(best.n); z.classList.remove('try'); z.style.zoom = best.s; z.style.width = W / best.s + 'px'; z.style.height = (H - 1) / best.s + 'px'; const sum = best.pick.reduce((a, b) => a + b[0], 0), free = Math.max(0, H / best.s - sum - (top ? top.offsetHeight + G : 0) - G * (R.length - 1));
-    R.forEach((d, i) => { d.classList.toggle('dl2', !!best.pick[i][2]); d.style.gridTemplateColumns = best.pick[i][1].map(x => `minmax(0,${x}fr)`).join(' '); d.style.height = Math.floor(best.pick[i][0] + free * best.pick[i][0] / sum) + 'px' }) };
-  put(); for (let i = 0; i < 6 && o.cards.some(c => c.scrollHeight > c.clientHeight + 2); i++) { const n = best.n; z.classList.add('try'); z.style.height = ''; const R = rows(n); R.forEach(d => d.style.height = ''); best = {...best, ...tryAt(R, n, best.s * .97)}; put() }
-  pg.dataset.zoom = best.s.toFixed(2); pg.dataset.left = 0; cur = {i: 0, pages: [], one: () => { const c = [...o.cards]; one(el, {...o, cards: c}) }, go: i => { if (i < 0) o.prev && o.prev(); else o.next && o.next() }}; if (window.PICK) PICK.ready(el);
-  ct.forEach(clearTimeout); const me = cur; ct = [120, 320, 900].map(ms => setTimeout(() => { if (cur === me && o.cards.some(c => c.clientHeight && c.scrollHeight > c.clientHeight + 2)) me.one() }, ms));
+  const top0 = o.top && o.top.textContent.trim() ? o.top : null, pg = document.createElement('div'), z = document.createElement('div'); pg.className = 'fp one on'; z.className = 'fo'; pg.dataset.textfit = 'off'; pg.appendChild(z);
+  el.replaceChildren(pg); el.classList.add('laid'); const G = 10, n = W < 1000 ? 2 : 3, floor = (innerHeight < 640 ? 12 : 13) / 14;   // 카드 안에서 가장 작은 글자가 14px이니 이 배율 아래로는 줄이지 않는다
+  let top = top0, R = [];
+  const rows = () => { R = []; for (let i = 0; i < o.cards.length; i += n) { const d = document.createElement('div'); d.className = 'fr'; d.append(...o.cards.slice(i, i + n)); R.push(d) } z.replaceChildren(...(top ? [top] : []), ...R) };
+  /* 모자랄 때 줄이는 차례(디자인팀): 실적 발표 띠, 성장과 위험을 네 줄 세 줄로, 파는 것을 다섯 가지와 그 밖으로 */
+  const less = k => { top = k ? null : top0; const m = k < 2 ? 9 : k < 3 ? 4 : 3; for (const c of o.cards) { const L = [...c.querySelectorAll('.grw li')], P = [...c.querySelectorAll('.pr2>:not(tf-j)')]; L.forEach((e, i) => e.classList.toggle('cut', i >= m)); P.forEach((e, i) => e.classList.toggle('cut', i >= (m + 1) * 4)); c.classList.toggle('few', L.length > m || P.length > (m + 1) * 4); c.classList.toggle('sum5', k > 3) } rows() };
+  const tryAt = s => { z.classList.add('try'); z.style.height = ''; z.style.zoom = s; z.style.width = W / s + 'px'; const pick = R.map((d, i) => { d.style.height = ''; let b = [1e9]; for (const t of n === 2 ? W2 : i ? W3 : [[1, 1, 1]]) { d.style.gridTemplateColumns = t.map(x => `minmax(0,${x}fr)`).join(' '); const bad = [...d.querySelectorAll('.prow,.gs div,.dl div,.pr2,h3')].some(e => e.scrollWidth > e.clientWidth + 2) || [...d.querySelectorAll('.prow .tr')].some(e => e.clientWidth && e.clientWidth < 50), h = d.offsetHeight + (bad ? 500 : 0); if (h < b[0] - 1) b = [h, t] } return b });
+    const used = pick.reduce((a, b) => a + b[0], 0) + (top ? top.offsetHeight : 0) + G * (R.length - (top ? 0 : 1)); return {ok: used * s <= H, pick, s, free: H / s - used} };
+  const search = () => { let lo = floor * .8, hi = 1.3, got = null; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2, x = tryAt(m); if (x.ok) { got = x; lo = m } else hi = m } return got || tryAt(floor * .8) };
+  let best = null, k = 0; const step = () => { for (; k < 5; k++) { less(k); best = search(); pg.dataset.less = k; if (best.s >= floor) break } }; step();
+  /* 남는 높이는 낮은 줄부터 채워 줄 높이를 같게 한다 */
+  const put = () => { z.classList.remove('try'); z.style.zoom = best.s; z.style.width = W / best.s + 'px'; z.style.height = (H - 1) / best.s + 'px'; const h = best.pick.map(p => p[0]); let f = Math.max(0, best.free); while (f > .5) { const lo = Math.min(...h), I = h.flatMap((v, i) => v < lo + .5 ? [i] : []), nx = Math.min(...h.filter(v => v >= lo + .5)), d = Math.min(f / I.length, nx - lo); I.forEach(i => h[i] += d); f -= d * I.length }
+    R.forEach((d, i) => { d.style.gridTemplateColumns = best.pick[i][1].map(x => `minmax(0,${x}fr)`).join(' '); d.style.height = Math.floor(h[i]) + 'px' });
+    for (const q of z.querySelectorAll('.sq')) { q.style.width = '122px'; const b = q.parentNode; q.style.width = Math.floor(Math.max(122, Math.min(b.clientWidth * .46, b.clientHeight - 2))) + 'px'; if ([...b.querySelectorAll('.dl span')].some(e => e.offsetHeight > 24) || b.scrollWidth > b.clientWidth + 2) q.style.width = Math.floor(Math.max(122, Math.min(b.clientWidth * .36, b.clientHeight - 2))) + 'px' }
+    for (const g of z.querySelectorAll('.gs')) { g.classList.remove('big'); if ([...g.children].every(e => e.clientHeight > 105)) { g.classList.add('big'); if (g.scrollHeight > g.clientHeight + 1 || [...g.children].some(e => e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)) g.classList.remove('big') } } };
+  const cut = () => o.cards.some(c => c.clientHeight && c.scrollHeight > c.clientHeight + 2);
+  put(); for (let i = 0; i < 14 && cut(); i++) { if (best.s * .98 < floor && k < 4) { k++; step() } else best = tryAt(best.s * .98); put() }
+  pg.dataset.zoom = best.s.toFixed(2); pg.dataset.min = (best.s * 14).toFixed(1); pg.dataset.left = 0; const me = cur = {i: 0, pages: [], one: () => one(el, o), go: i => { if (i < 0) o.prev && o.prev(); else o.next && o.next() }}; if (window.PICK) PICK.ready(el);
+  ct.forEach(clearTimeout); ct = [120, 320, 900].map(ms => setTimeout(() => { if (cur === me && cut()) me.one() }, ms));
 }
-window.FITP = {on, lay, one};
+window.FITP = {on, lay, one, PAGED};
 })();
