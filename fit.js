@@ -16,7 +16,7 @@ function atoms(node, path, cap, out) {
     const r = box(c); if (!r) { if (out.length) out[out.length - 1].els.push(c); else out.push({els: [c], path, t: 0, b: 0, zero: 1}); row = null; continue }
     const bare = c.tagName === 'DIV' && !c.className && !c.id && !c.hasAttribute('data-pick') && c.children.length > 1 && !c.style.width;
     const big = r.height > cap * .5 && (c.matches('.grid2') || bare);
-    if (!c.hasAttribute('data-pick') && !(c.matches('.ec-p') && r.height < cap * .75) && (c.matches(SPLIT) || big) && c.children.length > (c.matches(SPLIT) ? 0 : 1) && !(c.matches('.wc') && r.height < 60)) { atoms(c, [...path, c], cap, out); row = null; continue }
+    if (!c.hasAttribute('data-pick') && !(c.matches('.ec-p') && r.height < cap * .86) && (c.matches(SPLIT) || big) && c.children.length > (c.matches(SPLIT) ? 0 : 1) && !(c.matches('.wc') && r.height < 60)) { atoms(c, [...path, c], cap, out); row = null; continue }
     const k = getComputedStyle(node).display, side = /grid|flex/.test(k) && !big;
     if (side && row && Math.abs(r.top - row.t) < 6 && !cols && !(node.matches('.grid2') && Math.max(r.height, row.b - row.t) > cap)) { row.els.push(c); row.b = Math.max(row.b, r.bottom); continue }
     const a = {els: [c], path, t: r.top, b: r.bottom, head: HEAD(c), tail: TAIL(c), cols, brk: c.hasAttribute('data-brk') && out.length > 0}; out.push(a); row = side ? a : null;
