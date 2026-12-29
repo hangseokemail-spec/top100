@@ -389,7 +389,7 @@ html.fit .b-co .bar .wrap{min-height:48px;padding-block:2px}html.up .bar :is(.cr
 html.fit .b-co .panel:has(.one){padding:8px 0 12px}
 .fo{display:flex;flex-direction:column;gap:10px}.fr{display:grid;gap:10px;min-height:0}.one .radl{margin:0;min-height:38px;padding:3px 14px;flex:none}.one .radl .pill{min-height:32px}.one .q5{padding:9px 14px 10px;min-width:0;overflow:hidden}.one .q5 h3{font-size:17px;margin-bottom:5px;white-space:nowrap}.one .q5 h3 small{white-space:nowrap;min-width:0}.one .q5 h3 small{font-size:13.5px;text-align:right}.one #s-q{height:auto!important;flex:1;min-height:134px}.one .d100{grid-template-columns:auto minmax(0,1fr);gap:14px}.one .sq{width:122px}.one .dl div{padding:1px 0}.b-co .mvr .mc{text-align:left;display:block}.b-co .mvr .mc p{font-weight:400;line-height:inherit;text-align:left}.b-co .mvr .mc h5{text-align:left;padding-right:24px}.one,.one *{word-break:keep-all}.one #s-q text{font-size:14px}.one .q5 h3 small{font-size:14px}.allb{display:none;border:0;background:none;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;letter-spacing:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.few .allb{display:inline}.cut,.prow.r5,.one .sum5 .prow.m5{display:none!important}.one .sum5 .prow.r5{display:grid!important}.one .gs.big b{font-size:23px}@media(hover:none) and (min-width:760px){html.fit .one .fr:last-child>.q5:first-child{padding-bottom:72px}html.fit .b-co .panel:not(:has(.one)){padding-bottom:78px}}.one .dl [data-kb]{min-height:22px;padding:1px 6px}.one .prow{min-height:22px;padding:0}.one .prow .tr{height:14px}.one .gs{gap:7px}.one .gs div{padding:5px 11px}.one .gs b{font-size:17px;word-break:keep-all;overflow-wrap:normal}@media(min-width:1500px){html.fit .b-co .wrap{max-width:1640px}}.one .grw li{padding:3px 0;line-height:1.32}.one .pr2>*{padding:3px 4px}.one .pr2 .hd{padding:0 4px 2px}.fo.try .fr{align-items:start}
 @media(pointer:coarse){.one .dl [data-kb],.one .prow{min-height:30px}}
-.panel.laid>.fp{display:none;height:100%;overflow:hidden}.panel.laid>.fp.on{display:block}.fz{display:flow-root}.fz.sp{display:flex;flex-direction:column;justify-content:space-between}.fz>:first-child{margin-top:0!important}.fz>:last-child{margin-bottom:0!important}.fz .grid2>:only-child,.fz .g5>:only-child{grid-column:1/-1}
+.panel.laid>.fp{display:none;height:100%;overflow:hidden}.panel.laid>.fp.on{display:block}.fz{display:flow-root}.fz.sp{display:flex;flex-direction:column}.fz.sp>*{flex:none}.fz.sp>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5,.pair,.grid2,.words,.card,.mvr,.fin,.fin-g,.defs,.tile){flex:1 0 auto}.fz.sp>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5){align-content:stretch}.fz.sp:not(:has(>:is(.prods,.grid3,.gcards,.rlist,.guide,.who,.gw,.g5,.pair,.grid2,.words,.card,.mvr,.fin,.fin-g,.defs,.tile))){justify-content:flex-start}html.fit .b-co .panel svg text{font-size:14px}.fz .chart{width:calc(100% - 6px)}.fz :is(.srcl,.gd p,.gd dd){text-align:left}@media(max-width:999px){.fz .t2 :is(td,th){padding-inline:5px}.fz .t2{min-width:0;width:100%}}@media(max-height:639px){.fz .prow[data-kb],.fz .hbar[data-kb]{min-height:24px}.fz .prow{padding:0}}.fz>:first-child{margin-top:0!important}.fz>:last-child{margin-bottom:0!important}.fz .grid2>:only-child,.fz .g5>:only-child{grid-column:1/-1}
 </style>
 </head>
 <body class="b-home">
@@ -405,7 +405,7 @@ html.fit .b-co .panel:has(.one){padding:8px 0 12px}
 <script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="/core/ui/pick.js?v=2"></script>
-<script src="fit.js?v=4"></script>
+<script src="fit.js?v=8"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="공유">
@@ -1142,10 +1142,10 @@ function drawPanel(t, k, D) {
 function headUp() { const h = $('#view .ch2'), b = $('.bar .wrap'); if (h) document.querySelectorAll('.bar .ch2').forEach(x => x.remove()); const c = h || $('.bar .ch2'); if (!c) return; const up = FITP.on() && innerHeight < 760;
   if (up && c.parentNode !== b) b.insertBefore(c, $('.bar .sp')); if (!up && c.parentNode === b) $('#view>.wrap').prepend(c); document.documentElement.classList.toggle('up', up); const t = c.querySelector('h1'); if (t) { t.hidden = false; if (up && (t.scrollWidth > t.clientWidth + 1 || b.offsetHeight > 56)) t.hidden = true; } }
 function layPanel(t, k, D) { headUp(); $('#fnav').style.display = ''; const T = tabsOf(), i = T.findIndex(x => x[0] === k), to = (j, at) => T[j] && switchTab(t, T[j][0], D, at);
-  if (FITP.on() && k === 'biz') $('#panel').insertAdjacentHTML('beforeend', wordsHTML(D));
+  if (FITP.on() && k === 'biz') { const e = $('#panel').lastElementChild; e.insertAdjacentHTML(e.matches('.srcl') ? 'beforebegin' : 'afterend', wordsHTML(D)); }
   if (k === 'sum') { FITP.one($('#panel'), {nav:$('#fnav'), top:$('#rdbox'), cards:[...document.querySelectorAll('#panel .q5')], next:() => to(1, 0)}); return; }
   if (FITP.PAGED && FITP.on() && k === 'src') $('#panel').insertAdjacentHTML('beforeend', `<p class="note">${$('footer .wrap').innerHTML.replace(/<button[\s\S]*$/, '')}</p>`);
-  FITP.lay($('#panel'), {nav:$('#fnav'), name:(T[i] || [])[1], start:S.pg || 0, at:n => { S.pg = n; }, prev:() => i > 0 && to(i - 1, -1), next:() => to(i + 1, 0)}); }
+  FITP.lay($('#panel'), {nav:$('#fnav'), name:(T[i] || [])[1], key:k, start:S.pg || 0, at:n => { S.pg = n; }, prev:() => i > 0 && to(i - 1, -1), next:() => to(i + 1, 0)}); }
 
 /* ---------- 공통 조각 ---------- */
 const tbl = (head, rows, cls = '') => `<div class="scroll"><table class="t2 ${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -1728,6 +1728,6 @@ boot().catch(e => { $('#view').innerHTML = '<div class="wrap panel"><h3>데이�
 }
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=5" data-all data-skip="h1,.map,.tri,#rank,#rank2,.fill,.d100,.gs,.gs b,.gs span,.pr2,.radl,.pxb,.q5 h3,.seg" defer></script>
+<script src="/core/ui/textfit.js?v=8" data-all data-skip="h1,.map,.tri,#rank,#rank2,.fill,.d100,.gs,.gs b,.gs span,.pr2,.radl,.pxb,.q5 h3,.seg" defer></script>
 </body>
 </html>

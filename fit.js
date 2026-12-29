@@ -25,13 +25,13 @@ function atoms(node, path, cap, out) {
 }
 /* 조각마다 높이를 잰다. 옆으로 나란한 것과 여러 단 글은 이어 붙였을 때의 높이로 바꾼다 */
 function sizes(A) {
-  for (let i = 0; i < A.length; i++) { const a = A[i], p = A[i - 1]; a.h = (a.b - a.t) / (a.cols ? 2 : 1); a.soft = Math.max(0, ...a.els.map(e => [e, ...e.querySelectorAll('.chart')].reduce((m, c) => m + (c.matches('.chart') && c.clientHeight > 40 && !c.closest('.q5') ? Math.max(0, c.clientHeight - 185) : 0), 0))); a.gap = !p || a.zero ? 0 : Math.max(0, Math.min(40, a.t - p.b)) / (a.cols ? 2 : 1) }
+  for (let i = 0; i < A.length; i++) { const a = A[i], p = A[i - 1]; a.h = (a.b - a.t) / (a.cols ? 2 : 1); a.soft = Math.max(0, ...a.els.map(e => [e, ...e.querySelectorAll('.chart')].reduce((m, c) => m + (c.matches('.chart') && c.clientHeight > 40 && !c.closest('.q5') ? Math.max(0, c.clientHeight - 170) : 0), 0))); a.gap = !p || a.zero ? 0 : Math.max(0, Math.min(40, a.t - p.b)) / (a.cols ? 2 : 1) }
 }
-function split(A, cap) {
+function split(A, cap, no) {
   const n = A.length, best = Array(n + 1).fill(null); best[n] = {c: 0, to: n, n: 0};
-  for (let i = n - 1; i >= 0; i--) { let h = 0, f = 0; for (let j = i; j < n; j++) { h += A[j].h + (j > i ? A[j].gap : 0); f += A[j].soft; const m = h - f; if (m > cap * 1.12 && j > i) break; const nx = best[j + 1]; if (!nx) continue; let bad = 0;
+  for (let i = n - 1; i >= 0; i--) { let h = 0, f = 0; for (let j = i; j < n; j++) { h += A[j].h + (j > i ? A[j].gap : 0); f += A[j].soft; const m = h - f; if (m > cap * 1.2 && j > i) break; const nx = best[j + 1]; if (!nx || no.some(x => i <= x[0] && j >= x[1])) continue; let bad = 0;
       if (j + 1 < n) { if (A[j].head) bad += 9; if (A[j + 1].tail || A[j + 1].zero) bad += 3; if (!A[j + 1].head && A[j + 1].path.length && A[j + 1].path.at(-1) === A[j].path.at(-1)) bad += .12; else if (!A[j + 1].head) bad += .35 }
-      const e = Math.max(0, 1 - h / cap), c = 1.15 + e * e + bad + (m > cap ? (m / cap - 1) * 5 : 0) + (h > cap ? Math.min(.15, (h / cap - 1) * .4) : 0) + nx.c; if (!best[i] || c < best[i].c) best[i] = {c, to: j + 1} } }
+      const e = Math.max(0, 1 - h / cap), c = 1.15 + 2.6 * e * e + bad + (m > cap ? (m / cap - 1) * 1.5 : 0) + (A.slice(i, j + 1).every(a => a.head || a.zero) ? 6 : 0) + (h > cap ? Math.min(.15, (h / cap - 1) * .4) : 0) + nx.c; if (!best[i] || c < best[i].c) best[i] = {c, to: j + 1} } }
   const P = []; for (let i = 0; i < n; i = best[i].to) P.push(A.slice(i, best[i].to)); return P;
 }
 function build(P) {
@@ -47,36 +47,52 @@ const tight = z => [...z.querySelectorAll('.stack,.gs div,.flow>div,.kpi,td,.pro
 function fill(pg) {
   const z = pg.firstElementChild, H = pg.clientHeight - (pg._cut || 6), ch = [...z.querySelectorAll('.chart')].filter(c => c.clientHeight > 40); z.style.zoom = 1; z.classList.remove('sp'); z.style.minHeight = '';
   if (ch.length) { for (const c of ch) c.style.height = (c._h ||= c.clientHeight) + 'px'; const rows = new Set(ch.map(c => Math.round(c.getBoundingClientRect().top / 8))).size, d = H - nat(pg); for (const c of ch) { const b = c.clientHeight; c.style.height = Math.round(Math.max(150, Math.min(b * 2.6, b + (d - 2) / rows))) + 'px' } }
-  const top = ch.length ? 1.12 : 1.4, was = tight(z); let ok = 1;
+  const low = pg._low || LOW, top = ch.length ? 1.1 : innerHeight >= 860 && innerWidth > 1200 ? 1.34 : TOP, was = tight(z); let ok = 1;
   if (nat(pg) <= H) { for (let s = 1.02; s <= top + .001; s += .02) { z.style.zoom = s; if (nat(pg) > H || (!was && tight(z))) break; ok = s } }
-  else for (let s = .98; s >= .68; s -= .02) { z.style.zoom = ok = s; if (nat(pg) <= H) break }
-  z.style.zoom = ok.toFixed(2); z.classList.remove('sp'); const left = H - nat(pg); pg.dataset.left = left; pg.dataset.zoom = ok.toFixed(2);
-  if (left > 20) { z.classList.add('sp'); z.style.minHeight = (H - 1) / ok + 'px' }
+  else for (let s = .99; s >= low - .001; s -= .01) { z.style.zoom = ok = s; if (nat(pg) <= H) break }
+  z.style.zoom = ok.toFixed(2); z.classList.remove('sp'); pg._over = nat(pg) / H; const left = H - nat(pg); pg.dataset.left = left; pg.dataset.zoom = ok.toFixed(2);
+  if (left > 8) { z.classList.add('sp'); for (const e of z.children) { const c = getComputedStyle(e); if (e.children.length && !TAIL(e) && (c.borderLeftWidth !== '0px' || !/, 0\)$|transparent/.test(c.backgroundColor))) e.style.flex = '1 0 auto' } z.style.minHeight = (H - 1) / ok + 'px' }
 }
 /* 글자 맞춤(textfit.js)이 나중에 줄을 다시 나누면 높이가 달라진다. 쪽을 열고 조금 뒤 넘쳤는지 다시 본다 */
-let ct = []; const settle = () => { ct.forEach(clearTimeout); ct = [220, 500, 1100, 2000].map(ms => setTimeout(() => { const p = cur && cur.pages[cur.i]; if (!p || !p.clientHeight || nat(p) - (p._cut ? 0 : 0) <= p.clientHeight + 1) return; const z = p.firstElementChild; if (z.classList.contains('sp')) { z.classList.remove('sp'); z.style.minHeight = ''; if (nat(p) <= p.clientHeight + 1) return } p._cut = Math.min(90, (p._cut || 6) + nat(p) - p.clientHeight + 8); fill(p) }, ms)) };
+let ct = []; const settle = () => { ct.forEach(clearTimeout); ct = [220, 500, 1100, 2000].map(ms => setTimeout(() => { const p = cur && cur.pages[cur.i]; if (!p || !p.clientHeight || nat(p) - (p._cut ? 0 : 0) <= p.clientHeight + 1) return; const z = p.firstElementChild; if (z.classList.contains('sp')) { z.classList.remove('sp'); z.style.minHeight = ''; if (nat(p) <= p.clientHeight + 1) return } p._low = .88; p._cut = Math.min(90, (p._cut || 6) + nat(p) - p.clientHeight + 8); fill(p); if (p._over > 1.002 && cur.many(cur.i)) cur.re(cur.i) }, ms)) };
 /* 카드가 4장과 1장으로 갈리면 줄마다 고르게 */
-function even(el) { for (const g of el.querySelectorAll('.prods,.rlist,.guide,.grid3,.who,.gw')) { const n = g.children.length, c = getComputedStyle(g).gridTemplateColumns.split(' ').length; if (n < 2) continue; let k = c; if (n < c) k = n; else if (n % c) { if (n === 5 && g.clientWidth > 1080) k = 5; else for (let q = c, b = 0; q > 1; q--) { const v = (n % q || q) / q; if (v > b + .01) { b = v; k = q } } } if (k !== c) g.style.gridTemplateColumns = `repeat(${k},minmax(0,1fr))` } }
+function even(el) { for (const g of el.querySelectorAll('.prods,.rlist,.guide,.grid3,.who,.gw,.gcards,.g5')) { const n = g.children.length, c = getComputedStyle(g).gridTemplateColumns.split(' ').length; if (n < 2 || c < 2) continue; let k = Math.min(n, c === 5 ? 3 : c); if (n % k === 1) for (let q = k - 1; q > 1; q--) if (n % q !== 1) { k = q; break } if (k > 3 && n > 3 && g.matches('.prods') && Math.max(...[...g.children].map(e => e.offsetHeight)) > 300) k = n % 3 === 1 ? 2 : 3; const m = n % k; if (!m) { if (k !== c) g.style.gridTemplateColumns = `repeat(${k},minmax(0,1fr))`; continue }
+  g.style.gridTemplateColumns = `repeat(${k * m},minmax(0,1fr))`; [...g.children].forEach((e, i) => e.style.gridColumn = 'span ' + (i < n - m ? m : k)) } }
 const short = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const c = s.split(/ · |\(|, |: /)[0].trim(); return c.length <= 17 ? c : '' };
-function title(pg, name, i) { const hs = [...pg.querySelectorAll('h4,.ttl,.q5 h3,.words h3,.gcard h5,h5,summary,dt')].map(h => { const c = h.cloneNode(true); c.querySelectorAll('small,.note,.lv,tf-j').forEach(x => x.remove()); return short(c.textContent) }).filter(Boolean); return hs[0] || '' }
+/* 쪽 이름은 첫 항목 이름이 아니라 그 쪽이 든 묶음의 이름. 묶음이 여러 쪽이면 몇 번째 항목인지, 표면 이어짐을 붙인다 */
+const BASE = {grow: '성장 동력', mvr: '강점과 위험', words: '글로 읽기'};
+function names(P, o) {
+  let sec = null; const S = [], of = P.map(list => { let f = null; for (const a of list) { if (a.tail && !f && list.at(-1) !== a) continue; const e = a.els[0], hd = [e, ...a.path].map(x => x.matches('h4,summary') ? x : x.matches('details') ? x.querySelector('summary') || x._s : null).find(Boolean) || (e.matches('.ttl') ? e : null) || (a.path.length ? null : e.querySelector('h4,.ttl'));
+      if (a.path.some(x => x.matches('.words')) || e.matches('.words')) { if (!sec || sec.n !== BASE.words) S.push(sec = {n: BASE.words, k: 0}) }
+      else if (hd && hd !== (sec || {}).h) { const c = hd.cloneNode(true); c.querySelectorAll('small,.note,.lv,tf-j').forEach(x => x.remove()); let n = short(c.textContent); if (o.key === 'src' && !/용어/.test(n)) n = '출처 목록'; if (!n) n = o.name; if (!sec || sec.n !== n) S.push(sec = {n, k: 0, h: hd}); else sec.h = hd }
+      const card = e.matches('.gcard,.mvr,.prod,.rc,.gd') || a.path.at(-1)?.matches('.gcards,.prods,.rlist,.guide,.who,.gw');
+      if (BASE[o.key] && e.matches('.gcard,.mvr') && (!sec || sec.n !== BASE[o.key])) S.push(sec = {n: BASE[o.key], k: 0});
+      if (e.matches('h2,h3,.lede') && !sec) continue; if (!sec) S.push(sec = {n: o.name, k: 0}); if (HEAD(e) && !a.path.length && list.at(-1) !== a) { f = f && f.body ? f : {s: sec, a: sec.k + 1}; continue }
+      if (!f || (!f.body && f.s !== sec)) f = {s: sec, a: sec.k + 1}; f.body = 1; if (card) sec.k += a.els.length; if (f.s === sec) f.b = sec.k; if (a.path.some(x => x.matches('table'))) f.t = 1 } return f || {s: sec || {n: o.name}} });
+  const cnt = new Map(); of.forEach(f => cnt.set(f.s, (cnt.get(f.s) || 0) + 1)); const seen = new Map();
+  return of.map(f => { const n = f.s.n, c = seen.get(f.s) || 0; seen.set(f.s, c + 1); if (cnt.get(f.s) < 2) return n; if (f.t) return c ? n + '(이어짐)' : n; if (f.b >= f.a && o.key !== 'src') return `${n} ${f.a === f.b ? f.a : f.a + '~' + f.b}`; return c ? `${n} ${c + 1}` : n });
+}
 let cur = null, ft;
 /* 글꼴이 늦게 오면 글 높이가 달라지니 다시 맞춘다 */
 const refit = () => { if (!cur) return; if (cur.one) return cur.one(); cur.pages.forEach((p, i) => { p.classList.add('on'); cur.pages.forEach((q, j) => q.classList.toggle('on', i === j)); fill(p) }); cur.pages.forEach((q, j) => q.classList.toggle('on', j === cur.i)) };
 if (document.fonts) document.fonts.addEventListener('loadingdone', () => { clearTimeout(ft); ft = setTimeout(refit, 60) });
-const PAGED = /[?&]paged/.test(location.search);   // '한눈에' 말고 나머지 탭을 쪽으로 나누는 틀. 디자인팀이 고치라고 한 곳을 마치면 true로 바꾼다
+const PAGED = true, LOW = .93, TOP = 1.2;   // 쪽을 넘길 때 글자 크기가 튀지 않게 배율을 이 사이로 묶는다
 function lay(el, o) {
   document.documentElement.classList.toggle('fit', PAGED && on()); if (o.nav) o.nav.innerHTML = ''; cur = null; if (!PAGED || !on()) return;
   el.classList.remove('laid'); el.querySelectorAll('details').forEach(d => { d.open = true; const m = d.querySelector('summary'); if (m) m.textContent = m.textContent.replace(/ 펼치기$/, '') }); even(el);
   const cs = getComputedStyle(el), cap = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); if (cap < 100) return;
-  const A = atoms(el, [], cap, []); if (!A.length) return; sizes(A); const pages = build(split(A, cap * 1.02));
-  el.replaceChildren(...pages); el.classList.add('laid');
-  pages.forEach((p, i) => { pages.forEach((q, j) => q.classList.toggle('on', i === j)); fill(p) });
-  let last = o.name; const used = {}, names = pages.map((p, i) => { let n = title(p) || last; last = n; if (used[n]) n = n + ' ' + (used[n] = used[n] + 1); else used[n] = 1; return n });
-  const nav = o.nav; nav.innerHTML = `<div class="fn">${pages.length > 1 ? names.map((n, i) => `<button type="button" data-i="${i}"></button>`).join('') : ''}</div><div class="fb"><button type="button" class="fv">이전 쪽</button><span></span><button type="button" class="fv">다음 쪽</button></div>`;
-  nav.querySelectorAll('.fn button').forEach((b, i) => { b.textContent = names[i]; b.onclick = () => go(i) });
+  el.querySelectorAll('*').forEach(e => { if (e.closest('svg')) return; if (parseFloat(getComputedStyle(e).fontSize) < 14 && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) e.style.fontSize = '14px' });
+  el.querySelectorAll('.srcl,.gd p,.gd dd').forEach(e => e.dataset.textfit = 'off');   // 짧은 줄을 양쪽으로 벌리지 않게
+  const A = atoms(el, [], cap, []); if (!A.length) return; sizes(A); let P, pages; const no = []; const make = at => {
+  /* 가장 작은 배율로도 넘치는 묶음은 적어 두고, 그 묶음을 피해 다시 나눈다 */
+  for (let k = 0; k < 14; k++) { P = split(A, cap * 1.02, no); pages = build(P); el.replaceChildren(...pages); el.classList.add('laid'); let again = 0;
+    pages.forEach((p, i) => { pages.forEach((q, j) => q.classList.toggle('on', i === j)); p._low = 0; fill(p); if (p._over > 1.002) { if (P[i].length > 1 && k < 13) { again = 1; no.push([A.indexOf(P[i][0]), A.indexOf(P[i].at(-1))]) } else { p._low = innerHeight < 640 ? .86 : .9; fill(p) } } }); if (!again) break }
+  const nm = names(P, o);
+  const nav = o.nav; nav.innerHTML = `<div class="fn">${pages.length > 1 ? nm.map((n, i) => `<button type="button" data-i="${i}"></button>`).join('') : ''}</div><div class="fb"><button type="button" class="fv">이전 쪽</button><span></span><button type="button" class="fv">다음 쪽</button></div>`;
+  nav.querySelectorAll('.fn button').forEach((b, i) => { b.textContent = nm[i]; b.onclick = () => go(i) });
   const [pv, nx] = nav.querySelectorAll('.fv'), ct = nav.querySelector('.fb span');
   const go = i => { if (i < 0) return o.prev && o.prev(); if (i >= pages.length) return o.next && o.next(); if (window.PICK) PICK.clear(el); cur.i = i; pages.forEach((p, j) => p.classList.toggle('on', i === j)); nav.querySelectorAll('.fn button').forEach((b, j) => b.setAttribute('aria-current', i === j)); const c = nav.querySelector('.fn [aria-current=true]'); if (c) c.scrollIntoView({inline: 'nearest', block: 'nearest'}); ct.textContent = `${i + 1}/${pages.length}`; o.at && o.at(i); settle() };
-  pv.onclick = () => go(cur.i - 1); nx.onclick = () => go(cur.i + 1); cur = {i: 0, go, pages}; go(Math.min(pages.length - 1, o.start === -1 ? pages.length - 1 : o.start || 0)); if (window.PICK) PICK.ready(el);
+  pv.onclick = () => go(cur.i - 1); nx.onclick = () => go(cur.i + 1); cur = {i: 0, go, pages, re: i => { no.push([A.indexOf(P[i][0]), A.indexOf(P[i].at(-1))]); make(i) }, many: i => P[i].length > 1 && no.length < 24}; go(Math.min(pages.length - 1, at === -1 ? pages.length - 1 : at || 0)); if (window.PICK) PICK.ready(el) }; make(o.start);
 }
 addEventListener('keydown', e => { if (!cur || e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); cur.go(cur.i + 1) } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); cur.go(cur.i - 1) } });
 let sx = null; addEventListener('touchstart', e => { sx = e.touches.length === 1 && !e.target.closest('.ctabs,.map') ? [e.touches[0].clientX, e.touches[0].clientY] : null }, {passive: true});
