@@ -45,12 +45,18 @@ const nat = pg => { pg.style.height = 'auto'; const h = pg.offsetHeight; pg.styl
 const tight = z => [...z.querySelectorAll('.stack,.gs div,.flow>div,.kpi,td,.prow')].some(e => e.clientWidth && e.scrollWidth > e.clientWidth + 3);
 /* 남는 자리는 그래프를 키우고, 그다음 글과 그림을 함께 키우고, 그래도 남으면 사이를 벌린다 */
 function fill(pg) {
-  const z = pg.firstElementChild, H = pg.clientHeight - (pg._cut || 6), ch = [...z.querySelectorAll('.chart')].filter(c => c.clientHeight > 40); z.style.zoom = 1; z.classList.remove('sp'); z.style.minHeight = '';
+  const z = pg.firstElementChild, H = pg.clientHeight - (pg._cut || 6), ch = [...z.querySelectorAll('.chart')].filter(c => c.clientHeight > 40); z.style.zoom = 1; z.classList.remove('sp', 'bx', 'air', 'tt'); z.style.minHeight = ''; z.style.removeProperty('--air');
   if (ch.length) { for (const c of ch) c.style.height = (c._h ||= c.clientHeight) + 'px'; const rows = new Set(ch.map(c => Math.round(c.getBoundingClientRect().top / 8))).size, d = H - nat(pg); for (const c of ch) { const b = c.clientHeight; c.style.height = Math.round(Math.max(150, Math.min(b * 2.6, b + (d - 2) / rows))) + 'px' } }
   const low = pg._low || LOW, top = ch.length ? 1.1 : innerHeight >= 860 && innerWidth > 1200 ? 1.34 : TOP, was = tight(z); let ok = 1;
   if (nat(pg) <= H) { for (let s = 1.02; s <= top + .001; s += .02) { z.style.zoom = s; if (nat(pg) > H || (!was && tight(z))) break; ok = s } }
   else for (let s = .99; s >= low - .001; s -= .01) { z.style.zoom = ok = s; if (nat(pg) <= H) break }
-  z.style.zoom = ok.toFixed(2); z.classList.remove('sp'); pg._over = nat(pg) / H; const left = H - nat(pg); pg.dataset.left = left; pg.dataset.zoom = ok.toFixed(2);
+  /* 조금(8% 안쪽) 넘칠 때는 한 쪽을 새로 만들기 전에 글줄 사이와 상자 안쪽을 좁혀 본다 */
+  { const o = nat(pg) / H; if (o > 1 && o < 1.08) { z.classList.add('tt'); if (nat(pg) > H) z.classList.remove('tt') } }
+  z.style.zoom = ok.toFixed(2); z.classList.remove('sp'); pg._over = nat(pg) / H; let left = H - nat(pg);
+  /* 많이 남으면 글줄 사이와 상자 안쪽을 넉넉히 하고, 상자가 하나도 없는 쪽은 흰 상자 한 장으로 끝까지 채운다(디자인팀 "상자를 아래 끝까지") */
+  const boxed = () => [...z.children].some(e => e.matches('.prods,.gcards,.rlist,.guide,.who,.gw,.grid2,.pair,.card,.mvr,.tile') || (c => e.children.length && !TAIL(e) && (c.borderLeftWidth !== '0px' || !/, 0\)$|transparent/.test(c.backgroundColor)))(getComputedStyle(e)));
+  if (left > 70 && !ch.length) { if (!boxed()) { z.classList.add('bx'); if (nat(pg) > H) z.classList.remove('bx') } for (const a of [3, 2, 1]) { z.style.setProperty('--air', a); z.classList.add('air'); if (nat(pg) <= H) break; z.classList.remove('air') } left = H - nat(pg) } else z.classList.remove('air');
+  pg.dataset.left = left; pg.dataset.box = z.classList.contains('bx') ? 2 : boxed() ? 1 : 0; pg.dataset.zoom = ok.toFixed(2);
   if (left > 8) { z.classList.add('sp'); for (const e of z.children) { const c = getComputedStyle(e); if (e.children.length && !TAIL(e) && (c.borderLeftWidth !== '0px' || !/, 0\)$|transparent/.test(c.backgroundColor))) e.style.flex = '1 0 auto' } z.style.minHeight = (H - 1) / ok + 'px' }
 }
 /* 글자 맞춤(textfit.js)이 나중에 줄을 다시 나누면 높이가 달라진다. 쪽을 열고 조금 뒤 넘쳤는지 다시 본다 */
