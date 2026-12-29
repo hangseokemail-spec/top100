@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>미국 초거대 기업 TOP100</title>
+<script>/* 첫 화면은 first/(12/29 석스님이 고르신 그림 시안). 기업 주소(#co-)와 지도(?all)는 여기 그대로. 이 줄을 지우면 앞 화면으로 돌아간다 */if(!/^#(co-|map|lst)/.test(location.hash)&&!/[?&]all\b/.test(location.search))location.replace("first/"+location.search)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
@@ -115,6 +116,7 @@ td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:center;white-s
 .panel{padding:24px 0 48px}
 h3{font-size:clamp(21px,2.4vw,27px);line-height:1.25;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 h4{font-size:17px;margin:26px 0 8px;letter-spacing:-.01em}
+.toR{display:flex;gap:10px;margin:0 0 14px}.toR a{border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);border-radius:999px;padding:9px 16px;font-size:14.5px;font-weight:700;color:var(--ink);text-decoration:none}
 .lede{font-size:16.5px;color:var(--ink2);margin:0 0 18px}
 p,.jt{text-align:justify;text-justify:inter-word;hyphens:auto}
 p{margin:0 0 12px}
@@ -378,7 +380,7 @@ footer{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 </head>
 <body class="b-home">
 <header class="bar"><div class="wrap">
-  <a class="logo" href="#top"><i></i><span class="lx">미국 초거대 기업&nbsp;</span>TOP100</a>
+  <a class="logo" href="first/"><i></i><span class="lx">미국 초거대 기업&nbsp;</span>TOP100</a>
   <span class="crumb" id="crumb"></span>
   <span class="sp"></span>
   <span class="status" id="status"><span class="dot"></span>스냅샷</span>
@@ -831,6 +833,7 @@ function render() {
 /* 101~150위 확장 줄(석스님 12/11 — 추천 풀은 시총 150위까지): data/ext150.json(서버 top100-fund 뒤 ext150.py, Finviz 스냅샷 숫자만).
    TOP100 표는 그대로 두고 아래 접힌 묶음. 기업을 누르면 같은 #co-<티커> — 보고서가 있으면 분석, 없으면 기본 정보 */
 let EXT = null;
+let BOOK = null; const loadBook = async () => { if (BOOK === null) { BOOK = []; try { const r = await fetch('c/list.json', {cache:'no-cache'}); if (r.ok) BOOK = await r.json(); } catch (e) {} } };
 function loadExt() { if (EXT !== null) return; EXT = {rows:[]}; fetch('data/ext150.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { if (d && d.rows) { EXT = d; if (S.route && S.route.home) renderHome(); } }).catch(() => {}); }
 function extBlock() {
   loadExt();
@@ -1039,6 +1042,7 @@ const repParse = doc => { try { return doc && doc.json ? JSON.parse(doc.json) : 
 // 보고서: 데이터베이스에 저장된 판을 먼저 쓰고, 정적 파일이 더 새 판이면 교체해 다시 저장
 async function getReport(t) {
   if (!REPORTS[t]) return null;
+  await loadBook();
   if (S.co[t]) return S.co[t];
   const fileP = fetch('data/' + t + '.json' + (STATIC ? '?v=' + encodeURIComponent(REPORTS[t].rv || '') : '')).then(r => r.json()).catch(() => null);
   let dbD = repParse(await dbGet('reports/' + t));
@@ -1299,12 +1303,14 @@ res:{html:(D) => { const R = D.results; const ms = R.margin || {};
   const QC = [['rev', '매출', v => fB(D, v)], ['yoy', '1년 전 대비', v => pct(v, 0)], ['gm', '매출총이익률', v => p1(v)], ['oi', '영업이익', v => fB(D, v)], ['om', '영업이익률', v => p1(v)], ['ni', '순이익', v => fB(D, v)], ['eps', '주당순이익', v => isNum(v) ? money(D) + v.toFixed(2) : '—'], ['fcf', '잉여현금흐름', v => fB(D, v)]];
   const qs = D.quarters || []; const qc = QC.filter(([k]) => qs.some(q => isNum(q[k])));
   const smax = Math.max(10, ...(R.surprise || []).map(x => Math.abs(x[1] || 0)));
-  return `<h3>${esc(R.headline || '실적과 회사 전망')}</h3><p class="lede">${esc(R.lede)}</p>
+  // 이번 분기의 자세한 분석은 실적 레이더가, 쌓인 기록은 c/<티커>.html이 맡는다. 두 화면이 있는 회사는 여기서 되풀이하지 않는다(12/29)
+  const BK = (BOOK || []).includes(D.t);
+  return `<h3>${esc(R.headline || '실적과 회사 전망')}</h3>${BK ? `<p class="toR"><a href="/radar/v3/c/${encodeURIComponent(D.t)}.html">이번 실적 자세히 ›</a><a href="c/${encodeURIComponent(D.t)}.html">쌓인 기록 ›</a></p>` : ''}<p class="lede">${esc(R.lede)}</p>
   ${(R.beat || []).length ? `<div class="fig"><div class="ttl">${OFFICIAL_ONLY ? (beatInfo(R.beat).hasG ? '회사 전망 vs 실제 매출' : '실제 매출') : beatInfo(R.beat).hasG ? '회사 전망 vs 시장 예상 vs 실제 매출' : '시장 예상 vs 실제 매출'}</div><div class="chart t" id="c-beat"></div>${R.beat_note ? `<p class="note">${esc(R.beat_note)}</p>` : ''}</div>` : ''}
-  <div class="grid2">${(R.surprise || []).length ? `<div><h4>${esc(R.surprise_title || '최근 분기, 시장 예상보다 얼마나 좋았나')}</h4>${R.surprise.map(x => `<div class="sbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.abs(x[1]) / smax * 100}%;${x[1] < 0 ? 'background:var(--down)' : ''}"></div></div><b class="${ud(x[1])}">${pct(x[1], 1)}</b><small>${esc(x[2])}</small></div>`).join('')}${R.surprise_note ? `<p class="note jt">${esc(R.surprise_note)}</p>` : ''}</div>` : ''}
+  <div class="${BK ? '' : 'grid2'}">${!BK && (R.surprise || []).length ? `<div><h4>${esc(R.surprise_title || '최근 분기, 시장 예상보다 얼마나 좋았나')}</h4>${R.surprise.map(x => `<div class="sbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.abs(x[1]) / smax * 100}%;${x[1] < 0 ? 'background:var(--down)' : ''}"></div></div><b class="${ud(x[1])}">${pct(x[1], 1)}</b><small>${esc(x[2])}</small></div>`).join('')}${R.surprise_note ? `<p class="note jt">${esc(R.surprise_note)}</p>` : ''}</div>` : ''}
   <div><h4>${esc(ms.title || '이익률 흐름')}</h4><div class="chart s" id="c-mg"></div>${ms.note ? `<p class="note">${esc(ms.note)}</p>` : ''}</div></div>
   <h4>회사가 내놓은 전망(가이던스)</h4>${(R.guide || []).length ? `<div class="guide">${R.guide.map(x => `<div class="gd"><span>${esc(x[0])}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 수치로 된 전망을 제시하지 않는다.')}</p>`}
-  ${(R.read || []).length ? `<h4>전망을 어떻게 읽을까</h4>${R.read.map(x => `<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}` : ''}
+  ${!BK && (R.read || []).length ? `<h4>전망을 어떻게 읽을까</h4>${R.read.map(x => `<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}` : ''}
   ${qs.length ? `<details><summary>분기 실적 표 펼치기</summary>${tbl(['분기'].concat(qc.map(x => x[1])), qs.map(q => [q.l].concat(qc.map(([k, , f]) => f(q[k])))))}<p class="note">${esc(D.quarters_note || (D.tax === 'us-gaap' ? 'GAAP 기준, 주식분할 반영. SEC EDGAR 공시에서 계산했다.' : '회사 실적 발표 기준.'))}</p></details>` : ''}
   ${srcLine(D, /공시|실적/)}`; },
   draw:(el, D) => { const R = D.results; if ((R.beat || []).length) beatChart(el.querySelector('#c-beat'), {rows:R.beat, D});
@@ -1569,6 +1575,7 @@ function summaryText() {
   const r = S.route;
   if (r.home) { const rows = rowsAll().filter(x => x.isTop).slice(0, 10); return `미국 초거대 기업 TOP100 (${S.quotes ? qStamp() : S.snap})\n` + rows.map(x => `${x.rank}. ${KO[x.t] || x.n}(${x.t}) ${mcap(val(x, 'mc'))} ${pct(val(x, 'r1d'))}`).join('\n'); }
   const D = S.co[r.co], c = liveCtx(r.co, D);
+  if (D && OFFICIAL_ONLY) { const V = officialView(D); return `${D.ko}(${r.co})\n${V.verdict.title}\n- ${V.points.map(p => p && p[0]).filter(Boolean).join('\n- ')}\n(정보 제공용, 투자 의견 아님)`; }   // 화면에서 숨긴 목표가, P/E, 주가는 복사하는 글에도 싣지 않는다
   if (D) { const L = liveVals(D, c); return `${D.ko}(${r.co}) ${usd(c.px)} ${pct(c.chg, 2)} · 시총 ${mcap(L.mc / 1e6)}\n${D.verdict.title}\n- ${D.points.map(p => p[0]).join('\n- ')}\n후행 P/E ${xn(L.pe)} · 선행 P/E ${L.fpe ? L.fpe[0].toFixed(1) + 'x' : '—'} · 평균 목표가 ${usd(D.fx.tgt_mean)}\n(정보 제공용, 투자 의견 아님)`; }
   return `${KO[r.co] || r.co}(${r.co}) ${usd(c.px)} ${pct(c.chg, 2)}`;
 }
