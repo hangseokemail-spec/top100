@@ -28,7 +28,6 @@ article p b{flex:0 0 44px;font-weight:600;font-size:14px;line-height:23px}
 .nx{font-size:14px;margin-top:4px}
 article .nx b{flex:none;line-height:20px;color:var(--green)}
 .src{margin:-8px -8px -8px auto;padding:0 8px;min-width:44px;height:44px;align-self:center;border:0;background:none;font:400 14px "Pretendard Variable",sans-serif;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.ch{cursor:pointer}
 ul,ol{list-style:none}
 .rest{border-top:3px solid var(--green);margin-top:12px}
 .rest a,.next a{display:grid;grid-template-columns:180px 1fr auto;gap:16px;align-items:center;min-height:44px;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none}
@@ -59,3 +58,15 @@ dialog li{grid-template-columns:1fr;gap:2px}.mini{grid-template-columns:minmax(0
 .top{gap:12px;padding:0 16px;flex-wrap:wrap;height:auto;padding-bottom:10px}.top .map{margin-left:auto}.top input{order:9;margin:0;width:100%}
 main{padding:12px 16px 24px}h1{font-size:30px}.lede{font-size:16px}
 .g{display:block}article{padding:16px 0 14px}.rest a{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 0}.next a,.next.only a{align-content:start;grid-template-columns:88px minmax(0,1fr);gap:2px 12px;padding:10px 0;min-height:0}.next a>span{grid-column:2}.next.only strong{font-size:22px}}
+/* 넓은 화면과 아이패드: 한 화면에 맞추고, 넘치는 것은 탭으로 나눈다(12/29 15:30 석스님) */
+.tb{display:flex;gap:4px;border-bottom:3px solid var(--green);overflow:hidden}.tb button{min-height:44px;padding:0 18px;border:0;border-radius:10px 10px 0 0;background:none;font:600 16px "Pretendard Variable",sans-serif;color:var(--mute);white-space:nowrap;cursor:pointer}.tb button[aria-selected=true]{background:var(--green);color:#fff;font-weight:700}
+.one body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}.one .top{flex:none}
+.one main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:14px}.one main>*{flex:none}
+.one .g,.one .rest,.one .next{flex:1;min-height:0;margin:0;border-top:0}.one .g{grid-auto-rows:minmax(0,1fr)}
+.one article{display:flex;flex-direction:column}.one article>*{flex:none}.one article>.ch{flex:1;min-height:0;overflow:hidden}.one article .st{min-height:38px}
+.one .rest,.one .next ol{display:flex;flex-direction:column}.one .next ol{height:100%;border:0}.one .rest li,.one .next li{flex:1;min-height:0;display:flex;border-bottom:1px solid var(--rule)}.one .rest li>a,.one .next li>a{flex:1;align-content:center;border:0;min-height:0!important;padding:6px 0}
+.one .next.only strong{font-size:26px}.one .next.only span{font-size:17px}.one .next.only small{font-size:14px}
+@media(min-width:700px) and (max-height:760px){.one h1{font-size:32px}.one .lede{font-size:16px;margin-bottom:4px}}
+@media(min-width:700px) and (max-width:1199px){.one .tb button{padding:0 14px;font-size:15.5px}}
+.one .rest li>a>b{font:900 21px/1.3 var(--serif)}.one .rest li>a>span:not(.mini){font-size:18px}.one .rest small{font-size:15px}.one .rest .mini small{font-size:14px}
+@media(min-width:1400px) and (min-height:760px){.one .mini{grid-template-columns:200px 320px 110px}.one .mini svg{width:320px;height:auto}.one .mini em{font-size:26px}.one .rest li>a>span:not(.mini){font-size:20px}.one .rest li>a>b{font-size:24px}}
