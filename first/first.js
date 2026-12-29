@@ -110,8 +110,8 @@ const small1 = s => { const v = esc(s.value) + (s.unit ? ' ' + esc(s.unit) : '')
 const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
 
 // 기업 화면이 있는 회사는 이 앱으로, 없으면 실적 레이더로 간다
-let HAVE = {};
-const link = t => HAVE[t] ? `../?all#co-${t.toLowerCase()}` : `/radar/v3/c/${encodeURIComponent(t)}.html`;
+let HAVE = {}, BOOK = [];   // BOOK: 실적 발표마다 쌓은 기록이 있는 회사
+const link = t => BOOK.includes(t) ? `../c/${encodeURIComponent(t)}.html` : HAVE[t] ? `../?all#co-${t.toLowerCase()}` : `/radar/v3/c/${encodeURIComponent(t)}.html`;
 
 function card(it, cls, first) {
   const s = it.stat, was = it.before;
@@ -205,7 +205,8 @@ function render(data) {
 
 const get = f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 const want = new URLSearchParams(location.search).get('data');
-Promise.all([get(want && /^[\w가-힣.\-]+\.json$/.test(want) ? want : '../data/first.json'), get('../data/top100.json').catch(() => null), get('../data/reports.json').catch(() => ({}))]).then(([d, top, rep]) => {
+Promise.all([get(want && /^[\w가-힣.\-]+\.json$/.test(want) ? want : '../data/first.json'), get('../data/top100.json').catch(() => null), get('../data/reports.json').catch(() => ({})), get('../c/list.json').catch(() => [])]).then(([d, top, rep, book]) => {
+  BOOK = book;
   const all = (top && top.rows) || [];
   Object.keys(rep).forEach(t => { HAVE[t] = 1; });
   render(d);
