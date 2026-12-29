@@ -359,6 +359,8 @@ body{background:var(--bg)}
 .mg b{font-weight:600}.mg b.ld{background:var(--ink);color:var(--card);border-radius:5px;padding:1px 6px;margin-left:-3px}
 .mc.etc{background:var(--bg2);color:var(--ink2)}.etl a{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none}.etl a:first-child{border:0}
 .radl{margin:0 0 12px;flex-wrap:nowrap}.radl b{white-space:nowrap}.radl .ln{flex:1;line-height:1.4}
+/* 누르면 그것만 진하게(12/29 17:06 석스님 "모든 기업이 순이익 누르면 순이익만 진하게.. 법인세 누르면 법인세만 진하게"). 회색 조각은 고르면 제 색이 더 진해진다. 부품 /core/ui/pick.js */
+.dl [data-kb]{min-height:30px;padding:2.5px 6px;margin:0 -6px}.pk-on .pg.pk-me,.pk-on .pk-me .pg{filter:saturate(1.7) brightness(.58)}.pk-on .stack>.pk-me{box-shadow:inset 0 0 0 3px var(--ink)}.pk-on .prow:not(.pk-me) .tr div,.pk-on .hbar:not(.pk-me) .tr div{opacity:.4}.hbar[data-kb],.prow[data-kb]{min-height:30px}
 .gap{margin:4px 0 0;font-size:14px;color:var(--ink2)}
 .words{display:block}.words h3{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.words h3 small{font-size:14px;font-weight:500;color:var(--muted)}.wc{columns:2;column-gap:36px}.words p{margin:0 0 12px}
 .top2 h1,.ch2 h1{text-align:left;text-wrap:balance}
@@ -390,6 +392,7 @@ footer{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 <!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
 <script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
+<script src="/core/ui/pick.js?v=2"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="공유">
@@ -786,10 +789,11 @@ function lineChart(el, o) {
   });
 }
 function barChart(el, o) {
+  el.dataset.pick = '';
   mount(el, (svg, W, H, tip) => {
     const L = 48, R = 10, B = 28, n = o.cats.length, m = o.series.length;
     let lg = '', lx = L, ly = 6;
-    if (o.legend) o.series.forEach(s => { const w = 30 + s.name.length * (/[가-힣]/.test(s.name) ? 12.5 : 7); if (lx + w > W - R && lx > L) { lx = L; ly += 18; } lg += `<rect x="${lx}" y="${ly}" width="11" height="11" rx="2" fill="${s.color}"/>` + txt(lx + 16, ly + 9.5, s.name, 'start', 'var(--ink2)'); lx += w; });
+    if (o.legend) o.series.forEach(s => { const w = 30 + s.name.length * (/[가-힣]/.test(s.name) ? 12.5 : 7); if (lx + w > W - R && lx > L) { lx = L; ly += 18; } lg += `<g data-k="${esc(s.name)}" data-kb><rect x="${lx - 4}" y="${ly - 6}" width="${w}" height="24" fill="transparent"/><rect x="${lx}" y="${ly}" width="11" height="11" rx="2" fill="${s.color}"/>${txt(lx + 16, ly + 9.5, s.name, 'start', 'var(--ink2)')}</g>`; lx += w; });
     const T = o.legend ? ly + 26 : 18;
     const tot = o.cats.map((_, i) => o.stacked ? o.series.reduce((s, x) => s + (x.values[i] || 0), 0) : Math.max(...o.series.map(x => x.values[i] || 0)));
     const tk = ticks(0, Math.max(...tot, ...(o.refs || []).map(r => r.v)), H < 220 ? 3 : 5), hi = tk[tk.length - 1];
@@ -799,8 +803,8 @@ function barChart(el, o) {
     tk.forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>` + txt(L - 7, Y(v) + 4, o.yfmt(v), 'end'));
     o.cats.forEach((c, i) => {
       const cx = L + slot * i + slot / 2; const kk = Math.max(1, Math.ceil(n / Math.max(2, (W - L) / 62))); if (i % kk === 0) g += txt(cx, H - 8, c, 'middle');
-      if (o.stacked) { let acc = 0; o.series.forEach((s, si) => { const v = s.values[i] || 0; if (v <= 0) return; const y1 = Y(acc + v), h = Math.max(.5, Y(acc) - y1 - 2); g += `<rect x="${cx - bw / 2}" y="${y1}" width="${bw}" height="${h}" fill="${s.color}" opacity="${est(i) ? .5 : 1}"><title>${esc(c + ' · ' + s.name + ' ' + o.yfmt(v))}</title></rect>`; acc += v; }); if (o.totals) g += txt(cx, Y(acc) - 6, o.yfmt(acc), 'middle', 'var(--ink)', 600); }
-      else { const gw = bw / m; o.series.forEach((s, si) => { const v = s.values[i]; if (!isNum(v)) return; const x0 = cx - bw / 2 + gw * si + 1; g += `<rect x="${x0}" y="${Y(v)}" width="${gw - 2}" height="${Math.max(.5, Y(0) - Y(v))}" rx="2" fill="${s.color}" opacity="${est(i) ? .5 : 1}"><title>${esc(c + ' · ' + s.name + ' ' + o.yfmt(v))}</title></rect>`; if (o.totals && m === 1 && W > 420) g += txt(x0 + (gw - 2) / 2, Y(v) - 6, o.yfmt(v), 'middle', 'var(--ink)', 600); }); }
+      if (o.stacked) { let acc = 0; o.series.forEach((s, si) => { const v = s.values[i] || 0; if (v <= 0) return; const y1 = Y(acc + v), h = Math.max(.5, Y(acc) - y1 - 2); g += `<rect data-k="${esc(s.name)}" x="${cx - bw / 2}" y="${y1}" width="${bw}" height="${h}" fill="${s.color}" opacity="${est(i) ? .5 : 1}"><title>${esc(c + ' · ' + s.name + ' ' + o.yfmt(v))}</title></rect>`; acc += v; }); if (o.totals) g += txt(cx, Y(acc) - 6, o.yfmt(acc), 'middle', 'var(--ink)', 600); }
+      else { const gw = bw / m; o.series.forEach((s, si) => { const v = s.values[i]; if (!isNum(v)) return; const x0 = cx - bw / 2 + gw * si + 1; g += `<rect data-k="${m > 1 ? esc(s.name) : i}" x="${x0}" y="${Y(v)}" width="${gw - 2}" height="${Math.max(.5, Y(0) - Y(v))}" rx="2" fill="${s.color}" opacity="${est(i) ? .5 : 1}"><title>${esc(c + ' · ' + s.name + ' ' + o.yfmt(v))}</title></rect>`; if (o.totals && m === 1 && W > 420) g += txt(x0 + (gw - 2) / 2, Y(v) - 6, o.yfmt(v), 'middle', 'var(--ink)', 600); }); }
     });
     (o.refs || []).forEach(r => { const cx = L + slot * r.i + slot / 2; g += `<line x1="${cx - bw / 2 - 4}" x2="${cx + bw / 2 + 4}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--ink)" stroke-width="2.5"/>`; if (r.label && W > 420) g += txt(cx - bw / 2 - 8, Y(r.v) + 4, r.label, 'end', 'var(--ink)', 600); });
     g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)"/>`;
@@ -985,25 +989,25 @@ const GREYS = ['#8fa0b5', '#b3bfce', '#a49cc0', '#c9b79c', '#9db8b4', '#d0d7e0',
 function dollar100(B) { const d = B.dollar || []; if (!d.length) return ''; const sum = d.reduce((s, x) => s + x[1], 0); const ok = Math.abs(sum - 100) <= 1.5 && d.every(x => x[1] >= 0); const L = d.length - 1; const col = i => i === L ? 'var(--s1)' : GREYS[i % 9];
   // 합이 100달러를 넘으면 그만큼은 물건을 판 돈이 아니라 투자 이익 같은 본업 밖 이익이고, 모자라면 표에 없는 비용이다
   const gd = sum - 100, gap = Math.abs(gd) < .55 ? '' : `<p class="gap">${gd > 0 ? `매출 외에 투자 이익 등으로 들어온 ${gd.toFixed(1)}달러가 순이익에 더해졌다.` : `여기에 표시하지 않은 비용이 ${(-gd).toFixed(1)}달러 있다.`}</p>`;
-  const list = `<div class="dl">${d.map((x, i) => `<div class="${i === L ? 'last' : ''}"><i style="background:${col(i)}"></i><span>${esc(x[0])}</span><b>${x[1] < 0 ? '−' : ''}${Math.abs(x[1]).toFixed(1)}달러</b></div>`).reverse().join('')}</div>`;
-  if (!ok) { const m = Math.max(...d.map(x => Math.abs(x[1]))); return `<div class="fill" data-skip>${d.map((x, i) => `<div class="prow" style="grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, x[1]) / m * 100}%;background:${col(i)}"></div></div><b>${x[1] < 0 ? '−' : ''}${Math.abs(x[1]).toFixed(1)}달러</b></div>`).reverse().join('')}${gap}</div>`; }
+  const list = `<div class="dl">${d.map((x, i) => `<div class="${i === L ? 'last' : ''}" data-k="${i}" data-kb><i class="${i === L ? '' : 'pg'}" style="background:${col(i)}"></i><span>${esc(x[0])}</span><b>${x[1] < 0 ? '−' : ''}${Math.abs(x[1]).toFixed(1)}달러</b></div>`).reverse().join('')}</div>`;
+  if (!ok) { const m = Math.max(...d.map(x => Math.abs(x[1]))); return `<div class="fill" data-skip data-pick>${d.map((x, i) => `<div class="prow" data-k="${i}" data-kb style="grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em"><span>${esc(x[0])}</span><div class="tr"><div class="${i === L ? '' : 'pg'}" style="width:${Math.max(0, x[1]) / m * 100}%;background:${col(i)}"></div></div><b>${x[1] < 0 ? '−' : ''}${Math.abs(x[1]).toFixed(1)}달러</b></div>`).reverse().join('')}${gap}</div>`; }
   const fl = d.map((x, i) => ({i, n:Math.floor(x[1] / sum * 100), f:x[1] / sum * 100 % 1})); let rest = 100 - fl.reduce((s, x) => s + x.n, 0); fl.slice().sort((a, b) => b.f - a.f).slice(0, rest).forEach(x => x.n++);
   const cells = fl.flatMap(x => Array(x.n).fill(x.i)).reverse();
-  return `<div class="d100" data-skip><div class="sq" aria-hidden="true">${cells.map(i => `<i style="background:${col(i)}"></i>`).join('')}</div>${list}</div>${gap}`; }
+  return `<div class="d100" data-skip data-pick><div class="sq" aria-hidden="true">${cells.map(i => `<i data-k="${i}" class="${i === L ? '' : 'pg'}" style="background:${col(i)}"></i>`).join('')}</div>${list}</div>${gap}`; }
 const wr = D => { const m = String((D.meta || {}).written || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); const f = String((D.meta || {}).fixed || '').match(/^(\d{4})\D(\d\d?)\D(\d\d?)/); return m ? f ? `${+m[2]}월 ${+m[3]}일 작성, ${+f[2]}월 ${+f[3]}일 수정` : `${+m[1]}년 ${+m[2]}월 ${+m[3]}일 작성` : ''; };
 const nxt = D => { const m = String((D.meta || {}).next_earn || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m && new Date(m[0]) > now() ? `다음 실적 ${+m[2]}월 ${+m[3]}일쯤` : ''; };
 const SUM2 = {html:(D) => { const B = D.biz, R = D.results || {}, M = D.mvr || {}, V = D.verdict; const pr = B.products || []; const q = quarters8(D).q, last = q[q.length - 1] || {}; const net = (B.dollar || [])[B.dollar.length - 1];
   const pm = Math.max(1, ...pr.map(x => isNum(x.share) ? x.share : 0));
   return `<a data-skip class="glass radl" id="rdbox" data-t="${esc(D.t)}"></a>
-  <div class="g5"><section class="glass q5"><h3>무엇을 팔아 돈을 버나<small>매출 비중</small></h3><div class="fill" data-skip>${pr.map(x => `<div class="prow"><span>${esc(x.name)}</span>${isNum(x.share) ? `<div class="tr"><div style="width:${Math.min(100, x.share)}%"></div></div><b>${x.share < 1 ? x.share.toFixed(1) : Math.round(x.share)}%</b>` : `<span class="na">${esc(x.share_label || '따로 공개 안 함')}</span>`}</div>`).join('')}</div></section>
-  <section class="glass q5"><h3>매출이 늘고 있나<small>${esc(String(last.l || '').replace(/ Q(\d)$/, ' $1분기'))} ${fB(D, last.rev)} · ▲▼는 1년 전 같은 분기와 비교${{TSM:'(달러 기준)', BABA:'(위안 기준)'}[D.t] || ''}</small></h3><div class="chart" id="s-q" style="height:196px"></div></section>
-  <section class="glass q5"><h3>100달러어치를 팔면 얼마가 남나<small>${net ? esc(net[0]) + ' ' + (net[1] < 0 ? '−' : '') + Math.abs(net[1]).toFixed(1) + '달러' : ''}</small></h3>${dollar100(B)}</section>
+  <div class="g5"><section class="glass q5"><h3>무엇을 팔아 돈을 버나<small>매출 비중</small></h3><div class="fill" data-skip${pr.length > 1 ? ' data-pick' : ''}>${pr.map((x, i) => `<div class="prow" data-k="${i}" data-kb><span>${esc(x.name)}</span>${isNum(x.share) ? `<div class="tr"><div style="width:${Math.min(100, x.share)}%"></div></div><b>${x.share < 1 ? x.share.toFixed(1) : Math.round(x.share)}%</b>` : `<span class="na">${esc(x.share_label || '따로 공개 안 함')}</span>`}</div>`).join('')}</div></section>
+  <section class="glass q5"><h3>매출이 늘고 있나<small>${esc(String(last.l || '').replace(/ Q(\d)$/, ' $1분기'))} ${fB(D, last.rev)} · ▲▼는 1년 전 같은 분기와 비교${{TSM:'(달러 기준)', BABA:'(위안 기준)'}[D.t] || ''}</small></h3><div class="chart" id="s-q" data-pick style="height:196px"></div></section>
+  <section class="glass q5"><h3>100달러어치를 팔면 얼마가 남나<small>${net ? esc(net[0]) + ' ' + (net[1] < 0 ? '−' : '') + Math.abs(net[1]).toFixed(1) + '달러. 누르면 그것만 진해진다' : ''}</small></h3>${dollar100(B)}</section>
   <section class="glass q5"><h3>회사가 밝힌 전망<small>${esc(D.meta.fq || '')} 발표 때</small></h3>${(R.guide || []).length ? `<div class="gs" data-skip>${R.guide.slice(0, 4).map(x => `<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>` : `<p>${esc(R.guide_none || '회사가 수치로 된 전망을 제시하지 않는다.')}</p>`}</section></div>
   <div class="g5" style="margin-top:12px"><section class="glass q5"><h3>앞으로 무엇이 성장을 이끄나</h3><ol class="grw">${((D.growth || {}).items || []).slice(0, 5).map(x => `<li><b>${esc(x.name)}</b><span>${esc(x.now)}</span></li>`).join('')}</ol></section>
   <section class="glass q5"><h3>무엇이 회사를 지켜 주고, 무엇이 위협하나</h3><div class="pr2" data-skip><span class="hd">강점</span><span class="hd"></span><span class="hd">그 강점을 흔드는 위험</span><span class="hd" style="justify-content:flex-end">위험 크기</span>${(M.pairs || []).map(x => `<b>${esc(x.moat)}</b><span class="ar">↔</span><span>${esc(x.risk)}</span>${lvDots(x.level || '중간')}`).join('')}</div></section></div>
   <section class="glass words"><h3>글로 읽는 ${esc(D.ko)}<small>${esc(wr(D))}</small></h3><div class="wc">${paras(V.body)}${(D.points || []).map(x => `<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}</div></section>`; },
  draw:(el, D) => { radarBox(D.t, D); const Q = quarters8(D); mount(el.querySelector('#s-q'), (svg, W, H) => { const q = (W < 460 ? Q.q.slice(-4) : Q.g ? Q.q.slice(-7) : Q.q).concat(Q.g || []); const hi = Math.max(...q.map(x => x.rev || 0)), bw = Math.min(64, W / q.length * .62), y = v => H - 24 - (v / hi) * (H - 24 - 44); let s = '';
-    q.forEach((x, i) => { const cx = (i + .5) * W / q.length, l = i === q.length - 1 - (Q.g ? 1 : 0); if (!isNum(x.rev)) return; const t0 = y(x.rev); if (x.g) { s += `<rect x="${cx - bw / 2}" y="${t0}" width="${bw}" height="${H - 24 - t0}" rx="5" fill="var(--s1)" fill-opacity=".08" stroke="var(--s1)" stroke-width="1.5" stroke-dasharray="5 4"/>` + txt(cx, t0 - 24, '약 ' + fB(D, x.rev), 'middle', 'var(--ink)', 600) + txt(cx, t0 - 8, '회사 전망', 'middle', 'var(--ink2)', 500) + txt(cx, H - 6, x.l, 'middle', 'var(--muted)', 400); return; } s += `<path d="M${cx - bw / 2},${H - 24}V${t0 + 5}q0,-5 5,-5H${cx + bw / 2 - 5}q5,0 5,5V${H - 24}Z" fill="var(--s1)" opacity="${l ? 1 : .42}"/>` + txt(cx, t0 - 24, fB(D, x.rev), 'middle', 'var(--ink)', l ? 700 : 500) + (isNum(x.yoy) ? txt(cx, t0 - 8, (Math.round(x.yoy) > 0 ? '▲' : Math.round(x.yoy) < 0 ? '▼' : '') + pct(x.yoy, 0), 'middle', `var(--${Math.round(x.yoy) ? ud(x.yoy) : 'muted'})`, 600) : '') + txt(cx, H - 6, String(x.l).replace(/^(\S+) Q(\d)$/, '$1 $2분기'), 'middle', 'var(--muted)', l ? 700 : 400); });
+    q.forEach((x, i) => { const cx = (i + .5) * W / q.length, l = i === q.length - 1 - (Q.g ? 1 : 0); if (!isNum(x.rev)) return; const t0 = y(x.rev); s += `<g data-k="${i}">`; if (x.g) { s += `<rect x="${cx - bw / 2}" y="${t0}" width="${bw}" height="${H - 24 - t0}" rx="5" fill="var(--s1)" fill-opacity=".08" stroke="var(--s1)" stroke-width="1.5" stroke-dasharray="5 4"/>` + txt(cx, t0 - 24, '약 ' + fB(D, x.rev), 'middle', 'var(--ink)', 600) + txt(cx, t0 - 8, '회사 전망', 'middle', 'var(--ink2)', 500) + txt(cx, H - 6, x.l, 'middle', 'var(--muted)', 400) + '</g>'; return; } s += `<path d="M${cx - bw / 2},${H - 24}V${t0 + 5}q0,-5 5,-5H${cx + bw / 2 - 5}q5,0 5,5V${H - 24}Z" fill="var(--s1)" opacity="${l ? 1 : .42}"/>` + txt(cx, t0 - 24, fB(D, x.rev), 'middle', 'var(--ink)', l ? 700 : 500) + (isNum(x.yoy) ? txt(cx, t0 - 8, (Math.round(x.yoy) > 0 ? '▲' : Math.round(x.yoy) < 0 ? '▼' : '') + pct(x.yoy, 0), 'middle', `var(--${Math.round(x.yoy) ? ud(x.yoy) : 'muted'})`, 600) : '') + txt(cx, H - 6, String(x.l).replace(/^(\S+) Q(\d)$/, '$1 $2분기'), 'middle', 'var(--muted)', l ? 700 : 400) + '</g>'; });
     svg.innerHTML = s; }); }};
 
 const TABS = [['sum', '한눈에'], ['biz', '기업 이해'], ['grow', '성장 동력'], ['mvr', '강점과 위험'], ['res', '실적·가이던스'], ['mix', '매출 구성'], ['cap', '재무·자본배분'], ['comp', '경쟁사 비교'], ['val', '밸류에이션'], ['senti', '시장의 시선'], ['tech', '주가 흐름'], ['cal', '향후 일정'], ['src', '출처·용어']];
@@ -1120,7 +1124,7 @@ const paras = a => (a || []).map(p => `<p>${esc(p)}</p>`).join('');
 const srcs = s => s ? `<p class="srcl">${esc(s)}</p>` : '';
 const lvl = v => `<span class="lv ${/높음/.test(v) ? 'hi' : /중간/.test(v) ? 'md' : 'lo'}">${esc(v)}</span>`;
 const stackBar = (parts, h = 30) => { const tot = parts.reduce((s, p) => s + (isNum(p[1]) ? p[1] : 0), 0) || 1; const k = tot > 100.5 ? 100 / tot : 1;
-  return `<div class="stack" style="height:${h}px">${parts.filter(p => isNum(p[1]) && p[1] > 0).map(([l, v, col, ink]) => `<div style="width:${v * k}%;background:${col};color:${ink || '#fff'}" title="${esc(l)} ${v}%">${v >= 9 ? Math.round(v) + '%' : ''}</div>`).join('')}</div><div class="legend">${parts.filter(p => isNum(p[1])).map(([l, v, col]) => `<span><i style="background:${col}"></i>${esc(l)} ${Math.round(v)}%</span>`).join('')}</div>`; };
+  return `<div data-pick><div class="stack" style="height:${h}px">${parts.filter(p => isNum(p[1]) && p[1] > 0).map(([l, v, col, ink]) => `<div data-k="${esc(l)}" style="width:${v * k}%;background:${col};color:${ink || '#fff'}" title="${esc(l)} ${v}%">${v >= 9 ? Math.round(v) + '%' : ''}</div>`).join('')}</div><div class="legend">${parts.filter(p => isNum(p[1])).map(([l, v, col]) => `<span data-k="${esc(l)}" data-kb><i style="background:${col}"></i>${esc(l)} ${Math.round(v)}%</span>`).join('')}</div></div>`; };
 const tileHead = (title, k) => `<div class="th"><h4>${esc(title)}</h4><button type="button" class="go" data-go="${k}">자세히 ›</button></div>`;
 const PCOL = ['var(--s1)', 'var(--s2)', 'var(--s3)', '#8c96a1', '#3d4752', '#b6bec7', '#5c6773'];
 const money = D => (D.meta && D.meta.money) || '$';
@@ -1270,12 +1274,12 @@ biz:{html:(D) => { const B = D.biz; const cu = B.customers && B.customers.items 
   <div class="grid3">${cu.items.map(x => `<div class="card"><h5>${esc(x[0])} <span class="note">${isNum(x[1]) ? x[1] + '%' : ''}${x[3] ? ' · 1년 전 대비 ' + esc(x[3]) : ''}</span></h5>${x[2] ? `<p class="note">${esc(x[2])}</p>` : ''}<p>${esc(x[4])}</p></div>`).join('')}</div>` : ''}
   ${B.report_note ? `<div class="box"><p style="margin:0">${esc(B.report_note)}</p></div>` : ''}
   <h4>돈의 흐름</h4><div class="flow">${(B.chain || []).map((x, i) => `<div class="${i === (B.chain_me ?? -1) ? 'me' : ''}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>${B.chain_note ? `<p>${esc(B.chain_note)}</p>` : ''}
-  <div class="grid2">${(B.dollar || []).length ? `<div><h4>${esc(B.dollar_title || '매출 100달러는 어디로 가나')}</h4>
-    <div class="stack">${B.dollar.map((x, i) => { const last = i === B.dollar.length - 1; return `<div style="width:${Math.max(0, x[1]) / dsum * 100}%;background:${last ? 'var(--brand)' : dcol[i % dcol.length]};color:${last ? 'var(--brand-ink)' : i === 3 ? '#0f1720' : '#fff'}" title="${esc(x[0])} $${x[1]}">${x[1] > 8 ? '$' + Math.round(x[1]) : ''}</div>`; }).join('')}</div>
-    ${B.dollar.map(x => `<div class="hbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, Math.min(100, x[1]))}%"></div></div><span class="v">$${(+x[1]).toFixed(1)}</span></div>`).join('')}
+  <div class="grid2">${(B.dollar || []).length ? `<div data-pick><h4>${esc(B.dollar_title || '매출 100달러는 어디로 가나')}</h4>
+    <div class="stack">${B.dollar.map((x, i) => { const last = i === B.dollar.length - 1; return `<div data-k="${i}" style="width:${Math.max(0, x[1]) / dsum * 100}%;background:${last ? 'var(--brand)' : dcol[i % dcol.length]};color:${last ? 'var(--brand-ink)' : i === 3 ? '#0f1720' : '#fff'}" title="${esc(x[0])} $${x[1]}">${x[1] > 8 ? '$' + Math.round(x[1]) : ''}</div>`; }).join('')}</div>
+    ${B.dollar.map((x, i) => `<div class="hbar" data-k="${i}" data-kb><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, Math.min(100, x[1]))}%"></div></div><span class="v">$${(+x[1]).toFixed(1)}</span></div>`).join('')}
     ${B.dollar_text ? `<p style="margin-top:10px">${esc(B.dollar_text)}</p>` : ''}</div>` : ''}
-  ${(B.cash_use || []).length ? `<div><h4>${esc(B.cash_title || '번 돈은 어디에 쓰나')}</h4>
-    ${B.cash_use.map(x => `<div class="hbar"><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, x[1]) / cmax * 100}%"></div></div><span class="v">${fB(D, x[1])}</span></div>`).join('')}
+  ${(B.cash_use || []).length ? `<div${B.cash_use.length > 1 ? ' data-pick' : ''}><h4>${esc(B.cash_title || '번 돈은 어디에 쓰나')}</h4>
+    ${B.cash_use.map((x, i) => `<div class="hbar" data-k="${i}" data-kb><span>${esc(x[0])}</span><div class="tr"><div style="width:${Math.max(0, x[1]) / cmax * 100}%"></div></div><span class="v">${fB(D, x[1])}</span></div>`).join('')}
     ${B.cash_text ? `<p style="margin-top:10px">${esc(B.cash_text)}</p>` : ''}</div>` : ''}</div>
   ${srcLine(D, /공시|실적/)}`; }},
 
