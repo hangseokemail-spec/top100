@@ -3,7 +3,7 @@
    쓰는 법: FITP.lay(담는 곳, {nav: 쪽 단추 자리, name: 탭 이름, at: 처음 열 쪽, prev, next: 끝에서 넘어갈 때}) */
 (() => {
 const on = () => innerWidth >= 760 && innerHeight >= 560;
-const SPLIT = '.prods,.grid3,.gcards,.rlist,.guide,.who,.defs,.fin,.fin-g,.g5,.wc,.words,.rn,.gw,table,tbody,details,.tblwrap,.scroll,.chips';
+const SPLIT = '.ec-p,.prods,.grid3,.gcards,.rlist,.guide,.who,.defs,.fin,.fin-g,.g5,.wc,.words,.rn,.gw,table,tbody,details,.tblwrap,.scroll,.chips';
 const box = e => { const r = e.getBoundingClientRect(); return r.height > .5 ? r : null };
 const HEAD = e => e.matches('h1,h2,h3,h4,h5,.ttl,.mvr-h,.lede,.toR,summary,thead');
 const TAIL = e => e.matches('.note,.legend,.srcl,.cap,.ec,.gap') || e.classList.contains('src');
@@ -16,7 +16,7 @@ function atoms(node, path, cap, out) {
     const r = box(c); if (!r) { if (out.length) out[out.length - 1].els.push(c); else out.push({els: [c], path, t: 0, b: 0, zero: 1}); row = null; continue }
     const bare = c.tagName === 'DIV' && !c.className && !c.id && !c.hasAttribute('data-pick') && c.children.length > 1 && !c.style.width;
     const big = r.height > cap * .5 && (c.matches('.grid2') || bare);
-    if (!c.hasAttribute('data-pick') && (c.matches(SPLIT) || big) && c.children.length > (c.matches(SPLIT) ? 0 : 1) && !(c.matches('.wc') && r.height < 60)) { atoms(c, [...path, c], cap, out); row = null; continue }
+    if (!c.hasAttribute('data-pick') && !(c.matches('.ec-p') && r.height < cap * .75) && (c.matches(SPLIT) || big) && c.children.length > (c.matches(SPLIT) ? 0 : 1) && !(c.matches('.wc') && r.height < 60)) { atoms(c, [...path, c], cap, out); row = null; continue }
     const k = getComputedStyle(node).display, side = /grid|flex/.test(k) && !big;
     if (side && row && Math.abs(r.top - row.t) < 6 && !cols && !(node.matches('.grid2') && Math.max(r.height, row.b - row.t) > cap)) { row.els.push(c); row.b = Math.max(row.b, r.bottom); continue }
     const a = {els: [c], path, t: r.top, b: r.bottom, head: HEAD(c), tail: TAIL(c), cols, brk: c.hasAttribute('data-brk') && out.length > 0}; out.push(a); row = side ? a : null;
