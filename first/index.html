@@ -2,9 +2,10 @@
 <script>/* 옛 주소(#co-티커, #map)로 온 사람은 지도와 기업 화면으로 */if(/^#(co-|map|lst)/.test(location.hash))location.replace("../?all"+location.hash)</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
-<link rel="stylesheet" href="first.css"></head><body>
+<link rel="stylesheet" href="first.css?v=20261229d"></head><body>
 <header class="top"><a href="/">가판대</a><em>기업 TOP100</em><input type="search" placeholder="기업 이름이나 티커" aria-label="기업 찾기" list="co"><datalist id="co"></datalist><a class="map" href="../?all#map">기업 지도와 표</a></header>
-<main><h1></h1><p class="lede"></p><section class="g"></section><ul class="rest" hidden></ul><section class="next" hidden></section></main>
+<main><h1></h1><p class="lede"></p><nav class="tb" role="tablist" aria-label="첫 화면의 쪽" hidden></nav><section class="g"></section><ul class="rest" hidden></ul><section class="next" hidden></section></main>
 <dialog></dialog>
-<script src="first.js"></script>
-<script src="/core/ui/textfit.js?v=5" data-all data-skip="h1,h2,.was,.now,.st,.nx,.cap,.rest,.next" defer></script></body></html>
+<script src="/core/ui/pick.js"></script>
+<script src="first.js?v=20261229d"></script>
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="h1,h2,.was,.now,.st,.nx,.cap,.rest,.next,.tb" defer></script></body></html>
