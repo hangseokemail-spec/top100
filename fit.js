@@ -45,7 +45,7 @@ const nat = pg => { pg.style.height = 'auto'; const h = pg.offsetHeight; pg.styl
 const tight = z => [...z.querySelectorAll('.stack,.gs div,.flow>div,.kpi,td,.prow')].some(e => e.clientWidth && e.scrollWidth > e.clientWidth + 3);
 /* 남는 자리는 그래프를 키우고, 그다음 글과 그림을 함께 키우고, 그래도 남으면 사이를 벌린다 */
 function fill(pg) {
-  const z = pg.firstElementChild, H = pg.clientHeight - (pg._cut || 6), ch = [...z.querySelectorAll('.chart')].filter(c => c.clientHeight > 40); z.style.zoom = 1; z.classList.remove('sp', 'bx', 'air', 'tt'); z.style.minHeight = ''; z.style.removeProperty('--air');
+  const z = pg.firstElementChild, H = pg.clientHeight - (pg._cut || 6), ch = [...z.querySelectorAll('.chart')].filter(c => c.clientHeight > 40); z.style.zoom = 1; z.classList.remove('sp', 'bx', 'air', 'tt'); z.style.minHeight = ''; z.style.removeProperty('--air'); if (pg._card) z.classList.add('bx');
   if (ch.length) { for (const c of ch) c.style.height = (c._h ||= c.clientHeight) + 'px'; const rows = new Set(ch.map(c => Math.round(c.getBoundingClientRect().top / 8))).size, d = H - nat(pg); for (const c of ch) { const b = c.clientHeight; c.style.height = Math.round(Math.max(150, Math.min(b * 2.6, b + (d - 2) / rows))) + 'px' } }
   const low = pg._low || LOW, top = ch.length ? 1.1 : innerHeight >= 860 && innerWidth > 1200 ? 1.34 : TOP, was = tight(z); let ok = 1;
   if (nat(pg) <= H) { for (let s = 1.02; s <= top + .001; s += .02) { z.style.zoom = s; if (nat(pg) > H || (!was && tight(z))) break; ok = s } }
@@ -93,14 +93,14 @@ function lay(el, o) {
   el.querySelectorAll('.srcl,.gd p,.gd dd').forEach(e => e.dataset.textfit = 'off');   // 짧은 줄을 양쪽으로 벌리지 않게
   const A = atoms(el, [], cap, []); if (!A.length) return; sizes(A); let P, pages; const no = []; const make = at => {
   /* 가장 작은 배율로도 넘치는 묶음은 적어 두고, 그 묶음을 피해 다시 나눈다 */
-  for (let k = 0; k < 14; k++) { P = split(A, cap * 1.02, no); pages = build(P); el.replaceChildren(...pages); el.classList.add('laid'); let again = 0;
+  for (let k = 0; k < 14; k++) { P = split(A, cap * 1.02, no); pages = build(P); if (o.key === 'chg') pages.forEach(p => { p._card = 1 }); el.replaceChildren(...pages); el.classList.add('laid'); let again = 0;
     pages.forEach((p, i) => { pages.forEach((q, j) => q.classList.toggle('on', i === j)); p._low = 0; fill(p); if (p._over > 1.002) { if (P[i].length > 1 && k < 13) { again = 1; no.push([A.indexOf(P[i][0]), A.indexOf(P[i].at(-1))]) } else { p._low = innerHeight < 640 ? .86 : .9; fill(p) } } }); if (!again) break }
   const nm = names(P, o);
   const nav = o.nav; nav.innerHTML = `<div class="fn">${pages.length > 1 ? nm.map((n, i) => `<button type="button" data-i="${i}"></button>`).join('') : ''}</div><div class="fb"><button type="button" class="fv">이전 쪽</button><span></span><button type="button" class="fv">다음 쪽</button></div>`;
   nav.querySelectorAll('.fn button').forEach((b, i) => { b.textContent = nm[i]; b.onclick = () => go(i) });
   const [pv, nx] = nav.querySelectorAll('.fv'), ct = nav.querySelector('.fb span');
   const go = i => { if (i < 0) return o.prev && o.prev(); if (i >= pages.length) return o.next && o.next(); if (window.PICK) PICK.clear(el); cur.i = i; pages.forEach((p, j) => p.classList.toggle('on', i === j)); nav.querySelectorAll('.fn button').forEach((b, j) => b.setAttribute('aria-current', i === j)); const c = nav.querySelector('.fn [aria-current=true]'); if (c) c.scrollIntoView({inline: 'nearest', block: 'nearest'}); ct.textContent = `${i + 1}/${pages.length}`; o.at && o.at(i); settle() };
-  pv.onclick = () => go(cur.i - 1); nx.onclick = () => go(cur.i + 1); cur = {i: 0, go, pages, re: i => { no.push([A.indexOf(P[i][0]), A.indexOf(P[i].at(-1))]); make(i) }, many: i => P[i].length > 1 && no.length < 24}; go(Math.min(pages.length - 1, at === -1 ? pages.length - 1 : at || 0)); if (window.PICK) PICK.ready(el) }; make(o.start);
+  pv.onclick = () => go(cur.i - 1); nx.onclick = () => go(cur.i + 1); cur = {i: 0, go, pages, re: i => { no.push([A.indexOf(P[i][0]), A.indexOf(P[i].at(-1))]); make(i) }, many: i => P[i].length > 1 && no.length < 24}; go(Math.min(pages.length - 1, at === -1 ? pages.length - 1 : at || 0)); if (o.key === 'chg' && pages.length === 1) { nav.style.display = 'none'; fill(pages[0]) } if (window.PICK) PICK.ready(el) }; make(o.start);
 }
 addEventListener('keydown', e => { if (!cur || e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); cur.go(cur.i + 1) } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); cur.go(cur.i - 1) } });
 let sx = null; addEventListener('touchstart', e => { sx = e.touches.length === 1 && !e.target.closest('.ctabs,.map') ? [e.touches[0].clientX, e.touches[0].clientY] : null }, {passive: true});
