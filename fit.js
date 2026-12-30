@@ -68,6 +68,8 @@ const short = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const c = 
 /* 쪽 이름은 첫 항목 이름이 아니라 그 쪽이 든 묶음의 이름. 묶음이 여러 쪽이면 몇 번째 항목인지, 표면 이어짐을 붙인다 */
 const BASE = {grow: '성장 동력', mvr: '강점과 위험', words: '글로 읽기'};
 function names(P, o) {
+  /* 산업 변화는 변화마다 쪽 이름을 적어 온다 */
+  if (o.key === 'chg') { let last = ''; return P.map(l => (last = l.flatMap(a => a.els).map(e => e.dataset && e.dataset.pgname).find(Boolean) || last) || o.name) }
   let sec = null; const S = [], of = P.map(list => { let f = null; for (const a of list) { if (a.brk) sec = null; if (a.tail && !f && list.at(-1) !== a) continue; const e = a.els[0], hd = [e, ...a.path].map(x => x.matches('h4,summary') ? x : x.matches('details') ? x.querySelector('summary') || x._s : null).find(Boolean) || (e.matches('.ttl') ? e : null) || (a.path.length ? null : e.querySelector('h4,.ttl'));
       if (a.path.some(x => x.matches('.words')) || e.matches('.words')) { if (!sec || sec.n !== BASE.words) S.push(sec = {n: BASE.words, k: 0}) }
       else if (hd && hd !== (sec || {}).h) { const c = hd.cloneNode(true); c.querySelectorAll('small,.note,.lv,tf-j').forEach(x => x.remove()); let n = short(c.textContent); if (o.key === 'src' && !/용어/.test(n)) n = '출처 목록'; if (!n) n = o.name; if (!sec || sec.n !== n) S.push(sec = {n, k: 0, h: hd}); else sec.h = hd }
