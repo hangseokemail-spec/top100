@@ -1124,20 +1124,21 @@ async function getCall(t) { S.calls = S.calls || {}; if (t in S.calls) return S.
 let KICK = null; async function getKick(t) { if (KICK === null) KICK = fetch('/radar/kick.json', {cache:'no-cache', signal:AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined}).then(r => r.ok ? r.json() : null).catch(() => null);
   const K = await KICK, by = ((K || {}).byco || {})[t] || []; return by.map(m => { const c = (K.changes || []).find(x => x.id === m.id); return c && {m, c, K}; }).filter(Boolean); }
 const KROLE = {win:'덕을 보는 회사', lose:'부담이 느는 회사', fresh:'새로 볼 회사', say:'함께 견줘 볼 회사'};
-const kof = x => x.of ? (x.per === '연' && !/^연/.test(x.of) ? '한 해 ' : x.per === '분기' ? '한 분기 ' : '') + x.of : '';
+const kof = x => x.of ? (x.per === '연' && !/^연|연 속도/.test(x.of) ? '한 해 ' : x.per === '분기' ? '한 분기 ' : '') + x.of : '';
 // 크기 막대: 자료에 근거가 있을 때만. 최근 네 분기 매출과 견줄 수 있으면 두 막대, 물량의 몫이면 한 막대
-const kbar = (x, tag) => { const p = /^최근 네 분기 매출의 (\d+)%$/.exec(String(x.mean || '').trim()), q = /^물량의 (\d+)%$/.exec(x.amt || '');
+const kbar = (x, tag) => { const p = /^최근 네 분기 매출의 (\d+)%$/.exec(String(x.mean || '').trim()), q = isNum(x.part) && x.part > 0 && x.part <= 100 ? [0, x.part] : null;
   if (p && isNum(x.pct)) return `<div class="ec-b kc-v"><div class="a"><span>최근 네 분기 매출</span><i><u style="width:100%"></u></i><em></em></div><div class="b"><span>${esc(/^연 매출/.test(x.of || '') ? (tag || '') + ' 매출' : x.of || '이번 금액')}</span><i><u style="width:${Math.max(1, Math.min(100, x.pct))}%"></u></i><em>${p[1]}%</em></div></div>`;
   return q ? `<div class="kc-f" role="img" aria-label="${esc(x.amt)}"><u style="width:${Math.min(100, +q[1])}%"></u></div>` : ''; };
 function kickHtml(D) { const t = D.t, dt = x => String(x || '').split('-').map(Number).join('.') + '.', ko = (x, n) => REPORTS[x] && x !== t ? `<a href="#co-${esc(x.toLowerCase())}">${esc(n)}</a>` : esc(n);
-  return D.kick.map(({m, c, K}) => { const of = x => (c.win || []).concat(c.lose || []).find(y => y.t === x), me = of(t), gs = x => { const f = (c.fresh || []).find(y => y.t === x); return f && f.sure === '추정' ? ', 추정' : ''; };
+  return D.kick.map(({m, c, K}) => { const of = x => (c.win || []).concat(c.lose || []).find(y => y.t === x), me = of(t) && {...of(t), part:m.part}, gs = x => { const f = (c.fresh || []).find(y => y.t === x); return f && f.sure === '추정' ? ', 추정' : ''; };
     const ln = (c.links || []).find(l => l.a === t || l.b === t), pal = m.as === 'say' && ln ? (ln.a === t ? ln.bn : ln.an) : '', fit = {'맞음':'두 회사의 말이 맞음', '어긋남':'두 회사의 말이 어긋남'}[(ln || {}).fit] || '';
-    // 전과 지금이 이 회사 이야기일 때만 회사 이름을 단다. 아니면 업계 이야기라고 밝힌다
-    const own = [(me || {}).name, ln && (ln.a === t ? ln.an : ln.bn), D.ko].find(n => n && c.before.startsWith(n)) || '';
+    // 이 회사의 전과 지금(byco의 before, now)이 있으면 그것을, 없으면 변화 전체의 것을 쓰고 업계 이야기라고 밝힌다
+    const mine = m.before && m.now, dot = x => String(x || '').replace(/[.\s]*$/, '.');
+    const own = [(me || {}).name, ln && (ln.a === t ? ln.an : ln.bn), D.ko].find(n => n && (mine || c.before.startsWith(n))) || '';
     const rows = [['win', c.win], ['lose', c.lose], ['fresh', c.fresh]].flatMap(([k, a]) => (a || []).filter(x => x.t !== t).map(x => ({k, ...x}))).slice(0, 6), test = (c.test || []).slice().sort((a, b) => (b.t === t) - (a.t === t));
     return `<h3 data-brk class="kc-h" data-pgname="${esc(c.tag)}">${esc(c.title)}</h3><p class="lede">${esc(c.so)}</p>
   <div class="kc-m"><div class="kc-i r-${esc(m.as)}"><em>${esc(D.ko)}: ${KROLE[m.as] || KROLE.say}${gs(t)}</em>${me && me.amt ? `<b>${esc(me.amt)}</b><span>${esc([kof(me), kbar(me) && isNum(me.pct) ? '' : String(me.mean || '').trim()].filter(Boolean).join(', '))}</span>${kbar(me, c.tag)}` : ''}<p>${esc(m.x)}</p>${pal && fit ? `<span>${esc('견준 회사 ' + pal + ', ' + fit)}</span>` : ''}</div>
-  <div class="kc-b" data-textfit="off"><h4>${own ? esc(own) + '에서' : '업계에서'} 바뀐 것</h4><dl><dt>전에</dt><dd>${esc(c.before)}</dd><dt class="n">지금</dt><dd class="n">${esc(c.now)}</dd></dl></div></div>
+  <div class="kc-b" data-textfit="off"><h4>${own ? esc(own) + '에서' : '업계에서'} 바뀐 것</h4><dl><dt>전에</dt><dd>${esc(dot(mine ? m.before : c.before))}</dd><dt class="n">지금</dt><dd class="n">${esc(dot(mine ? m.now : c.now))}</dd></dl></div></div>
   <div class="kc-e"><div><h4>다음 발표에서 확인할 것</h4>${test.map(x => `<p><b>${esc(x.name || x.t)}, ${esc(x.what)}</b> <span>${x.done && x.done !== '아직' ? esc(x.done) : `${+String(x.by).slice(0, 4)}년 ${+String(x.by).slice(5)}월`}</span><br>이 변화가 이어지면 ${esc(x.right)}. 꺾이면 ${esc(x.wrong)}.</p>`).join('')}</div><div><h4>틀릴 수 있는 이유</h4><p>${esc(c.against)}</p></div></div>
   ${rows.length ? `<h4 class="ec-s" data-pgname="${esc(c.tag)}: 다른 회사">같은 변화에 걸린 다른 회사</h4><div class="ec-q" data-textfit="off">${rows.map(x => `<div><small>${KROLE[x.k]}${x.sure === '추정' ? ', 추정' : ''}</small><b>${ko(x.t, x.name || x.t)}</b>${x.amt ? `<span class="kc-a">${esc([x.amt, kof(x) || String(x.mean || '').trim()].filter(Boolean).join(', '))}</span>` : ''}<p>${esc(x.why)}</p></div>`).join('')}</div>` : ''}
   <p class="note kc-n">${dt(K.from)}~${dt(K.to)} 실적 발표 ${esc(K.n)}곳의 어닝콜을 함께 읽고 이은 내용이라 추정이 섞여 있다. <a href="/radar/v3/#f5">변화 전체 보기 ›</a></p>`; }).join(''); }
