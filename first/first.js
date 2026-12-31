@@ -113,18 +113,27 @@ const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
 let HAVE = {}, BOOK = [];   // BOOK: 실적 발표마다 쌓은 기록이 있는 회사
 const link = t => BOOK.includes(t) ? `../c/${encodeURIComponent(t)}.html` : HAVE[t] ? `../?all#co-${t.toLowerCase()}` : `/radar/v3/c/${encodeURIComponent(t)}.html`;
 
-/* 생각이 바뀔 조건(장부 future/firm/record의 breaks_if). 첫 화면에는 하나만, 나머지는 누르면 나온다.
-   이미 닿은 것이 먼저고, 없으면 위의 '확인' 줄과 겹치지 않는 것 */
+/* 판단을 바꿀 조건(장부 future/firm/record의 breaks_if, 이름은 회사 화면과 같게). 첫 화면에는 하나만, 나머지는 누르면 나온다.
+   이미 닿은 것이 먼저고, 없으면 위의 '확인' 줄과 겹치지 않는 것, 그 가운데 눈금에 놓을 숫자가 있는 것. 빨강은 '오르면'의 뜻이라 닿은 표시에 쓰지 않는다(디자인팀 12/31) */
 const cond = s => { const r = [[/에 못 미침$/, '에 못 미치면'], [/늘어남$/, '늘면'], [/줄어듦$/, '줄면'], [/늦어짐$/, '늦어지면'], [/내림$/, '내리면'], [/아래$/, '아래로 내려가면'], [/말함$/, '말하면'], [/면 크게 다시 봄$/, '면']].find(x => x[0].test(s)); return r ? s.replace(r[0], r[1]) : s; };
-const plain = s => s.replace(/\([^)]*\)/g, '').split(',')[0].trim();
-const jo = (m, l) => /[가-힣][이가] /.test(l) ? m + ',' : m + ((m.charCodeAt(m.length - 1) - 0xAC00) % 28 ? '이' : '가');   // 조건 글에 주어가 따로 있으면 쉼표로 끊는다
+const plain = s => s.replace(/\([^)]*\)/g, '').split(', ')[0].trim();
+/* 조건 글에 주어가 따로 있으면 쉼표로 끊고, 그 주어가 이름에 이미 들어 있으면 이름을 뺀다 */
+const full = b => { const m = plain(b.metric), l = b.state === '닿음' ? b.line : cond(b.line), who = /([가-힣]{2,})[이가] /.exec(b.line); return who ? m.includes(who[1]) ? l : `${m}, ${l}` : m + ((m.charCodeAt(m.length - 1) - 0xAC00) % 28 ? '이 ' : '가 ') + l; };
 const figs = s => (s.match(/\d[\d,.]*/g) || []).filter(x => !/^20\d\d$/.test(x));
-const pickBreak = it => { const L = it.breaks || [], w = figs(it.next.what); return L.find(b => b.state === '닿음') || L.find(b => !figs(b.line).some(x => w.includes(x))) || L[0]; };
-const breakSay = it => { const b = pickBreak(it); if (!b) return null; const hit = b.state === '닿음'; return { hit, k: hit ? '조건에 닿음' : '생각이 바뀔 때', v: `${jo(plain(b.metric), b.line)} ${hit ? b.line : cond(b.line)}` }; };
-const breakLine = it => { const b = breakSay(it); return b ? `<button class="bk${b.hit ? ' hit' : ''}" aria-label="${esc(it.name)}, 생각이 바뀔 조건 모두 보기"><b>${b.k}</b><span>${esc(b.v)}</span></button>` : ''; };
-const breakRow = it => { const b = breakSay(it); return b ? `<small class="bw${b.hit ? ' r' : ''}"><b>${b.k}</b> ${esc(b.v)}</small>` : ''; };
-const breakBox = it => `<form method="dialog"><h2>${esc(it.name)}, 생각이 바뀔 조건</h2><button aria-label="닫기">닫기</button></form><p class="bn">지금 생각은 “${esc(it.now.text)}”이다. 아래 가운데 하나라도 일어나면 이 생각을 다시 쓴다. 선은 회사가 낸 숫자를 바탕으로 여기서 정했다.</p><ul class="bl2">${rows(it.breaks, b =>
-  `<h3>${esc(b.metric)}</h3><strong>${esc(cond(b.line))}</strong><dl>${b.now ? `<dt>지금</dt><dd>${esc(b.now)}</dd>` : ''}${b.when ? `<dt>볼 때</dt><dd>${esc(b.when)}</dd>` : ''}<dt>판정</dt><dd class="${b.state === '닿음' ? 'r' : ''}">${b.on && /닿음/.test(b.state) ? `${md(b.on)} 발표에서 ${b.state === '닿음' ? '닿았다' : '닿지 않았다'}${typeof b.got === 'string' ? `. ${esc(b.got)}` : ''}` : b.state === '읽을 것' ? '새 발표를 읽는 중' : '아직 볼 때가 안 됐다'}</dd></dl>${b.why ? `<p>${esc(b.why)}</p>` : ''}`)}</ul>`;
+const pickBreak = it => { const L = it.breaks || [], w = figs(it.next.what), far = L.filter(b => !figs(b.line).some(x => w.includes(x))); return L.find(b => b.state === '닿음') || far.find(b => b.g) || far[0] || L[0]; };
+const nowSay = b => { if (!b.now) return ''; const v = b.g && b.g.pair ? b.now.replace(/\([^)]*\)/g, '') : plain(b.now); return /전망|목표|어림/.test(v) ? v : '지금 ' + v; };
+const mark = (it, b) => /닿음/.test(b.state) && b.on ? `${md(b.on)} ${b.state}` : `${it.next.when} 확인`;
+const breakLine = it => { const b = pickBreak(it), n = b && nowSay(b); return b ? `<button class="bk${b.state === '닿음' ? ' hit' : ''}" aria-label="${esc(it.name)}, 판단을 바꿀 조건 모두 보기"><b>판단을 바꿀 조건</b><span class="kx">${esc(mark(it, b))} ›</span><span class="vx">${esc(full(b))}${n ? `. <i>${esc(n)}</i>` : ''}</span></button>` : ''; };
+const breakRow = it => { const b = pickBreak(it), n = b && nowSay(b); return b ? `<small class="bw${b.state === '닿음' ? ' hit' : ''}"><b>판단을 바꿀 조건</b> ${esc(full(b))}${n ? `. ${esc(n)}` : ''} <i>${esc(mark(it, b))}</i></small>` : ''; };
+/* 선과 지금 값을 한 줄에. 셈은 회사 화면과 같다(허브 core/radar/v3/gauge.py) */
+const gauge = g => { if (!g) return '';
+  const f = (v, u) => u === '만 달러' ? (v >= 1e4 ? `${Math.floor(v / 1e4)}억${v % 1e4 ? ' ' + (v % 1e4).toLocaleString('ko') + '만' : ''} 달러` : `${v.toLocaleString('ko')}만 달러`) : `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('ko')}${u || ''}`;
+  if (g.pair) { const m = Math.max(...g.pair.map(x => x[1])); return `<div class="g2">${g.pair.map(x => `<span>${esc(x[0])}</span><u style="width:${x[1] / m * 100}%"></u><b>${esc(f(x[1], g.unit))}</b>`).join('')}</div>`; }
+  const v = [g.line, g.now, g.lo, g.hi].filter(x => x != null), a = Math.min(...v), w = Math.max(...v) - a || Math.abs(a) * .3 || 1, X = z => 24 + (z - a) / w * 52, at = z => `left:${X(z).toFixed(1)}%`, has = g.now != null;
+  return `<div class="gz"><u></u>${g.lo != null && g.hi > g.lo ? `<q style="${at(g.lo)};width:${(X(g.hi) - X(g.lo)).toFixed(1)}%"></q>` : ''}<s style="${at(g.line)}"></s><em class="a" style="${at(g.line)}">선 ${f(g.line, g.unit)}</em>${has || g.lo === g.hi ? `<i class="${has ? '' : 'o'}" style="${at(has ? g.now : g.lo)}"></i>` : ''}<em class="n" style="${at(has ? g.now : (g.lo + g.hi) / 2)}">${has ? '지금 ' + f(g.now, g.unit) : '회사가 말한 값'}</em></div>`; };
+const due1 = (it, b) => { const w = /분기마다/.test(b.when) ? '다음 분기 발표' : /발표$/.test(b.when) ? b.when : b.when + ' 발표', d = it.soon && !/연간/.test(b.when) ? it.next.when + ', ' : ''; return `${d}${w}에서`; };
+const breakBox = it => `<form method="dialog"><h2>${esc(it.name)}, 판단을 바꿀 조건</h2><button aria-label="닫기">닫기</button></form><p class="bn">아래 가운데 하나라도 일어나면 이 회사를 다시 판단한다. 사고팔라는 신호는 아니다. 선은 회사가 낸 숫자를 바탕으로 여기서 정했다.</p><ul class="bl2">${rows(it.breaks, b => { const done = b.on && /닿음/.test(b.state);
+  return `<h3>${esc(b.metric)}</h3><strong>${esc(b.state === '닿음' ? b.line : cond(b.line))}</strong>${gauge(b.g)}<dl>${b.now && (!b.g || b.g.now == null && !b.g.pair || /전망|목표|어림/.test(b.now)) ? `<dt>지금</dt><dd>${esc(b.now)}</dd>` : ''}${done ? `<dt>판정</dt><dd class="${b.state === '닿음' ? 'hit' : ''}">${md(b.on)} 발표에서 이 선에 ${b.state === '닿음' ? '닿았다' : '닿지 않았다'}${typeof b.got === 'string' ? `. ${esc(b.got)}` : ''}</dd>` : ''}${b.when ? `<dt>확인</dt><dd>${esc(due1(it, b))}</dd>` : ''}</dl>${b.why ? `<p>${esc(b.why)}</p>` : ''}`; })}</ul>`;
 
 function card(it, cls, first) {
   const s = it.stat, was = it.before;
@@ -254,9 +263,9 @@ Promise.all([get(want && /^[\w가-힣.\-]+\.json$/.test(want) ? want : '../data/
     const q = box.value.trim().toLowerCase(), hit = q && ([...new Map(names)].find(([t, n]) => t.toLowerCase() === q || n.toLowerCase() === q) || [...new Map(names)].find(([, n]) => n.toLowerCase().includes(q)));
     if (hit) location.href = link(hit[0]);
   };
-  /* 세 앱이 한 주에 한 회사를 함께 본다(core/radar/gap.py가 월요일에 정한다). 자료가 없거나 지난주 것이면 싣지 않는다 */
+  /* 세 앱이 한 주에 한 회사를 함께 본다(core/radar/gap.py가 월요일에 정한다). 여기는 공식 자료만 보이기로 해서(12/10 석스님) 이익 예상과 주가 숫자는 레이더로 넘긴다. 지난주 것이면 싣지 않는다 */
   fetch('/core/data/gap.json', { cache: 'no-cache' }).then(r => r.json()).then(x => {
     const p = x.week, a = document.querySelector('.wk'); if (!p || !p.t || Date.now() - Date.parse(p.from) > 8 * 864e5) return;
-    a.href = link(p.t); a.innerHTML = `<span>이번 주 함께 볼 회사</span> ${esc(p.n || p.t)}`; a.hidden = false;
+    a.innerHTML = `<span>이번 주<span class="lw"> 살필 회사</span> <b>${esc(p.n || p.t)}</b><span class="lw">, 이유는 실적 레이더에서</span></span>`; a.hidden = false;
   }).catch(() => {});
 }).catch(() => location.replace('../?all#map'));                                    // 자료를 못 읽으면 지도와 표를 보인다
