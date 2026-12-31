@@ -113,12 +113,34 @@ const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
 let HAVE = {}, BOOK = [];   // BOOK: 실적 발표마다 쌓은 기록이 있는 회사
 const link = t => BOOK.includes(t) ? `../c/${encodeURIComponent(t)}.html` : HAVE[t] ? `../?all#co-${t.toLowerCase()}` : `/radar/v3/c/${encodeURIComponent(t)}.html`;
 
+/* 판단을 바꿀 조건(장부 future/firm/record의 breaks_if, 이름은 회사 화면과 같게). 첫 화면에는 하나만, 나머지는 누르면 나온다.
+   이미 닿은 것이 먼저고, 없으면 위의 '확인' 줄과 겹치지 않는 것, 그 가운데 눈금에 놓을 숫자가 있는 것. 빨강은 '오르면'의 뜻이라 닿은 표시에 쓰지 않는다(디자인팀 12/31) */
+const cond = s => { const r = [[/에 못 미침$/, '에 못 미치면'], [/늘어남$/, '늘면'], [/줄어듦$/, '줄면'], [/늦어짐$/, '늦어지면'], [/내림$/, '내리면'], [/아래$/, '아래로 내려가면'], [/말함$/, '말하면'], [/면 크게 다시 봄$/, '면']].find(x => x[0].test(s)); return r ? s.replace(r[0], r[1]) : s; };
+const plain = s => s.replace(/\([^)]*\)/g, '').split(', ')[0].trim();
+/* 조건 글에 주어가 따로 있으면 쉼표로 끊고, 그 주어가 이름에 이미 들어 있으면 이름을 뺀다 */
+const full = b => { const m = plain(b.metric), l = b.state === '닿음' ? b.line : cond(b.line), who = /([가-힣]{2,})[이가] /.exec(b.line); return who ? m.includes(who[1]) ? l : `${m}, ${l}` : m + ((m.charCodeAt(m.length - 1) - 0xAC00) % 28 ? '이 ' : '가 ') + l; };
+const figs = s => (s.match(/\d[\d,.]*/g) || []).filter(x => !/^20\d\d$/.test(x));
+const pickBreak = it => { const L = it.breaks || [], w = figs(it.next.what), far = L.filter(b => !figs(b.line).some(x => w.includes(x))); return L.find(b => b.state === '닿음') || far.find(b => b.g) || far[0] || L[0]; };
+const nowSay = b => { if (!b.now) return ''; const v = b.g && b.g.pair ? b.now.replace(/\([^)]*\)/g, '') : plain(b.now); return /전망|목표|어림/.test(v) ? v : '지금 ' + v; };
+const mark = (it, b) => /닿음/.test(b.state) && b.on ? `${md(b.on)} ${b.state}` : `${it.next.when} 확인`;
+const breakLine = it => { const b = pickBreak(it), n = b && nowSay(b); return b ? `<button class="bk${b.state === '닿음' ? ' hit' : ''}" aria-label="${esc(it.name)}, 판단을 바꿀 조건 모두 보기"><b>판단을 바꿀 조건</b><span class="kx">${esc(mark(it, b))} ›</span><span class="vx">${esc(full(b))}${n ? `. <i>${esc(n)}</i>` : ''}</span></button>` : ''; };
+const breakRow = it => { const b = pickBreak(it), n = b && nowSay(b); return b ? `<small class="bw${b.state === '닿음' ? ' hit' : ''}"><b>판단을 바꿀 조건</b> ${esc(full(b))}${n ? `. ${esc(n)}` : ''} <i>${esc(mark(it, b))}</i></small>` : ''; };
+/* 선과 지금 값을 한 줄에. 셈은 회사 화면과 같다(허브 core/radar/v3/gauge.py) */
+const gauge = g => { if (!g) return '';
+  const f = (v, u) => u === '만 달러' ? (v >= 1e4 ? `${Math.floor(v / 1e4)}억${v % 1e4 ? ' ' + (v % 1e4).toLocaleString('ko') + '만' : ''} 달러` : `${v.toLocaleString('ko')}만 달러`) : `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('ko')}${u || ''}`;
+  if (g.pair) { const m = Math.max(...g.pair.map(x => x[1])); return `<div class="g2">${g.pair.map(x => `<span>${esc(x[0])}</span><u style="width:${x[1] / m * 100}%"></u><b>${esc(f(x[1], g.unit))}</b>`).join('')}</div>`; }
+  const v = [g.line, g.now, g.lo, g.hi].filter(x => x != null), a = Math.min(...v), w = Math.max(...v) - a || Math.abs(a) * .3 || 1, X = z => 24 + (z - a) / w * 52, at = z => `left:${X(z).toFixed(1)}%`, has = g.now != null;
+  return `<div class="gz"><u></u>${g.lo != null && g.hi > g.lo ? `<q style="${at(g.lo)};width:${(X(g.hi) - X(g.lo)).toFixed(1)}%"></q>` : ''}<s style="${at(g.line)}"></s><em class="a" style="${at(g.line)}">선 ${f(g.line, g.unit)}</em>${has || g.lo === g.hi ? `<i class="${has ? '' : 'o'}" style="${at(has ? g.now : g.lo)}"></i>` : ''}<em class="n" style="${at(has ? g.now : (g.lo + g.hi) / 2)}">${has ? '지금 ' + f(g.now, g.unit) : '회사가 말한 값'}</em></div>`; };
+const due1 = (it, b) => { const w = /분기마다/.test(b.when) ? '다음 분기 발표' : /발표$/.test(b.when) ? b.when : b.when + ' 발표', d = it.soon && !/연간/.test(b.when) ? it.next.when + ', ' : ''; return `${d}${w}에서`; };
+const breakBox = it => `<form method="dialog"><h2>${esc(it.name)}, 판단을 바꿀 조건</h2><button aria-label="닫기">닫기</button></form><p class="bn">아래 가운데 하나라도 일어나면 이 회사를 다시 판단한다. 사고팔라는 신호는 아니다. 선은 회사가 낸 숫자를 바탕으로 여기서 정했다.</p><ul class="bl2">${rows(it.breaks, b => { const done = b.on && /닿음/.test(b.state);
+  return `<h3>${esc(b.metric)}</h3><strong>${esc(b.state === '닿음' ? b.line : cond(b.line))}</strong>${gauge(b.g)}<dl>${b.now && (!b.g || b.g.now == null && !b.g.pair || /전망|목표|어림/.test(b.now)) ? `<dt>지금</dt><dd>${esc(b.now)}</dd>` : ''}${done ? `<dt>판정</dt><dd class="${b.state === '닿음' ? 'hit' : ''}">${md(b.on)} 발표에서 이 선에 ${b.state === '닿음' ? '닿았다' : '닿지 않았다'}${typeof b.got === 'string' ? `. ${esc(b.got)}` : ''}</dd>` : ''}${b.when ? `<dt>확인</dt><dd>${esc(due1(it, b))}</dd>` : ''}</dl>${b.why ? `<p>${esc(b.why)}</p>` : ''}`; })}</ul>`;
+
 function card(it, cls, first) {
   const s = it.stat, was = it.before;
   return `<article class="${cls}" data-t="${esc(it.t)}"><header><h2><a href="${link(it.t)}">${esc(it.name)}</a></h2><small>${esc(it.t)}</small><button class="src" aria-label="${esc(it.name)} 숫자의 출처">출처</button></header>
 ${was ? `<p class="was"><b>${md(was.date)}</b><span>${esc(was.text)}</span></p>` : first ? '' : '<p class="was"><b>처음</b><span>앞서 적은 생각이 없다</span></p>'}<p class="now"><b>${md(it.now.date)}</b><span>${esc(it.now.text)}</span></p>
 <small class="cap">${esc(it.chart.caption)}</small><div class="ch" data-pick></div>${s ? `<p class="st"><strong class="${{ up: 'r', down: 'bl' }[s.dir] || ''}">${s.dir === 'down' && s.arrow ? '▼ ' : ''}${esc(s.value)}</strong><span>${s.unit ? esc(s.unit) + ', ' : ''}${esc(s.words)}</span></p>` : ''}
-<p class="nx"><b>${esc(it.next.when)} 확인</b><span>${esc(it.next.what)}</span></p></article>`;
+<p class="nx"><b>${esc(it.next.when)} 확인</b><span>${esc(it.next.what)}</span></p>${breakLine(it)}</article>`;
 }
 
 function classes(n) {                                                              // 회사 수에 따른 자리
@@ -154,12 +176,14 @@ function render(data) {
     : '다음에 생각이 달라질 수 있는 날을 가까운 차례로 적었다.';
   const g = document.querySelector('.g');
   const rs = document.querySelector('.rest'), nx = document.querySelector('.next');
-  const row = i => `<li><a href="${link(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + small1(i.stat) : ''}</small></span>${mini(small(i.chart))}</a></li>`;
+  const row = i => `<li><a href="${link(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + small1(i.stat) : ''}</small>${breakRow(i)}</span>${mini(small(i.chart))}</a></li>`;
   const due = (i, full) => `<li><a href="${link(i.t)}"><strong>${esc(i.when)}</strong><b>${esc(i.name)}</b><span>${esc(i.what)}${!full || !i.now ? '' : `<small>지금 생각: ${esc(i.now)}</small>`}</span>${!full || !i.mini ? '' : mini(i.mini)}</a></li>`;
   const up = data.upcoming || [], title = `나머지 ${N[rest.length] || rest.length} 곳`;
   // 숫자의 출처는 누르면 열린다
   const dlg = document.querySelector('dialog');
   g.onclick = e => {
+    const k = e.target.closest('.bk');
+    if (k) { dlg.innerHTML = breakBox(show.find(x => x.t === k.closest('article').dataset.t)); dlg.showModal(); return; }
     const b = e.target.closest('.src');
     if (!b) return;
     const it = show.find(x => x.t === b.closest('article').dataset.t);
@@ -179,7 +203,7 @@ function render(data) {
   const cards = L => { const c = innerWidth < 1200 && L.length === 3 ? ['w3', 'w3', 'w6'] : classes(L.length); g.innerHTML = L.map((it, i) => card(it, c[i], !moved)).join(''); };
   /* 같은 줄에 선 회사는 글 칸의 높이를 맞춰, 그림과 큰 숫자와 '확인' 줄이 나란히 서게 한다 */
   const level = () => { const line = new Map(), A = [...g.children]; A.forEach(a => { const t = Math.round(a.getBoundingClientRect().top); line.set(t, [...(line.get(t) || []), a]); });
-    line.forEach(R => { if (R.length > 1) ['.now', '.cap', '.st', '.nx'].forEach(k => { const E = R.map(a => a.querySelector(k)).filter(Boolean), m = Math.max(...E.map(e => e.getBoundingClientRect().height)); E.forEach(e => e.style.minHeight = m + 'px'); }); }); };
+    line.forEach(R => { if (R.length > 1) ['.now', '.cap', '.st', '.nx', '.bk'].forEach(k => { const E = R.map(a => a.querySelector(k)).filter(Boolean), m = Math.max(...E.map(e => e.getBoundingClientRect().height)); E.forEach(e => e.style.minHeight = m + 'px'); }); }); };
   const graphs = L => (level(), [...g.children]).forEach((a, i) => {
     const it = L[i], el = a.querySelector('.ch'), low = innerWidth < 700 && it.chart.kind === 'peers';           // 휴대폰에서는 달 이름이 없는 그림의 아래 빈칸을 뺀다
     el.innerHTML = '';
@@ -239,4 +263,9 @@ Promise.all([get(want && /^[\w가-힣.\-]+\.json$/.test(want) ? want : '../data/
     const q = box.value.trim().toLowerCase(), hit = q && ([...new Map(names)].find(([t, n]) => t.toLowerCase() === q || n.toLowerCase() === q) || [...new Map(names)].find(([, n]) => n.toLowerCase().includes(q)));
     if (hit) location.href = link(hit[0]);
   };
+  /* 세 앱이 한 주에 한 회사를 함께 본다(core/radar/gap.py가 월요일에 정한다). 여기는 공식 자료만 보이기로 해서(12/10 석스님) 이익 예상과 주가 숫자는 레이더로 넘긴다. 지난주 것이면 싣지 않는다 */
+  fetch('/core/data/gap.json', { cache: 'no-cache' }).then(r => r.json()).then(x => {
+    const p = x.week, a = document.querySelector('.wk'); if (!p || !p.t || Date.now() - Date.parse(p.from) > 8 * 864e5) return;
+    a.innerHTML = `<span>이번 주<span class="lw"> 살필 회사</span> <b>${esc(p.n || p.t)}</b><span class="lw">, 이유는 실적 레이더에서</span></span>`; a.hidden = false;
+  }).catch(() => {});
 }).catch(() => location.replace('../?all#map'));                                    // 자료를 못 읽으면 지도와 표를 보인다

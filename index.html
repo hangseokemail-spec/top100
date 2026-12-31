@@ -1180,6 +1180,7 @@ function switchTab(t, k, D, at) { S.pg = at || 0;
 async function renderCompany(t, tab) {
   const [D0, call, kick] = await Promise.all([getReport(t), getCall(t), getKick(t)]);
   const D = officialView(D0); if (D) { D.call = call; D.kick = kick; }
+  if (!D) await loadBook();   // 긴 분석은 없어도 쌓인 기록(c/<티커>.html)이 있는 회사가 있다
   if (parseHash().co !== t) return;
   S.curD = D;
   const r = findRow(t) || (await loadUni(), uniRow(t));
@@ -1613,8 +1614,8 @@ function beatChart(el, o) {
 }
 
 /* ---------- 상세 분석이 없는 기업 ---------- */
-function genericHTML(t, c) { const r = c.r;
-  return `<h3>${esc(KO[t] || r.n)} 기본 정보</h3><p class="lede jt">이 기업의 상세 분석은 아직 없다. 주가 이력과 기본 지표를 먼저 보여 준다. 가져온 일봉은 데이터베이스에 저장해 다음에는 새 날짜만 가져온다.</p>${S.admin ? `<div class="adminbar"><b>관리자</b><button type="button" class="btn" data-adm="REPORT" data-t="${esc(t)}">상세 분석 요청</button>${S.custom[t] ? `<button type="button" class="btn" data-adm="KEEP" data-t="${esc(t)}">30일 더 두기</button><button type="button" class="btn" data-adm="REMOVE" data-t="${esc(t)}">목록에서 빼기</button>` : ''}</div>` : ''}
+function genericHTML(t, c) { const r = c.r, BK = (BOOK || []).includes(t);
+  return `<h3>${esc(KO[t] || r.n)} 기본 정보</h3>${BK ? `<p class="toR"><a href="/radar/v3/c/${encodeURIComponent(t)}.html">이번 실적 자세히 ›</a><a href="c/${encodeURIComponent(t)}.html">쌓인 기록 ›</a></p>` : '<p class="lede jt">이 기업의 상세 분석은 아직 없다. 주가 이력과 기본 지표를 먼저 보여 준다. 가져온 일봉은 데이터베이스에 저장해 다음에는 새 날짜만 가져온다.</p>'}${S.admin ? `<div class="adminbar"><b>관리자</b><button type="button" class="btn" data-adm="REPORT" data-t="${esc(t)}">상세 분석 요청</button>${S.custom[t] ? `<button type="button" class="btn" data-adm="KEEP" data-t="${esc(t)}">30일 더 두기</button><button type="button" class="btn" data-adm="REMOVE" data-t="${esc(t)}">목록에서 빼기</button>` : ''}</div>` : ''}
   ${kpis([['주가', usd(c.px), pct(c.chg, 2) + ' 일간'], ['시가총액', mcap(c.px && r.sh ? c.px * r.sh : r.mc), esc(CTRY[r.ctry] || r.ctry || '')], ['P/E', xn(val(r, 'pe')), '선행 ' + xn(val(r, 'fpe'))], ['매출 성장', pct(r.sg), '최근 12개월' + (gcOf(r) ? ', ' + gcOf(r) + ' 기준' : '')], ['영업이익률', p1(r.om), 'ROE ' + p1(r.roe)], ['배당수익률', p1(val(r, 'dy'), 2), '']])}
   <div class="fig"><div class="ttl">최근 2년 주가와 이동평균</div><div class="chart t" id="g-px"></div><p class="cap" id="g-cap">일봉을 불러오는 중입니다.</p></div>
   ${tbl(['기간', '수익률'], [['1주', 'r1w'], ['1개월', 'r1m'], ['3개월', 'r3m'], ['연초 이후', 'ytd'], ['1년', 'r1y'], ['3년', 'r3y'], ['5년', 'r5y']].map(([l, k]) => [l, pctc(val(r, k))]))}
