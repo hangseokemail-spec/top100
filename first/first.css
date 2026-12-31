@@ -27,6 +27,10 @@ article p b{flex:0 0 44px;font-weight:600;font-size:14px;line-height:23px}
 .st strong{flex:none;font-size:30px;font-weight:800;line-height:36px;letter-spacing:-.02em;white-space:nowrap}
 .nx{font-size:14px;margin-top:4px}
 article .nx b{flex:none;line-height:20px;color:var(--green)}
+.bk{display:flex;gap:10px;width:100%;min-height:44px;align-items:center;margin-top:4px;padding:6px 12px;border:0;border-radius:8px;background:#efe8d9;font:400 14px/1.4 "Pretendard Variable",sans-serif;color:var(--ink);text-align:left;cursor:pointer}.bk b{flex:none;color:var(--green);font-weight:700}.bk span{flex:1;text-wrap:balance}.bk::after{content:"›";font-size:18px;color:var(--green)}.bk.hit{background:var(--up)}.bk.hit,.bk.hit b,.bk.hit::after{color:#fff}
+.bw b{color:var(--green);font-weight:700;margin-right:4px}.bw.r b{color:inherit}
+.bn{padding:2px 0 12px}.bl2 li{display:block}.bl2 h3{font-size:15px;font-weight:600;color:var(--mute)}.bl2 strong{display:block;font-size:19px;line-height:1.4;margin:1px 0 6px}.bl2 dl{display:grid;grid-template-columns:52px 1fr;gap:3px 10px}.bl2 dt{color:var(--green);font-weight:600}.bl2 p{margin-top:6px;color:var(--mute);font-size:15px}
+.top .wk{gap:6px;color:var(--ink)}.top .wk span{color:var(--mute);font-weight:500}
 .src{margin:-8px -8px -8px auto;padding:0 8px;min-width:44px;height:44px;align-self:center;border:0;background:none;font:400 14px "Pretendard Variable",sans-serif;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 ul,ol{list-style:none}
 .rest{border-top:3px solid var(--green);margin-top:12px}
@@ -72,3 +76,5 @@ main{padding:12px 16px 24px}h1{font-size:30px}.lede{font-size:16px}
 @media(min-width:1400px) and (min-height:760px){.one .mini{grid-template-columns:200px 320px 110px}.one .mini svg{width:320px;height:auto}.one .mini em{font-size:26px}.one .rest li>a>span:not(.mini){font-size:20px}.one .rest li>a>b{font-size:24px}}
 /* 아이패드의 Seoks all 앱이 왼쪽 아래에 띄우는 「이전|가판대」 단추 자리 */
 @media (hover:none) and (min-width:700px) and (min-height:700px){.one main{padding-bottom:78px}}
+
+@media(max-width:999px){.top .wk span{display:none}}@media(max-width:699px){.top .wk{display:none}}
