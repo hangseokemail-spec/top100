@@ -38,7 +38,7 @@ for t in tks:
 wr('health.json', {'at': now_iso(), 'expected': EXP, 'n': len(tks), 'late': late, 'short': short, 'ok': len(late) == 0, 'yahoo_miss': miss})
 print('가격 날짜', EXP, '· 늦은 종목', len(late), late[:10], '· 짧은 일봉', short)
 
-# 월간 순위: 30일이 지났으면 시가총액(지금 가격 × 발행주식수)으로 100위를 다시 매긴다
+# 월간 순위: 30일이 지났으면 시가총액(지금 가격 × 발행주식수)으로 150위를 다시 매긴다
 meta = rd('meta.json') or {}
 last = meta.get('rankedAt', '2026-11-23T19:50:00Z')
 if (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(last.replace('Z', '+00:00'))).days >= 30 or os.environ.get('RERANK') == '1':
@@ -51,8 +51,8 @@ if (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(last.replace('Z
     for t in pool:
         u = rows.get(t); b = px.get(t)
         if u and b and u.get('sh'): mc.append((b[-1][4] * u['sh'], t))
-    if len(mc) >= 150:
-        new = [t for _, t in sorted(mc, reverse=True)[:100]]
+    if len(mc) >= 200:
+        new = [t for _, t in sorted(mc, reverse=True)[:150]]
         top_rows = {r['t'] for r in site_json('top100.json')['rows']}
         extra = {t: dict(rows[t], exch='', sp=False) for t in new if t not in top_rows and t in rows}
         add = [t for t in new if t not in cur]; drop = [t for t in cur if t not in new]
