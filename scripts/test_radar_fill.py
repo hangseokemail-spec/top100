@@ -25,7 +25,7 @@ assert go(c={'numbers': {**card['numbers'], 'src': 'TOP100 표'}}) == ({}, None)
 bad = copy.deepcopy(rep)
 bad['quarters'].append({'end': '2026-12-03', 'rev': 63.613, 'eps': 41.19, 'yoy': 300.0})
 assert go(p=bad)[0] == {} and go(p=bad)[1], '보고서와 레이더가 다르면 쓰지 않기'
-split = {**rep, 'splits': [['2026-10-01', 10]]}
+split = {**rep, 'splits': [{'d': '2026-10-01', 'r': 10}]}   # 쓴 날이 없으면 주당 이익은 건드리지 않는다
 assert 'eps' not in go(p=split)[0] and go(p=split)[0]['sales'] == 183158.0
 gap = {**rep, 'quarters': rep['quarters'][:-1]}
 assert set(go(p=gap)[0]) == {'sq'}, '빠진 분기가 있으면 더하지 않기'
@@ -39,4 +39,6 @@ flat = [100.0, 100.0, 100.0, 100.0, 100.1]
 assert not F._behind(flat, 400.0, 0.002, 1), '지금 분기 합과도 비슷하면 옮기지 않기'
 old = {**rep, 'splits': [['2026-01-10', 2]], 'meta': {'money': '$', 'written': '2026.09.10'}}
 assert go(p=old)[0]['eps'] == 110.86, '보고서를 쓰기 전의 분할은 이미 맞춰져 있다'
+new = {**old, 'splits': [{'d': '2026-10-01', 'r': 2}]}
+assert 'eps' not in go(p=new)[0], '쓴 뒤의 분할'
 print('통과')

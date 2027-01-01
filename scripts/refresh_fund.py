@@ -272,10 +272,10 @@ def radar_fill(row, card, rep):
     # 코스트코, 펩시코는 회계 분기가 12주와 16~17주
     if len(rev) < 5 or not all(80 <= (b[0] - a[0]).days <= 125 for a, b in zip(rev, rev[1:])):
         return out, None
-    wrote = _day(str(meta.get('written') or '').replace('.', '-')) or rev[-2][0]
+    wrote = _day(str(meta.get('written') or '').replace('.', '-'))
     for val, grow, i, rel, ab in (('sales', 'sg', 1, 0.002, 1), ('eps', 'egt', 2, 0.005, 0.015)):
         v = [x[i] for x in rev]
-        if i == 2 and any((_day(x[0]) or dt.date.min) > wrote for x in (rep or {}).get('splits') or []):
+        if i == 2 and any(not wrote or (_day(x[0] if isinstance(x, list) else x.get('d')) or dt.date.max) > wrote for x in (rep or {}).get('splits') or []):
             continue   # 보고서를 쓴 뒤 주식을 쪼갰으면 보고서의 주당 이익이 옛 기준이다
         t, p = _ttm(v, 0), _ttm(v, 4)
         if t is None or not _behind(v, row.get(val), rel, ab):
@@ -470,7 +470,7 @@ def main():
         px = r.get('px')
         if px and srcs.get('eps') and r.get('eps') and r['eps'] > 0:
             r['pe'] = r2(px / r['eps'])
-        elif str(srcs.get('eps', '')).startswith('radar:'):
+        elif srcs.get('eps'):
             r['pe'] = None   # 적자로 바뀌면 옛 P/E를 남기지 않는다
         if str(srcs.get('sales', '')).startswith('radar:') and r.get('mc') and r['sales'] > 0:
             r['ps'] = r2(r['mc'] / r['sales'])
