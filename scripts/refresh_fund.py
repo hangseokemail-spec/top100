@@ -233,10 +233,11 @@ def _ttm(vals, k):
     return sum(w) if len(w) == 4 and all(v is not None for v in w) else None
 
 
-def _behind(vals, now, tol):
-    """표의 값이 몇 분기 앞의 12개월 합과 같은지(0 = 지금 분기, 1 = 한 분기 늦음). 어느 것과도 안 맞으면 None(셈하는 기준이 다름)."""
-    near = [(abs(now / t - 1), k) for k in range(4) for t in [_ttm(vals, k)] if t] if now else []
-    return min(near)[1] if near and min(near)[0] <= tol else None
+def _behind(vals, now, rel, ab):
+    """표의 값이 지금 분기까지의 합이 아니라 앞 분기까지의 합과 같은지. 둘 다와 비슷하면 옮기지 않는다."""
+    def like(t):
+        return t is not None and now is not None and abs(now - t) <= max(abs(t) * rel, ab)
+    return not like(_ttm(vals, 0)) and any(like(_ttm(vals, k)) for k in (1, 2, 3))
 
 
 def radar_fill(row, card, rep):
@@ -271,16 +272,16 @@ def radar_fill(row, card, rep):
     # 코스트코, 펩시코는 회계 분기가 12주와 16~17주
     if len(rev) < 5 or not all(80 <= (b[0] - a[0]).days <= 125 for a, b in zip(rev, rev[1:])):
         return out, None
-    for val, grow, i, tol in (('sales', 'sg', 1, 0.01), ('eps', 'egt', 2, 0.02)):
+    wrote = _day(str(meta.get('written') or '').replace('.', '-')) or rev[-2][0]
+    for val, grow, i, rel, ab in (('sales', 'sg', 1, 0.002, 1), ('eps', 'egt', 2, 0.005, 0.015)):
         v = [x[i] for x in rev]
-        if i == 2 and any((_day(x[0] if isinstance(x, list) else x.get('d')) or dt.date.min) > rev[-5][0] for x in (rep or {}).get('splits') or []):
-            continue   # 네 분기 안에 주식을 쪼갰으면 분기마다 주당 이익의 기준이 달라 더하지 않는다
-        if not _behind(v, row.get(val), tol):
-            continue
+        if i == 2 and any((_day(x[0]) or dt.date.min) > wrote for x in (rep or {}).get('splits') or []):
+            continue   # 보고서를 쓴 뒤 주식을 쪼갰으면 보고서의 주당 이익이 옛 기준이다
         t, p = _ttm(v, 0), _ttm(v, 4)
+        if t is None or not _behind(v, row.get(val), rel, ab):
+            continue
         out[val] = r2(t, 1 if i == 1 else 2)
-        if p and p > 0:
-            out[grow] = r2((t / p - 1) * 100)
+        out[grow] = r2((t / p - 1) * 100) if p and p > 0 else None   # 못 셈하면 옛 성장률을 남기지 않는다
     return out, None
 
 
@@ -374,7 +375,10 @@ def main():
                 if v in (None, ''):
                     continue
                 if key == 'fpe' and num(x.get('Price')) and r.get('px'):   # 스냅샷이 표의 주가보다 오래됐을 수 있다
-                    v = r2(v * r['px'] / num(x['Price']))
+                    k = r['px'] / num(x['Price'])
+                    if not 0.6 < k < 1.7:   # 며칠 사이 이만큼 다르면 주식 분할일 수 있어 앞 값을 둔다
+                        continue
+                    v = r2(v * k)
                 if r.get(key) != v:
                     changed += 1
                 r[key] = v
@@ -466,6 +470,8 @@ def main():
         px = r.get('px')
         if px and srcs.get('eps') and r.get('eps') and r['eps'] > 0:
             r['pe'] = r2(px / r['eps'])
+        elif str(srcs.get('eps', '')).startswith('radar:'):
+            r['pe'] = None   # 적자로 바뀌면 옛 P/E를 남기지 않는다
         if str(srcs.get('sales', '')).startswith('radar:') and r.get('mc') and r['sales'] > 0:
             r['ps'] = r2(r['mc'] / r['sales'])
         if srcs.get('fpe') is None and px and old[t].get('fpe') and old[t].get('px'):
