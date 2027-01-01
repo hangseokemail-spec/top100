@@ -1099,7 +1099,7 @@ function officialView(D) {
   OFF_CACHE.set(D, C); return C;
 }
 // 산업 변화 탭은 그 회사에 걸린 변화가 있을 때만 보인다(자료는 레이더의 radar/kick.json 하나를 그대로 읽는다)
-const tabsOf = () => { const T = OFFICIAL_ONLY ? TABS.filter(x => !OFF_HIDE.has(x[0])) : TABS.slice(); if (((S.curD || {}).kick || []).length) T.splice(T.findIndex(x => x[0] === 'grow') + 1, 0, ['chg', '산업 변화']); return T; };
+const tabsOf = () => { const T = OFFICIAL_ONLY ? TABS.filter(x => !OFF_HIDE.has(x[0])) : TABS.slice(); if (((S.curD || {}).kick || []).length) T.splice(T.findIndex(x => x[0] === 'grow') + 1, 0, ['chg', '산업 변화']); if ((S.curD || {}).past) T.splice(T.findIndex(x => x[0] === 'res') + 1, 0, ['past', '과거 사례']); return T; };
 const repDoc = D => ({rv:D.rv, at:now().toISOString(), json:JSON.stringify(D)});
 const repParse = doc => { try { return doc && doc.json ? JSON.parse(doc.json) : null; } catch (e) { return null; } };
 // 보고서: 데이터베이스에 저장된 판을 먼저 쓰고, 정적 파일이 더 새 판이면 교체해 다시 저장
@@ -1120,6 +1120,8 @@ async function getReport(t) {
 async function getCall(t) { S.calls = S.calls || {}; if (t in S.calls) return S.calls[t];
   const c = await fetch('data/calls/' + t + '.json?v=' + etParts().date, {signal:AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined}).then(r => r.ok ? r.json() : null).catch(() => null);
   return S.calls[t] = c && Array.isArray(c.points) && c.points.length ? c : null; }
+// 과거 사례(1/1 석스님 "기업 top100에도 과거 사례랑 엮어서 지금을 말하니까 좀 더 근거가 탄탄한 느낌"): 레이더와 같은 자료 radar/past.json. 여기는 공식 자료만이라 주가는 빼고 그린다
+const getPast = async t => { try { const P = await import('/core/radar/past/view.js').then(() => window.PAST.load()); return ((P || {}).co || {})[t] || null; } catch (e) { return null; } };
 // 산업 변화(12/30 08:33 석스님 "이런 kick은 기업 top100에도 전달이 되어야"): 여러 회사의 발표를 엮어 읽은 변화 가운데 이 회사가 걸린 것
 let KICK = null; async function getKick(t) { if (KICK === null) KICK = fetch('/radar/kick.json', {cache:'no-cache', signal:AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined}).then(r => r.ok ? r.json() : null).catch(() => null);
   const K = await KICK, by = ((K || {}).byco || {})[t] || []; return by.map(m => { const c = (K.changes || []).find(x => x.id === m.id); return c && {m, c, K}; }).filter(Boolean); }
@@ -1178,8 +1180,8 @@ function switchTab(t, k, D, at) { S.pg = at || 0;
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
 }
 async function renderCompany(t, tab) {
-  const [D0, call, kick] = await Promise.all([getReport(t), getCall(t), getKick(t)]);
-  const D = officialView(D0); if (D) { D.call = call; D.kick = kick; }
+  const [D0, call, kick, past] = await Promise.all([getReport(t), getCall(t), getKick(t), getPast(t)]);
+  const D = officialView(D0); if (D) { D.call = call; D.kick = kick; D.past = past; }
   if (!D) await loadBook();   // 긴 분석은 없어도 쌓인 기록(c/<티커>.html)이 있는 회사가 있다
   if (parseHash().co !== t) return;
   S.curD = D;
@@ -1373,6 +1375,7 @@ function insLine(t) {
 }
 const PANELS = {
  chg:{html:D => (D.kick || []).length ? kickHtml(D) : ''},
+ past:{html:D => D.past ? window.PAST.html(D.past) : ''},
 sum:SUM2,
 
 biz:{html:(D) => { const B = D.biz; const cu = B.customers && B.customers.items && B.customers.items.length ? B.customers : null;
