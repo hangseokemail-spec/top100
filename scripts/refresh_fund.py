@@ -95,7 +95,7 @@ def snap_asof(p):
     """스냅샷 날짜: 같은 폴더 meta.json의 at/asof → 없으면 파일 시각(KST)."""
     try:
         m = json.load(open(os.path.join(os.path.dirname(p), 'meta.json'), encoding='utf-8'))
-        for k in ('asof', 'at', 'date', 'got_at'):
+        for k in ('asof', 'at', 'date', 'got_at', 'fetched_at_kst'):   # 이 이름이 빠져 내려받은 시각이 기준일로 적히던 것을 바로잡음
             if m.get(k):
                 return str(m[k])[:10]
     except Exception:
@@ -227,6 +227,74 @@ def local_growth(row, rep, yf, kept=None):
             'q': {} if rq else {e.isoformat(): v for e, v in quarters[-12:]}}
 
 
+def _ttm(vals, k):
+    """끝에서 k분기 앞까지의 네 분기 합. 빈 분기가 있으면 None."""
+    w = vals[len(vals) - k - 4:len(vals) - k] if len(vals) - k >= 4 else []
+    return sum(w) if len(w) == 4 and all(v is not None for v in w) else None
+
+
+def _behind(vals, now, tol):
+    """표의 값이 몇 분기 앞의 12개월 합과 같은지(0 = 지금 분기, 1 = 한 분기 늦음). 어느 것과도 안 맞으면 None(셈하는 기준이 다름)."""
+    near = [(abs(now / t - 1), k) for k in range(4) for t in [_ttm(vals, k)] if t] if now else []
+    return min(near)[1] if near and min(near)[0] <= tol else None
+
+
+def radar_fill(row, card, rep):
+    """실적 레이더가 읽은 새 분기를 표에도 → {칸: 값}, 못 쓴 까닭(없으면 None). 미국 회사만(해외는 local_growth 몫).
+
+    석스님 2027-01-02 "실적 레이더 업데이트 되면 기업 top100도 같이 업데이트". Finviz는 발표 뒤 며칠 늦고 스냅샷에 매출·EPS 열이 없어
+    마이크론(12/17 발표)이 열흘 넘게 앞 분기로 남았다.
+    sq: 레이더의 SEC 공시 값. 보고서(data/<티커>.json)에 같은 분기가 있는데 값이 다르면 쓰지 않는다.
+    sales·sg, eps·egt: 지금 표 값이 앞 분기까지의 12개월 합과 맞을 때만 새 분기까지로 옮긴다(기준이 같다는 증거).
+    """
+    n = (card or {}).get('numbers') or {}
+    end = _day((card or {}).get('period_end') or n.get('period_end'))
+    if row.get('ctry') != 'USA' or (card or {}).get('status') != 'reported' or not end or not str(n.get('src') or '').startswith('SEC XBRL'):
+        return {}, None
+    meta = (rep or {}).get('meta') or {}
+    qs = sorted((_day(q.get('end')), q) for q in (rep or {}).get('quarters') or [] if _day(q.get('end')))
+    same = next((q for e, q in qs if abs((e - end).days) <= 10), None)
+    if qs and (qs[-1][0] - end).days > 10:
+        return {}, '보고서가 레이더보다 새 분기'
+    yoy = n.get('rev_yoy')
+    if same and isinstance(same.get('yoy'), (int, float)) and isinstance(yoy, (int, float)) and abs(same['yoy'] - yoy) > 0.3:
+        return {}, f'레이더 {yoy} ≠ 보고서 {same["yoy"]}'
+    out = {}
+    if isinstance(yoy, (int, float)):
+        out['sq'] = yoy
+    if meta.get('money', '$').strip() != '$' or meta.get('unit') not in (None, '', 'B', '십억'):
+        return out, None
+    rev = [(e, q.get('rev') and q['rev'] * 1000, q.get('eps')) for e, q in qs]   # 백만 달러
+    if not same:
+        rev.append((end, n.get('revenue'), n.get('eps_gaap', n.get('eps'))))
+    rev = rev[-8:]
+    # 코스트코, 펩시코는 회계 분기가 12주와 16~17주
+    if len(rev) < 5 or not all(80 <= (b[0] - a[0]).days <= 125 for a, b in zip(rev, rev[1:])):
+        return out, None
+    for val, grow, i, tol in (('sales', 'sg', 1, 0.01), ('eps', 'egt', 2, 0.02)):
+        v = [x[i] for x in rev]
+        if i == 2 and any((_day(x[0] if isinstance(x, list) else x.get('d')) or dt.date.min) > rev[-5][0] for x in (rep or {}).get('splits') or []):
+            continue   # 네 분기 안에 주식을 쪼갰으면 분기마다 주당 이익의 기준이 달라 더하지 않는다
+        if not _behind(v, row.get(val), tol):
+            continue
+        t, p = _ttm(v, 0), _ttm(v, 4)
+        out[val] = r2(t, 1 if i == 1 else 2)
+        if p and p > 0:
+            out[grow] = r2((t / p - 1) * 100)
+    return out, None
+
+
+def radar_cards():
+    if not HUB:
+        return {}
+    try:
+        from radar_link import load_R
+        return load_R(HUB).get('companies') or {}
+    except (Exception, SystemExit) as e:
+        print('레이더를 못 읽음, 실적 칸은 그대로:', e)
+        return {}
+
+
 import re
 EXEC = re.compile(r'\b(CEO|CFO|Chief Executive|Chief Financial|President|Chairman|Chairwoman|Chairperson|Chair)\b', re.I)
 NOT_EXEC = re.compile(r'\b(Vice[- ]President|Vice[- ]Chair\w*|VP|EVP|SVP)\b', re.I)
@@ -292,6 +360,7 @@ def main():
         if r[ci['epsActual']] is not None and r[ci['epsEstimate']] not in (None, 0):
             if t not in last_rep or r[ci['date']] > last_rep[t][0]:
                 last_rep[t] = (r[ci['date']], r[ci['epsActual']], r[ci['epsEstimate']])
+    cards = radar_cards()
     sdays = sorted((shrt.get('data') or {}).keys())[-5:]
 
     changed = 0
@@ -304,6 +373,8 @@ def main():
                 v = (x.get(col) or '').strip()[:10] if key in TEXT else num(x.get(col))
                 if v in (None, ''):
                     continue
+                if key == 'fpe' and num(x.get('Price')) and r.get('px'):   # 스냅샷이 표의 주가보다 오래됐을 수 있다
+                    v = r2(v * r['px'] / num(x['Price']))
                 if r.get(key) != v:
                     changed += 1
                 r[key] = v
@@ -331,6 +402,20 @@ def main():
                 side.setdefault('local', {})[t] = lg
             else:
                 r.pop('gc', None)
+        else:
+            try:
+                rep = json.load(open(os.path.join(SITE, 'data', t + '.json'), encoding='utf-8'))
+            except (OSError, ValueError):
+                rep = None
+            card = cards.get(t) or cards.get(t.replace('-', '.'))
+            got, why = radar_fill(r, card, rep)
+            for key, v in got.items():
+                if r.get(key) != v:
+                    changed += 1
+                r[key] = v
+                srcs[key] = 'radar:' + str(card.get('fq'))
+            if why:
+                side.setdefault('radar_skip', {})[t] = why
         # 다음 실적일: 풀 달력이 2주 안이면 그것(스냅샷보다 새 정보)
         if t in nxt:
             r['earn'] = earn_fmt(*nxt[t])
@@ -381,6 +466,8 @@ def main():
         px = r.get('px')
         if px and srcs.get('eps') and r.get('eps') and r['eps'] > 0:
             r['pe'] = r2(px / r['eps'])
+        if str(srcs.get('sales', '')).startswith('radar:') and r.get('mc') and r['sales'] > 0:
+            r['ps'] = r2(r['mc'] / r['sales'])
         if srcs.get('fpe') is None and px and old[t].get('fpe') and old[t].get('px'):
             pass   # 시세 비율 옮기기는 top100-px 몫
         side['src'][t] = srcs
