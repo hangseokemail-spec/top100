@@ -1,10 +1,12 @@
-"""TOP100 순위 판정 — 매주 토요일(미국 금요일 장 마감 뒤) 한 번, 토큰 0 (2026-12-19 석스님 "순위 판정은 매주 토요일 기준으로").
+"""기업 TOP150 순위 판정 — 매주 토요일(미국 금요일 장 마감 뒤) 한 번, 토큰 0 (2026-12-19 석스님 "순위 판정은 매주 토요일 기준으로").
 
-규칙(석스님 12/19 16:30~17:06): 오늘 Finviz 시가총액 순(미국 상장 전체·ADR 포함)으로 100곳을 다시 세운다.
+2027-01-02 석스님 "150개 수집하자 앞으로", "더 늘릴 생각은 없고" → 150위까지. 파일 이름(top100.json)과 주소는 그대로.
+
+규칙(석스님 12/19 16:30~17:06): 오늘 Finviz 시가총액 순(미국 상장 전체·ADR 포함)으로 150위까지 다시 세운다.
   - 읽는 것: 서버 freeze가 받는 seoks-ledger snap/finviz/screener.csv (새로 받지 않음).
-  - 순위 숫자는 Finviz 화면 그대로(12/20 석스님 "핀비즈 기준 … 심플하게"): 주식마다 한 칸, 100위 안의 주식만.
-    같은 회사 두 주식(GOOG·GOOGL, BRK-A·B)은 한 줄 — 기존 목록에 있던 티커, 순위는 앞 칸. 그래서 줄 수는 100보다 적을 수 있다.
-  - 순위 밖으로 밀린 기업의 보고서는 지우지 않는다(ext150.py가 101~150위 줄로 받음).
+  - 순위 숫자는 Finviz 화면 그대로(12/20 석스님 "핀비즈 기준 … 심플하게"): 주식마다 한 칸, 150위 안의 주식만.
+    같은 회사 두 주식(GOOG·GOOGL, BRK-A·B)은 한 줄 — 기존 목록에 있던 티커, 순위는 앞 칸. 그래서 줄 수는 150보다 적을 수 있다.
+  - 순위 밖으로 밀린 기업의 보고서는 지우지 않는다(다시 들어오면 그대로 이어 쓴다).
   - 주중에는 순위로 넣고 빼지 않는다(시세 칸만 매일 — refresh_px).
 쓰는 것:
   main  data/top100.json  rows(구성·순서·rank, 새로 들어온 줄은 스냅샷에서 만든 기본 칸 — 나머지 칸은 refresh_px·refresh_fund가 채움)
@@ -22,6 +24,7 @@ import re
 import sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
+TOP_N = 150
 
 
 def arg(name, default=None):
@@ -73,7 +76,7 @@ def main():
             pick[k] = x
     keep = {x['Ticker'] for x in pick.values()}
     # 석스님 12/20 05:08 "기준은 핀비즈 기준으로 가자..심플하게" — 순위 숫자는 Finviz 화면 그대로(GOOG·GOOGL, BRK-A·B도 한 칸씩 셈),
-    # 100위 안에 든 주식만 넣는다. 같은 회사 두 주식이 다 들면 한 줄(앞 순위 숫자)이라 줄 수는 100보다 적을 수 있다.
+    # 150위 안에 든 주식만 넣는다. 같은 회사 두 주식이 다 들면 한 줄(앞 순위 숫자)이라 줄 수는 150보다 적을 수 있다.
     raw = {x['Ticker']: i for i, x in enumerate(rows, 1)}
     seen, uniq, first = set(), [], {}
     for x in rows:
@@ -83,7 +86,7 @@ def main():
             continue
         seen.add(k)
         uniq.append(x)
-    new_top = [x for x in uniq if first[norm(x['Company'])] <= 100]
+    new_top = [x for x in uniq if first[norm(x['Company'])] <= TOP_N]
     RANK = {x['Ticker']: first[norm(x['Company'])] for x in new_top}
     NEW = [x['Ticker'] for x in new_top]
     added = [t for t in NEW if t not in OLD]
