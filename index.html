@@ -325,7 +325,7 @@ body{background:var(--bg)}
 /* 기업 */
 .b-co .bar{border-bottom:1px solid var(--rule)}
 .ch2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;padding:12px 0 10px;align-items:start}
-.ch2 .who2{font-size:18px;font-weight:700}.ch2 .who2 small{font-weight:500;color:var(--muted);font-size:16px;margin-left:6px}
+.ch2 .who2{font-size:18px;font-weight:700}.ch2 .who2 small{font-weight:500;color:var(--muted);font-size:16px;margin-left:6px}.fdb{position:relative;margin-left:10px;padding:0 10px;height:26px;border:0;border-radius:8px;background:#e6edfb;color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:26px;vertical-align:2px;white-space:nowrap;cursor:pointer}.fdb[hidden]{display:none}.fdb::after{content:'';position:absolute;inset:-9px 0}
 .ch2 h1{font-size:30px;line-height:1.25;letter-spacing:-.02em;margin:2px 0 4px}.ch2 p{margin:0;font-size:16px;line-height:1.55;color:var(--ink2);grid-column:1/-1}
 .pxb{text-align:right;font-variant-numeric:tabular-nums}.pxb b{font-size:26px;letter-spacing:-.02em}.pxb .chg{font-size:17px;font-weight:600;margin-left:8px}.pxb small{display:block;color:var(--muted);font-size:14px}
 .ctabs{position:sticky;top:56px;z-index:12;background:light-dark(rgba(247,249,253,.9),rgba(15,18,23,.9));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:3px 0}
@@ -423,6 +423,7 @@ body:not(.b-home) .hv{display:none}.hv.seg{flex-wrap:nowrap;margin-left:14px}.hf
 <script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="/core/ui/pick.js?v=2"></script>
+<script src="/core/ui/from-daily.js?v=2"></script>
 <script src="fit.js?v=12"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
@@ -1005,7 +1006,7 @@ function renderHome() {
 /* ===================== 기업 화면 ===================== */
 function coShell(t, D, r, tabs, tab) { const k = D ? D.ko : (KO[t] || r.n);
   const one = D ? (D.biz.oneliner || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') : '';
-  return `<div class="wrap"><section class="ch2"><div><div class="who2">${esc(k)}${k === t ? '' : `<small>${esc(t)}</small>`}<small>${esc(D ? (SEC[D.sec] || D.sec) : (SEC[r.sec] || r.sec || ''))}</small></div>${D ? `<h1 data-textfit="off">${esc(D.verdict.title || ((D.points || [])[0] || [])[0] || D.ko)}</h1>` : ''}${one ? `<p>${esc(one)}</p>` : ''}</div><div class="pxb" id="pxbox"></div></section></div>${adminBar(t, !!D)}
+  return `<div class="wrap"><section class="ch2"><div><div class="who2">${esc(k)}${k === t ? '' : `<small>${esc(t)}</small>`}<small>${esc(D ? (SEC[D.sec] || D.sec) : (SEC[r.sec] || r.sec || ''))}</small><button type="button" class="fdb" id="fdb" hidden></button></div>${D ? `<h1 data-textfit="off">${esc(D.verdict.title || ((D.points || [])[0] || [])[0] || D.ko)}</h1>` : ''}${one ? `<p>${esc(one)}</p>` : ''}</div><div class="pxb" id="pxbox"></div></section></div>${adminBar(t, !!D)}
   <nav class="ctabs side" aria-label="분석 항목"><div class="wrap"><div class="seg" role="tablist">${tabs.map(([q, l]) => `<button class="tab" role="tab" type="button" data-k="${q}" aria-selected="${q === tab}">${l}</button>`).join('')}</div><div class="fnav" id="fnav"></div></div></nav>
   <div class="wrap pw"><section class="panel" id="panel" role="tabpanel"></section></div>
   <footer><div class="wrap">${D ? 'SEC EDGAR · ' : ''}${fvDate(D)} · ${LIVE_SRC} · 정보 제공용이며 투자 의견이 아니다. <button type="button" class="lnk" id="admBtn">${S.admin ? '관리자 모드 끄기' : '관리자'}</button></div></footer>`; }
@@ -1176,7 +1177,7 @@ async function renderCompany(t, tab) {
   if (S.custom[t] && daysAgo(S.custom[t].lastClick) > 0.04) { S.custom[t].lastClick = now().toISOString(); dbSet('custom/' + t, S.custom[t]); }
   const tabs = D ? tabsOf() : [['sum', '기본 정보']]; if (S.pgT !== t) { S.pgT = t; S.pg = 0; }
   if (!tabs.find(x => x[0] === tab)) tab = 'sum';
-  $('#view').innerHTML = coShell(t, D, r, tabs, tab);
+  $('#view').innerHTML = coShell(t, D, r, tabs, tab); window.fromDaily && fromDaily(t, $('#fdb'), D ? D.ko : (KO[t] || r.n));   // Seoks Daily가 이 회사를 다룬 글이 있을 때만 단추가 나온다(1/1 20:48 석스님 "데일리가 만든 것들이 다른 곳으로도 가야지")
   document.body.setAttribute('style', D ? brandCSS(D.brand) : ''); bindAdmin();
   document.querySelectorAll('.side .tab').forEach(b => b.onclick = () => switchTab(t, b.dataset.k, D));
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
