@@ -423,7 +423,7 @@ body:not(.b-home) .hv{display:none}.hv.seg{flex-wrap:nowrap;margin-left:14px}.hf
 <script src="/home.js?v=1222a" data-head-into=".bar .wrap"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="/core/ui/pick.js?v=2"></script>
-<script src="/core/ui/from-daily.js?v=2"></script>
+<script src="/core/ui/from-daily.js?v=3"></script>
 <script src="fit.js?v=12"></script>
 <main id="view"></main>
 <div class="toast" id="toast" role="status"></div>
@@ -1177,7 +1177,7 @@ async function renderCompany(t, tab) {
   if (S.custom[t] && daysAgo(S.custom[t].lastClick) > 0.04) { S.custom[t].lastClick = now().toISOString(); dbSet('custom/' + t, S.custom[t]); }
   const tabs = D ? tabsOf() : [['sum', '기본 정보']]; if (S.pgT !== t) { S.pgT = t; S.pg = 0; }
   if (!tabs.find(x => x[0] === tab)) tab = 'sum';
-  $('#view').innerHTML = coShell(t, D, r, tabs, tab); window.fromDaily && fromDaily(t, $('#fdb'), D ? D.ko : (KO[t] || r.n));   // Seoks Daily가 이 회사를 다룬 글이 있을 때만 단추가 나온다(1/1 20:48 석스님 "데일리가 만든 것들이 다른 곳으로도 가야지")
+  $('#view').innerHTML = coShell(t, D, r, tabs, tab); window.fromDaily && fromDaily(t, $('#fdb'), D ? D.ko : (KO[t] || r.n), null, 'top100');   // 다른 앱(Daily, 레이더, Seoks Call)이 이 회사를 다룬 것이 있을 때만 단추가 나온다(1/1 20:48 석스님 "데일리가 만든 것들이 다른 곳으로도 가야지")
   document.body.setAttribute('style', D ? brandCSS(D.brand) : ''); bindAdmin();
   document.querySelectorAll('.side .tab').forEach(b => b.onclick = () => switchTab(t, b.dataset.k, D));
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
@@ -1185,7 +1185,7 @@ async function renderCompany(t, tab) {
   if (D) flagEarnings(t, D);
   setStatus('busy', '시세·일봉 조회 중…');
   const h = await loadHistory(t, D ? D.sym : (r.sym || gsym(t, r.exch)), D ? D.bars : null);
-  if (parseHash().co !== t) return;
+  if (parseHash().co !== t || !$('#pxbox')) return;   // 그사이 다른 화면으로 바뀌었으면 그만둔다
   setStatus(h.quote ? 'live' : '', h.quote ? `실시간 <b>${kstStamp(h.fetched)}</b>` : h.err ? '저장된 값' : h.src === 'db' ? `저장된 시세 <b>${kstStamp(h.fetched)}</b>` : h.src === 'gh' ? `자동 갱신 <b>${S.quotes ? qStamp() : kstStamp(h.fetched)}</b>` : '스냅샷');
   if (h.err) toast(h.err, 5200);
   paintHead(t, D);
