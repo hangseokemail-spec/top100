@@ -1177,6 +1177,7 @@ function switchTab(t, k, D, at) { S.pg = at || 0;
   const p = $('#panel'); if (p && p.getBoundingClientRect().top < 0) window.scrollTo({top:p.getBoundingClientRect().top + window.scrollY - 130});
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
 }
+const NEWS_BTN = false;   // 「다른 앱 소식」 단추는 석스님이 허락하시면 켠다(1/2 12:14 석스님: 정하신 디자인은 허락 없이 바꾸지 않는다)
 async function renderCompany(t, tab) {
   const [D0, call, kick, past] = await Promise.all([getReport(t), getCall(t), getKick(t), getPast(t)]);
   const D = officialView(D0); if (D) { D.call = call; D.kick = kick; D.past = past; }
@@ -1189,7 +1190,7 @@ async function renderCompany(t, tab) {
   if (S.custom[t] && daysAgo(S.custom[t].lastClick) > 0.04) { S.custom[t].lastClick = now().toISOString(); dbSet('custom/' + t, S.custom[t]); }
   const tabs = D ? tabsOf() : [['sum', '기본 정보']]; if (S.pgT !== t) { S.pgT = t; S.pg = 0; }
   if (!tabs.find(x => x[0] === tab)) tab = 'sum';
-  $('#view').innerHTML = coShell(t, D, r, tabs, tab); if (window.fromDaily && parseHash().co === t) { $('#fdb')?.remove(); const f = Object.assign(document.createElement('button'), {type:'button', className:'fdb', id:'fdb', hidden:true}); $('#save').before(f); fromDaily(t, f, D ? D.ko : (KO[t] || r.n), () => { f.setAttribute('aria-label', f.textContent); f.innerHTML = esc(f.textContent).replace(/^(Daily|다른 앱) /, '<span class="sx2">$1 </span>'); headUp(); }, 'top100'); }   // 다른 앱(Daily, 레이더, Seoks Call)이 이 회사를 다룬 것이 있을 때만 단추가 나온다(1/1 20:48 석스님 "데일리가 만든 것들이 다른 곳으로도 가야지")
+  $('#view').innerHTML = coShell(t, D, r, tabs, tab); if (NEWS_BTN && window.fromDaily && parseHash().co === t) { $('#fdb')?.remove(); const f = Object.assign(document.createElement('button'), {type:'button', className:'fdb', id:'fdb', hidden:true}); $('#save').before(f); fromDaily(t, f, D ? D.ko : (KO[t] || r.n), () => { f.setAttribute('aria-label', f.textContent); f.innerHTML = esc(f.textContent).replace(/^(Daily|다른 앱) /, '<span class="sx2">$1 </span>'); headUp(); }, 'top100'); }   // 다른 앱(Daily, 레이더, Seoks Call)이 이 회사를 다룬 것이 있을 때만 단추가 나온다(1/1 20:48 석스님 "데일리가 만든 것들이 다른 곳으로도 가야지")
   document.body.setAttribute('style', D ? brandCSS(D.brand) : ''); bindAdmin();
   document.querySelectorAll('.side .tab').forEach(b => b.onclick = () => switchTab(t, b.dataset.k, D));
   const sel = document.querySelector('.side .tab[aria-selected=true]'); if (sel && window.innerWidth < 760) sel.scrollIntoView({inline:'center', block:'nearest'});
