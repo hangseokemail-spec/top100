@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T11:38+09:00",
+ "at": "2027-01-02T11:58+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -645,6 +645,9 @@
    "shv": "us_short"
   },
   "APP": {
+   "sales": "gap:보고서 2026-09-30",
+   "sq": "gap:보고서 2026-09-30",
+   "sg": "gap:보고서 2026-09-30",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "ins30": "insider_signal",
@@ -681,6 +684,7 @@
   },
   "PFE": {
    "sq": "radar:FY2026Q3",
+   "sales": "gap:Yahoo 2026-09-30",
    "recd": "fh_reco",
    "ins": "fh_insider",
    "f4": "insider_board",
@@ -688,6 +692,8 @@
   },
   "ISRG": {
    "sq": "radar:FY2026Q3",
+   "sales": "gap:보고서 2026-09-30",
+   "sg": "gap:보고서 2026-09-30",
    "ins30": "insider_signal",
    "shv": "us_short"
   },
@@ -706,6 +712,7 @@
   },
   "STX": {
    "sq": "radar:FY2027Q1",
+   "sales": "gap:Yahoo 2026-09-30",
    "ins30": "insider_signal"
   },
   "SMFG": {},
@@ -713,6 +720,9 @@
    "sq": "radar:FY2026Q3"
   },
   "MRVL": {
+   "sales": "gap:보고서 2026-10-31",
+   "sq": "gap:보고서 2026-10-31",
+   "sg": "gap:보고서 2026-10-31",
    "f4": "insider_board"
   },
   "SPGI": {},
@@ -725,6 +735,7 @@
   "VRTX": {},
   "WDC": {
    "sq": "radar:FY2027Q1",
+   "sales": "gap:Yahoo 2026-09-30",
    "ins30": "insider_signal"
   },
   "SPOT": {
@@ -745,26 +756,35 @@
   "BBVA": {},
   "PDD": {},
   "CRM": {
+   "sales": "gap:Yahoo 2026-07-31",
+   "sq": "gap:Yahoo 2026-07-31",
    "ins30": "insider_signal",
    "f4": "insider_board"
   },
   "SBUX": {},
   "LOW": {},
   "UBER": {
-   "sq": "radar:FY2026Q3"
+   "sq": "radar:FY2026Q3",
+   "sales": "gap:Yahoo 2026-09-30"
   },
   "PH": {},
   "CME": {
+   "sales": "gap:보고서 2026-09-30",
+   "sq": "gap:보고서 2026-09-30",
+   "sg": "gap:보고서 2026-09-30",
    "ins30": "insider_signal"
   },
   "BP": {},
   "MDT": {},
   "BMY": {},
   "SNOW": {
+   "sales": "gap:Yahoo 2026-07-31",
+   "sq": "gap:Yahoo 2026-07-31",
    "ins30": "insider_signal"
   },
   "SYK": {
-   "sq": "radar:FY2026Q3"
+   "sq": "radar:FY2026Q3",
+   "sales": "gap:Yahoo 2026-09-30"
   },
   "NEM": {},
   "MFG": {},
@@ -927,5 +947,5 @@
   "BAC": "레이더 6.7 ≠ 보고서 3.2"
  },
  "fund": "2027-01-02",
- "changed_cells": 0
+ "changed_cells": 20
 }
