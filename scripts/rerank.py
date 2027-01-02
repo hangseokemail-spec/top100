@@ -73,10 +73,11 @@ def main():
         sys.exit(f'스냅샷이 이상함: 시가총액 있는 줄 {len(rows)}. 앞 순위를 그대로 둠')
     try:
         got = dt.datetime.fromisoformat(json.load(open(os.path.join(os.path.dirname(snap), 'meta.json'), encoding='utf-8'))['fetched_at_utc'])
-    except (OSError, ValueError, KeyError):
+        got = got if got.tzinfo else got.replace(tzinfo=dt.timezone.utc)
+    except (OSError, ValueError, KeyError, TypeError):
         got = None
-    if got and '--old-ok' not in sys.argv and dt.datetime.now(dt.timezone.utc) - got > dt.timedelta(days=4):
-        sys.exit(f'스냅샷이 오래됨({got:%Y-%m-%d}). 앞 순위를 그대로 둠')
+    if '--old-ok' not in sys.argv and not (got and dt.datetime.now(dt.timezone.utc) - got <= dt.timedelta(days=4)):
+        sys.exit(f'스냅샷이 오래됐거나 받은 때를 모름({got}). 앞 순위를 그대로 둠')
     pick = {}
     for x in rows:
         k = norm(x['Company'])

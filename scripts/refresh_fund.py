@@ -232,15 +232,15 @@ def gap_fill(row, rep, yf):
     if row.get('ctry') != 'USA':
         return []
     out = []
-    for src, qs, unit in (('보고서', [(_day(q.get('end')), q.get('rev')) for q in (rep or {}).get('quarters') or []] if ((rep or {}).get('meta') or {}).get('money', '$') == '$' else [], 1e3),
+    for src, qs, unit in (('보고서', [(_day(q.get('end')), q.get('rev')) for q in (rep or {}).get('quarters') or []] if ((rep or {}).get('meta') or {}).get('money', '$') == '$' and not ((rep or {}).get('meta') or {}).get('unit') else [], 1e3),
                           ('Yahoo', [(_day(q.get('end')), q.get('revenue')) for q in (yf or {}).get('q') or []] if (yf or {}).get('ccy') == 'USD' and row.get('sec') != 'Financial' else [], 1e-6)):
-        qs = sorted(q for q in qs if q[0] and q[1])[-8:]
+        qs = sorted(q for q in qs if q[0] and isinstance(q[1], (int, float)))[-8:]
         have = {k for k, _, _ in out}
         if len(qs) < 4 or not all(75 <= (b[0] - a[0]).days <= 110 for a, b in zip(qs, qs[1:])):
             continue
         base = _yago(qs, qs[-1][0])
         new = {'sales': r2(sum(v for _, v in qs[-4:]) * unit, 1), 'sq': r2((qs[-1][1] / base - 1) * 100) if base else None,
-               'sg': r2((sum(v for _, v in qs[4:]) / sum(v for _, v in qs[:4]) - 1) * 100) if len(qs) == 8 else None}
+               'sg': r2((sum(v for _, v in qs[4:]) / sum(v for _, v in qs[:4]) - 1) * 100) if len(qs) == 8 and sum(v for _, v in qs[:4]) > 0 else None}
         out += [(k, v, f'{src} {qs[-1][0]}') for k, v in new.items() if v is not None and k not in have]
     return out
 
@@ -438,8 +438,10 @@ def main():
                 srcs[key] = 'radar:' + str(card.get('fq'))
             if why:
                 side.setdefault('radar_skip', {})[t] = why
+        was = {k: v for k, v in ((prev_side.get('src') or {}).get(t) or {}).items() if str(v).startswith('gap:') and k not in srcs and r.get(k) is not None}
+        srcs.update(was)      # 이번에 출처가 비어도 채운 칸이라는 표시는 남긴다
         for key, v, src in gap_fill(r, rep, yfin.get(t)):
-            if r.get(key) is None or str(((prev_side.get('src') or {}).get(t) or {}).get(key, '')).startswith('gap:') and key not in srcs:
+            if r.get(key) is None or key in was:
                 if r.get(key) != v:
                     changed += 1
                 r[key], srcs[key] = v, 'gap:' + src
@@ -495,7 +497,7 @@ def main():
             r['pe'] = r2(px / r['eps'])
         elif srcs.get('eps'):
             r['pe'] = None   # 적자로 바뀌면 옛 P/E를 남기지 않는다
-        if str(srcs.get('sales', '')).startswith(('radar:', 'gap:')) and not (r.get('ps') and srcs['sales'].startswith('gap:')) and r.get('mc') and r['sales'] > 0:
+        if str(srcs.get('sales', '')).startswith(('radar:', 'gap:')) and r.get('mc') and r['sales'] > 0:
             r['ps'] = r2(r['mc'] / r['sales'])
         if srcs.get('fpe') is None and px and old[t].get('fpe') and old[t].get('px'):
             pass   # 시세 비율 옮기기는 top100-px 몫
