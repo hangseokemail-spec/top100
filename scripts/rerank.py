@@ -132,6 +132,8 @@ def main():
         return
 
     top['rows'] = out_rows
+    if added:      # 새 줄의 시세는 스냅샷 날짜 것이라 표의 날짜와 다를 수 있다. top100-px가 이어서 맞춘다
+        top['px_miss'] = sorted(set(top.get('px_miss') or []) & set(NEW) | set(added))
     json.dump(top, open(os.path.join(site, 'data', 'top100.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     keys = uni_old.get('keys') or ['t', 'n', 'sym', 'sec', 'ind', 'ctry', 'mc', 'sh', 'sg', 'eg', 'pe', 'fpe', 'gm', 'om', 'roe', 'dy']
     uni = []
