@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T21:22+09:00",
+ "at": "2027-01-02T22:48+09:00",
  "by": "서버 top100-fund(refresh_fund.py)",
  "snap": null,
  "snap_file": null,
@@ -867,17 +867,17 @@
   "sg": {
    "n": 16,
    "median_abs": 0.0,
-   "max_abs": 3.6
+   "max_abs": 0.0
   },
   "sq": {
-   "n": 122,
+   "n": 123,
    "median_abs": 0.0,
-   "max_abs": 11.33
+   "max_abs": 0.0
   },
   "sales": {
-   "n": 27,
+   "n": 29,
    "median_abs": 0.0,
-   "max_abs": 3544.0
+   "max_abs": 0.0
   }
  },
  "pool_asof": {
@@ -1143,5 +1143,5 @@
   "BAC": "레이더 6.7 ≠ 보고서 3.2"
  },
  "fund": "2027-01-02",
- "changed_cells": 20
+ "changed_cells": 0
 }
