@@ -69,6 +69,14 @@ def main():
 
     rows = [r for r in csv.DictReader(open(snap, encoding='utf-8')) if mcap(r.get('Market Cap'))]
     rows.sort(key=lambda r: -mcap(r['Market Cap']))
+    if len(rows) < 4000:      # 표가 비거나 잘리면 목록을 지우지 않고 앞 판을 둔다
+        sys.exit(f'스냅샷이 이상함: 시가총액 있는 줄 {len(rows)}. 앞 순위를 그대로 둠')
+    try:
+        got = dt.datetime.fromisoformat(json.load(open(os.path.join(os.path.dirname(snap), 'meta.json'), encoding='utf-8'))['fetched_at_utc'])
+    except (OSError, ValueError, KeyError):
+        got = None
+    if got and '--old-ok' not in sys.argv and dt.datetime.now(dt.timezone.utc) - got > dt.timedelta(days=4):
+        sys.exit(f'스냅샷이 오래됨({got:%Y-%m-%d}). 앞 순위를 그대로 둠')
     pick = {}
     for x in rows:
         k = norm(x['Company'])
@@ -101,7 +109,7 @@ def main():
             r = dict(by_old[t])
             r['rank'] = i
         else:   # 새로 들어온 줄 — 스냅샷에서 있는 칸만. 나머지는 refresh_px·refresh_fund가 채운다
-            mc = num(x.get('Market Cap')); px = num(x.get('Price'))
+            mc = mcap(x.get('Market Cap')); px = num(x.get('Price'))
             r = dict(t=t, n=x['Company'], sym=t.replace('-', '.'), sec=x.get('Sector'), ind=x.get('Industry'),
                      ctry=x.get('Country'), exch=None, adr=('ADR' in x['Company']), fx=(x.get('Country') != 'USA'), sp=False,
                      mc=mc, sh=(mc / px if mc and px else num(x.get('Shares Outstanding'))), px=px, r1d=num(x.get('Change')),
@@ -116,7 +124,7 @@ def main():
 
     today = dt.datetime.now(KST).date().isoformat()
     changed = [(t, by_old[t]['rank'], RANK[t]) for t in NEW if t in by_old and by_old[t]['rank'] != RANK[t]]
-    rank_week = {'date': today, 'basis': 'Finviz 화면 순위 그대로(미국 상장 전체·ADR 포함, 주식마다 한 칸 — 같은 회사 두 주식은 한 줄에 앞 순위)', 'in': added, 'out': dropped,
+    rank_week = {'date': today, 'snap': got and got.astimezone(KST).date().isoformat(), 'basis': 'Finviz 화면 순위 그대로(미국 상장 전체·ADR 포함, 주식마다 한 칸 — 같은 회사 두 주식은 한 줄에 앞 순위)', 'in': added, 'out': dropped,
                  'moved': len(changed), 'top': NEW}
     print('들어옴', added, '나감', dropped, '순위만 바뀐 줄', len(changed))
     if dry:

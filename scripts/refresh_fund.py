@@ -227,6 +227,24 @@ def local_growth(row, rep, yf, kept=None):
             'q': {} if rq else {e.isoformat(): v for e, v in quarters[-12:]}}
 
 
+def gap_fill(row, rep, yf):
+    """새로 들어온 회사의 빈 칸(매출, 성장률)을 회사 보고서의 분기 숫자로, 없으면 Yahoo로 → [(칸, 값, 출처)]. 달러로 발표하는 미국 회사만."""
+    if row.get('ctry') != 'USA':
+        return []
+    out = []
+    for src, qs, unit in (('보고서', [(_day(q.get('end')), q.get('rev')) for q in (rep or {}).get('quarters') or []] if ((rep or {}).get('meta') or {}).get('money', '$') == '$' else [], 1e3),
+                          ('Yahoo', [(_day(q.get('end')), q.get('revenue')) for q in (yf or {}).get('q') or []] if (yf or {}).get('ccy') == 'USD' and row.get('sec') != 'Financial' else [], 1e-6)):
+        qs = sorted(q for q in qs if q[0] and q[1])[-8:]
+        have = {k for k, _, _ in out}
+        if len(qs) < 4 or not all(75 <= (b[0] - a[0]).days <= 110 for a, b in zip(qs, qs[1:])):
+            continue
+        base = _yago(qs, qs[-1][0])
+        new = {'sales': r2(sum(v for _, v in qs[-4:]) * unit, 1), 'sq': r2((qs[-1][1] / base - 1) * 100) if base else None,
+               'sg': r2((sum(v for _, v in qs[4:]) / sum(v for _, v in qs[:4]) - 1) * 100) if len(qs) == 8 else None}
+        out += [(k, v, f'{src} {qs[-1][0]}') for k, v in new.items() if v is not None and k not in have]
+    return out
+
+
 def _ttm(vals, k):
     """끝에서 k분기 앞까지의 네 분기 합. 빈 분기가 있으면 None."""
     w = vals[len(vals) - k - 4:len(vals) - k] if len(vals) - k >= 4 else []
@@ -420,6 +438,11 @@ def main():
                 srcs[key] = 'radar:' + str(card.get('fq'))
             if why:
                 side.setdefault('radar_skip', {})[t] = why
+        for key, v, src in gap_fill(r, rep, yfin.get(t)):
+            if r.get(key) is None or str(((prev_side.get('src') or {}).get(t) or {}).get(key, '')).startswith('gap:') and key not in srcs:
+                if r.get(key) != v:
+                    changed += 1
+                r[key], srcs[key] = v, 'gap:' + src
         # 다음 실적일: 풀 달력이 2주 안이면 그것(스냅샷보다 새 정보)
         if t in nxt:
             r['earn'] = earn_fmt(*nxt[t])
@@ -472,7 +495,7 @@ def main():
             r['pe'] = r2(px / r['eps'])
         elif srcs.get('eps'):
             r['pe'] = None   # 적자로 바뀌면 옛 P/E를 남기지 않는다
-        if str(srcs.get('sales', '')).startswith('radar:') and r.get('mc') and r['sales'] > 0:
+        if str(srcs.get('sales', '')).startswith(('radar:', 'gap:')) and not (r.get('ps') and srcs['sales'].startswith('gap:')) and r.get('mc') and r['sales'] > 0:
             r['ps'] = r2(r['mc'] / r['sales'])
         if srcs.get('fpe') is None and px and old[t].get('fpe') and old[t].get('px'):
             pass   # 시세 비율 옮기기는 top100-px 몫
